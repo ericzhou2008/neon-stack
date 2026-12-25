@@ -1,0 +1,13 @@
+# Cloudflare Pages / compatible static hosts
+# HTML：短缓存，改动能较快生效
+/*.html
+  Cache-Control: public, max-age=120, must-revalidate
+  X-Content-Type-Options: nosniff
+
+/
+  Cache-Control: public, max-age=120, must-revalidate
+
+# 静态资源：切页时尽量走磁盘缓存
+/assets/*
+  Cache-Control: public, max-age=2592000, stale-while-revalidate=86400
+  X-Content-Type-Options: nosniff

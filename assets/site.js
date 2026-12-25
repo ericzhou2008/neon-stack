@@ -1,5 +1,6 @@
 (() => {
   const THEME_KEY = 'neon-stack-theme';
+  const LANG_KEY = 'neon-stack-lang';
 
   const getStoredTheme = () => {
     try { return localStorage.getItem(THEME_KEY); } catch (_) { return null; }
@@ -30,7 +31,6 @@
     try { localStorage.setItem(THEME_KEY, theme); } catch (_) {}
   };
 
-  // Apply immediately (also re-apply if boot script already ran)
   applyTheme(resolveTheme());
 
   const mountThemeFab = () => {
@@ -99,10 +99,9 @@
     scrim.addEventListener('click', close);
     side.querySelector('.side-close')?.addEventListener('click', close);
 
-    side.querySelectorAll('a').forEach((a) => {
-      a.addEventListener('click', () => {
-        if (mq.matches) close();
-      });
+    side.addEventListener('click', (e) => {
+      const a = e.target.closest('a');
+      if (a && mq.matches) close();
     });
 
     document.addEventListener('keydown', (e) => {
@@ -115,9 +114,6 @@
     if (mq.addEventListener) mq.addEventListener('change', onMq);
     else mq.addListener(onMq);
   };
-
-
-  const LANG_KEY = 'neon-stack-lang';
 
   const readStoredLang = () => {
     try {
@@ -134,15 +130,20 @@
   /** Keep ?lang= on 初级/进阶/高级 links so level switches preserve OC/Swift. */
   const patchTutorialLevelLinks = (lang) => {
     const l = lang === 'sw' ? 'sw' : 'oc';
-    document.querySelectorAll('a[href]').forEach((a) => {
+    // 只扫可能指向教程页的链接，避免大页全量 a[href] + new URL
+    const nodes = document.querySelectorAll(
+      'a[href*="tutorial-beginner"],a[href*="tutorial-intermediate"],a[href*="tutorial-advanced"]'
+    );
+    nodes.forEach((a) => {
       const raw = a.getAttribute('href');
       if (!raw || raw.startsWith('mailto:') || raw.startsWith('javascript:')) return;
-      let u;
-      try { u = new URL(raw, location.href); } catch (_) { return; }
-      const file = (u.pathname.split('/').pop() || '');
+      const hashIdx = raw.indexOf('#');
+      const hash = hashIdx >= 0 ? raw.slice(hashIdx) : '';
+      const noHash = hashIdx >= 0 ? raw.slice(0, hashIdx) : raw;
+      const qIdx = noHash.indexOf('?');
+      const pathOnly = qIdx >= 0 ? noHash.slice(0, qIdx) : noHash;
+      const file = (pathOnly.split('/').pop() || '');
       if (!/^tutorial-(beginner|intermediate|advanced)\.html$/.test(file)) return;
-      const hash = u.hash || '';
-      const pathOnly = raw.split('#')[0].split('?')[0];
       a.setAttribute('href', `${pathOnly}?lang=${l}${hash}`);
     });
   };
@@ -158,7 +159,6 @@
   const initLangTabs = () => {
     const tabs = document.querySelector('.langtabs[data-switch]');
     if (!tabs) {
-      // Still stamp tutorial links on pages without tabs (e.g. runtime notes)
       patchTutorialLevelLinks(resolveLang());
       return;
     }
@@ -205,7 +205,6 @@
         const target = a.getAttribute('data-lang') || (a.classList.contains('sw') ? 'sw' : 'oc');
         a.classList.toggle('on', target === l);
       });
-      // CSS 已按 html[data-lang] 过滤目录；这里同步 hidden 供无 CSS 场景
       document.querySelectorAll('[data-lang-nav]').forEach((el) => {
         el.hidden = el.getAttribute('data-lang-nav') !== l;
       });
@@ -244,17 +243,93 @@
       url.hash = '';
       history.replaceState(null, '', url.pathname + url.search);
     } else if (!new URLSearchParams(location.search).get('lang')) {
-      // Reflect stored lang in URL without forcing scroll
       const url = new URL(location.href);
       url.searchParams.set('lang', initial);
       history.replaceState(null, '', url.pathname + url.search);
     }
   };
 
+  /** 空闲预取导航目标 + 悬停预取，让切页几乎秒开（同站 HTML） */
+  const initPrefetch = () => {
+    if (!window.fetch || location.protocol === 'file:') return;
+
+    const seen = new Set([location.pathname]);
+
+    const normalize = (href) => {
+      try {
+        const u = new URL(href, location.href);
+        if (u.origin !== location.origin) return null;
+        if (u.hash && u.pathname === location.pathname) return null;
+        const path = u.pathname;
+        if (!/\.html?$/i.test(path) && path.slice(-1) !== '/') return null;
+        return path + u.search;
+      } catch (_) {
+        return null;
+      }
+    };
+
+    const prefetch = (href) => {
+      const key = normalize(href);
+      if (!key || seen.has(key)) return;
+      seen.add(key);
+
+      const link = document.createElement('link');
+      link.rel = 'prefetch';
+      link.href = key;
+      link.as = 'document';
+      document.head.appendChild(link);
+
+      // 部分浏览器对 link prefetch 支持不稳时，用低优先级 fetch 预热缓存
+      try {
+        fetch(key, { priority: 'low', credentials: 'same-origin' }).catch(() => {});
+      } catch (_) {}
+    };
+
+    const warmNav = () => {
+      document.querySelectorAll(
+        '.navrow a[href], .grid > a[href], .langtabs a[href], .hi a[href], .toc-jump a[href]'
+      ).forEach((a) => prefetch(a.href));
+    };
+
+    if ('requestIdleCallback' in window) {
+      requestIdleCallback(warmNav, { timeout: 1800 });
+    } else {
+      setTimeout(warmNav, 600);
+    }
+
+    let hoverTimer = 0;
+    document.addEventListener('pointerover', (e) => {
+      const a = e.target && e.target.closest && e.target.closest('a[href]');
+      if (!a) return;
+      window.clearTimeout(hoverTimer);
+      hoverTimer = window.setTimeout(() => prefetch(a.href), 40);
+    }, { passive: true });
+
+    // Chrome：中等急切度预取主导航
+    try {
+      if (HTMLScriptElement.supports && HTMLScriptElement.supports('speculationrules')) {
+        const urls = [];
+        document.querySelectorAll('.navrow a[href], .grid > a[href]').forEach((a) => {
+          const key = normalize(a.href);
+          if (key && urls.length < 6) urls.push(key);
+        });
+        if (urls.length) {
+          const s = document.createElement('script');
+          s.type = 'speculationrules';
+          s.textContent = JSON.stringify({
+            prefetch: [{ source: 'list', urls, eagerness: 'moderate' }]
+          });
+          document.head.appendChild(s);
+        }
+      }
+    } catch (_) {}
+  };
+
   const boot = () => {
     mountThemeFab();
     initNavDrawer();
     initLangTabs();
+    initPrefetch();
   };
 
   if (document.readyState === 'loading') {
