@@ -1,0 +1,106 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>foundation · DiagnosticableTreeNode</title><style>
+:root{--bg:#f4f1eb;--card:#fffdf8;--ink:#1c1917;--muted:#57534e;--line:#e4ddd2;--accent:#0f766e;--mono:ui-monospace,Menlo,Consolas,monospace;--sans:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0;font-family:var(--sans);background:var(--bg);color:var(--ink);line-height:1.65}
+.wrap{max-width:980px;margin:0 auto;padding:28px 18px 64px}
+h1{font-size:28px;margin:8px 0}.lead{color:var(--muted)}
+.block{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:18px 0}
+.crumb a{color:var(--accent);text-decoration:none}
+table{width:100%;border-collapse:collapse;font-size:13.5px;background:#fff}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}th{background:#faf6f0}
+pre, .src{background:#1c1917;color:#e7e5e4;border-radius:12px;padding:12px 14px;overflow-x:auto;font-family:var(--mono);font-size:12px;line-height:1.45;white-space:pre}
+.meta{font-size:13px;color:var(--muted)}
+.ann{background:#083344;color:#a5f3fc;padding:8px 12px;border-radius:8px;margin:8px 0;font-size:13.5px}
+code{font-family:var(--mono);background:#f1ebe3;padding:1px 5px;border-radius:4px;font-size:.9em}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}
+.grid a{display:block;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px;text-decoration:none;color:var(--ink);font-size:13px}
+.grid a:hover{border-color:var(--accent);color:var(--accent)}
+.kind{font-size:11px;font-weight:700;color:var(--muted)}
+</style></head><body>
+<div class="wrap">
+<p class="crumb"><a href="index.html">← foundation 类索引</a></p>
+<h1><span class="kind">class</span> DiagnosticableTreeNode</h1>
+<p class="lead">class `DiagnosticableTreeNode`，定义于 `diagnostics.dart`。</p>
+<section class="block">
+<h2>元信息</h2>
+<p class="meta">文件：<code>diagnostics.dart</code> · 起始行：L2963 · 约 72 行<br/>
+SDK：<code>/Users/eric/.puro/envs/default/flutter/packages/flutter/lib/src/foundation/diagnostics.dart</code></p>
+<div class="ann">阅读建议：先扫「成员表」建立心智模型，再对照源码看实现；与 widgets/rendering 的关系见文内说明。</div>
+</section>
+<section class="block"><h2>成员与用法</h2><table><tr><th>成员</th><th>类型</th><th>用法说明</th></tr><tr><td><code>iagnosticableTreeNode</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>getChildren</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>toUnsigned</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>f</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>name</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>ssert</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>substring</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr></table></section>
+<section class="block"><h2>源码（SDK 原文）</h2>
+<div class="src">class DiagnosticableTreeNode extends DiagnosticableNode&lt;DiagnosticableTree&gt; {
+  /// Creates a [DiagnosticableTreeNode].
+  DiagnosticableTreeNode({super.name, required super.value, required super.style});
+
+  @override
+  List&lt;DiagnosticsNode&gt; getChildren() =&gt; value.debugDescribeChildren();
+}
+
+/// Returns a 5 character long hexadecimal string generated from
+/// [Object.hashCode]&#x27;s 20 least-significant bits.
+String shortHash(Object? object) {
+  return object.hashCode.toUnsigned(20).toRadixString(16).padLeft(5, &#x27;0&#x27;);
+}
+
+/// Returns a summary of the runtime type and hash code of `object`.
+///
+/// See also:
+///
+///  * [Object.hashCode], a value used when placing an object in a [Map] or
+///    other similar data structure, and which is also used in debug output to
+///    distinguish instances of the same class (hash collisions are
+///    possible, but rare enough that its use in debug output is useful).
+///  * [Object.runtimeType], the [Type] of an object.
+String describeIdentity(Object? object) =&gt;
+    &#x27;${objectRuntimeType(object, &#x27;&lt;optimized out&gt;&#x27;)}#${shortHash(object)}&#x27;;
+
+/// Returns a short description of an enum value.
+///
+/// Strips off the enum class name from the `enumEntry.toString()`.
+///
+/// For real enums, this is redundant with calling the `name` getter on the enum
+/// value (see [EnumName.name]), a feature that was added to Dart 2.15.
+///
+/// This function can also be used with classes whose `toString` return a value
+/// in the same form as an enum (the class name, a dot, then the value name).
+/// For example, it&#x27;s used with [SemanticsAction], which is written to appear to
+/// be an enum but is actually a bespoke class so that the index values can be
+/// set as powers of two instead of as sequential integers.
+///
+/// {@tool snippet}
+///
+/// ```dart
+/// enum Day {
+///   monday, tuesday, wednesday, thursday, friday, saturday, sunday
+/// }
+///
+/// void validateDescribeEnum() {
+///   assert(Day.monday.toString() == &#x27;Day.monday&#x27;);
+///   assert(describeEnum(Day.monday) == &#x27;monday&#x27;);
+///   assert(Day.monday.name == &#x27;monday&#x27;); // preferred for real enums
+/// }
+/// ```
+/// {@end-tool}
+@Deprecated(
+  &#x27;Use the `name` getter on enums instead. &#x27;
+  &#x27;This feature was deprecated after v3.14.0-2.0.pre.&#x27;,
+)
+String describeEnum(Object enumEntry) {
+  if (enumEntry is Enum) {
+    return enumEntry.name;
+  }
+  final String description = enumEntry.toString();
+  final int indexOfDot = description.indexOf(&#x27;.&#x27;);
+  assert(
+    indexOfDot != -1 &amp;&amp; indexOfDot &lt; description.length - 1,
+    &#x27;The provided object &quot;$enumEntry&quot; is not an enum.&#x27;,
+  );
+  return description.substring(indexOfDot + 1);
+}
+
+/// Builder to accumulate properties and configuration used to assemble a
+/// [DiagnosticsNode] from a [Diagnosticable] object.</div>
+</section>
+<p class="meta"><a href="index.html">返回索引</a></p>
+</div></body></html>

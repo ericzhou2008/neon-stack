@@ -1,0 +1,140 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>foundation · DiagnosticableTree</title><style>
+:root{--bg:#f4f1eb;--card:#fffdf8;--ink:#1c1917;--muted:#57534e;--line:#e4ddd2;--accent:#0f766e;--mono:ui-monospace,Menlo,Consolas,monospace;--sans:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0;font-family:var(--sans);background:var(--bg);color:var(--ink);line-height:1.65}
+.wrap{max-width:980px;margin:0 auto;padding:28px 18px 64px}
+h1{font-size:28px;margin:8px 0}.lead{color:var(--muted)}
+.block{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:18px 0}
+.crumb a{color:var(--accent);text-decoration:none}
+table{width:100%;border-collapse:collapse;font-size:13.5px;background:#fff}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}th{background:#faf6f0}
+pre, .src{background:#1c1917;color:#e7e5e4;border-radius:12px;padding:12px 14px;overflow-x:auto;font-family:var(--mono);font-size:12px;line-height:1.45;white-space:pre}
+.meta{font-size:13px;color:var(--muted)}
+.ann{background:#083344;color:#a5f3fc;padding:8px 12px;border-radius:8px;margin:8px 0;font-size:13.5px}
+code{font-family:var(--mono);background:#f1ebe3;padding:1px 5px;border-radius:4px;font-size:.9em}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}
+.grid a{display:block;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px;text-decoration:none;color:var(--ink);font-size:13px}
+.grid a:hover{border-color:var(--accent);color:var(--accent)}
+.kind{font-size:11px;font-weight:700;color:var(--muted)}
+</style></head><body>
+<div class="wrap">
+<p class="crumb"><a href="index.html">← foundation 类索引</a></p>
+<h1><span class="kind">class</span> DiagnosticableTree</h1>
+<p class="lead">可带 children 的可诊断树（Element/RenderObject 等）。</p>
+<section class="block">
+<h2>元信息</h2>
+<p class="meta">文件：<code>diagnostics.dart</code> · 起始行：L3350 · 约 106 行<br/>
+SDK：<code>/Users/eric/.puro/envs/default/flutter/packages/flutter/lib/src/foundation/diagnostics.dart</code></p>
+<div class="ann">阅读建议：先扫「成员表」建立心智模型，再对照源码看实现；与 widgets/rendering 的关系见文内说明。</div>
+</section>
+<section class="block"><h2>成员与用法</h2><table><tr><th>成员</th><th>类型</th><th>用法说明</th></tr><tr><td><code>iagnosticableTree</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>toStringShallow</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>shallowString</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>write</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>debugFillProperties</code></td><td>member</td><td>填充诊断属性。</td></tr><tr><td><code>where</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>true</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>toString</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>toStringDeep</code></td><td>member</td><td>递归诊断字符串。</td></tr><tr><td><code>toDiagnosticsNode</code></td><td>member</td><td>生成 DiagnosticsNode。</td></tr><tr><td><code>toStringShort</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>DiagnosticableTreeNode</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>debugDescribeChildren</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr></table></section>
+<section class="block"><h2>源码（SDK 原文）</h2>
+<div class="src">abstract class DiagnosticableTree with Diagnosticable {
+  /// Abstract const constructor. This constructor enables subclasses to provide
+  /// const constructors so that they can be used in const expressions.
+  const DiagnosticableTree();
+
+  /// Returns a one-line detailed description of the object.
+  ///
+  /// This description is often somewhat long. This includes the same
+  /// information given by [toStringDeep], but does not recurse to any children.
+  ///
+  /// `joiner` specifies the string which is place between each part obtained
+  /// from [debugFillProperties]. Passing a string such as `&#x27;\n &#x27;` will result
+  /// in a multiline string that indents the properties of the object below its
+  /// name (as per [toString]).
+  ///
+  /// `minLevel` specifies the minimum [DiagnosticLevel] for properties included
+  /// in the output.
+  ///
+  /// See also:
+  ///
+  ///  * [toString], for a brief description of the object.
+  ///  * [toStringDeep], for a description of the subtree rooted at this object.
+  String toStringShallow({String joiner = &#x27;, &#x27;, DiagnosticLevel minLevel = DiagnosticLevel.debug}) {
+    String? shallowString;
+    assert(() {
+      final StringBuffer result = StringBuffer();
+      result.write(toString());
+      result.write(joiner);
+      final DiagnosticPropertiesBuilder builder = DiagnosticPropertiesBuilder();
+      debugFillProperties(builder);
+      result.write(
+        builder.properties.where((DiagnosticsNode n) =&gt; !n.isFiltered(minLevel)).join(joiner),
+      );
+      shallowString = result.toString();
+      return true;
+    }());
+    return shallowString ?? toString();
+  }
+
+  /// Returns a string representation of this node and its descendants.
+  ///
+  /// `prefixLineOne` will be added to the front of the first line of the
+  /// output. `prefixOtherLines` will be added to the front of each other line.
+  /// If `prefixOtherLines` is null, the `prefixLineOne` is used for every line.
+  /// By default, there is no prefix.
+  ///
+  /// `minLevel` specifies the minimum [DiagnosticLevel] for properties included
+  /// in the output.
+  ///
+  /// `wrapWidth` specifies the column number where word wrapping will be
+  /// applied.
+  ///
+  /// The [toStringDeep] method takes other arguments, but those are intended
+  /// for internal use when recursing to the descendants, and so can be ignored.
+  ///
+  /// See also:
+  ///
+  ///  * [toString], for a brief description of the object but not its children.
+  ///  * [toStringShallow], for a detailed description of the object but not its
+  ///    children.
+  String toStringDeep({
+    String prefixLineOne = &#x27;&#x27;,
+    String? prefixOtherLines,
+    DiagnosticLevel minLevel = DiagnosticLevel.debug,
+    int wrapWidth = 65,
+  }) {
+    return toDiagnosticsNode().toStringDeep(
+      prefixLineOne: prefixLineOne,
+      prefixOtherLines: prefixOtherLines,
+      minLevel: minLevel,
+      wrapWidth: wrapWidth,
+    );
+  }
+
+  @override
+  String toStringShort() =&gt; describeIdentity(this);
+
+  @override
+  DiagnosticsNode toDiagnosticsNode({String? name, DiagnosticsTreeStyle? style}) {
+    return DiagnosticableTreeNode(name: name, value: this, style: style);
+  }
+
+  /// Returns a list of [DiagnosticsNode] objects describing this node&#x27;s
+  /// children.
+  ///
+  /// Children that are offstage should be added with `style` set to
+  /// [DiagnosticsTreeStyle.offstage] to indicate that they are offstage.
+  ///
+  /// The list must not contain any null entries. If there are explicit null
+  /// children to report, consider [DiagnosticsNode.message] or
+  /// [DiagnosticsProperty&lt;Object&gt;] as possible [DiagnosticsNode] objects to
+  /// provide.
+  ///
+  /// Used by [toStringDeep], [toDiagnosticsNode] and [toStringShallow].
+  ///
+  /// See also:
+  ///
+  ///  * [RenderTable.debugDescribeChildren], which provides high quality custom
+  ///    descriptions for its child nodes.
+  @protected
+  List&lt;DiagnosticsNode&gt; debugDescribeChildren() =&gt; const &lt;DiagnosticsNode&gt;[];
+}
+
+/// A mixin that helps dump string and [DiagnosticsNode] representations of trees.
+///
+/// This mixin is identical to class [DiagnosticableTree].</div>
+</section>
+<p class="meta"><a href="index.html">返回索引</a></p>
+</div></body></html>

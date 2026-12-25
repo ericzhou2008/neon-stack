@@ -1,0 +1,72 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>foundation · AsyncValueGetter</title><style>
+:root{--bg:#f4f1eb;--card:#fffdf8;--ink:#1c1917;--muted:#57534e;--line:#e4ddd2;--accent:#0f766e;--mono:ui-monospace,Menlo,Consolas,monospace;--sans:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0;font-family:var(--sans);background:var(--bg);color:var(--ink);line-height:1.65}
+.wrap{max-width:980px;margin:0 auto;padding:28px 18px 64px}
+h1{font-size:28px;margin:8px 0}.lead{color:var(--muted)}
+.block{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:18px 0}
+.crumb a{color:var(--accent);text-decoration:none}
+table{width:100%;border-collapse:collapse;font-size:13.5px;background:#fff}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}th{background:#faf6f0}
+pre, .src{background:#1c1917;color:#e7e5e4;border-radius:12px;padding:12px 14px;overflow-x:auto;font-family:var(--mono);font-size:12px;line-height:1.45;white-space:pre}
+.meta{font-size:13px;color:var(--muted)}
+.ann{background:#083344;color:#a5f3fc;padding:8px 12px;border-radius:8px;margin:8px 0;font-size:13.5px}
+code{font-family:var(--mono);background:#f1ebe3;padding:1px 5px;border-radius:4px;font-size:.9em}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}
+.grid a{display:block;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px;text-decoration:none;color:var(--ink);font-size:13px}
+.grid a:hover{border-color:var(--accent);color:var(--accent)}
+.kind{font-size:11px;font-weight:700;color:var(--muted)}
+</style></head><body>
+<div class="wrap">
+<p class="crumb"><a href="index.html">← foundation 类索引</a></p>
+<h1><span class="kind">typedef</span> AsyncValueGetter</h1>
+<p class="lead">typedef `AsyncValueGetter`，定义于 `basic_types.dart`。</p>
+<section class="block">
+<h2>元信息</h2>
+<p class="meta">文件：<code>basic_types.dart</code> · 起始行：L69 · 约 38 行<br/>
+SDK：<code>/Users/eric/.puro/envs/default/flutter/packages/flutter/lib/src/foundation/basic_types.dart</code></p>
+<div class="ann">阅读建议：先扫「成员表」建立心智模型，再对照源码看实现；与 widgets/rendering 的关系见文内说明。</div>
+</section>
+<section class="block"><h2>成员与用法</h2><p class="meta">（typedef/枚举或成员较少，直接看源码）</p></section>
+<section class="block"><h2>源码（SDK 原文）</h2>
+<div class="src">typedef AsyncValueGetter&lt;T&gt; = Future&lt;T&gt; Function();
+
+// LAZY CACHING ITERATOR
+
+/// A lazy caching version of [Iterable].
+///
+/// This iterable is efficient in the following ways:
+///
+///  * It will not walk the given iterator more than you ask for.
+///
+///  * If you use it twice (e.g. you check [isNotEmpty], then
+///    use [single]), it will only walk the given iterator
+///    once. This caching will even work efficiently if you are
+///    running two side-by-side iterators on the same iterable.
+///
+///  * [toList] uses its EfficientLength variant to create its
+///    list quickly.
+///
+/// It is inefficient in the following ways:
+///
+///  * The first iteration through has caching overhead.
+///
+///  * It requires more memory than a non-caching iterator.
+///
+///  * The [length] and [toList] properties immediately pre-cache the
+///    entire list. Using these fields therefore loses the laziness of
+///    the iterable. However, it still gets cached.
+///
+/// The caching behavior is propagated to the iterators that are
+/// created by [map], [where], [expand], [take], [takeWhile], [skip],
+/// and [skipWhile], and is used by the built-in methods that use an
+/// iterator like [isNotEmpty] and [single].
+///
+/// Because a CachingIterable only walks the underlying data once, it
+/// cannot be used multiple times with the underlying data changing
+/// between each use. You must create a new iterable each time. This
+/// also applies to any iterables derived from this one, e.g. as
+/// returned by `where`.</div>
+</section>
+<p class="meta"><a href="index.html">返回索引</a></p>
+</div></body></html>

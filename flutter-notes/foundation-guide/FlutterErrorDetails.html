@@ -1,0 +1,411 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>foundation · FlutterErrorDetails</title><style>
+:root{--bg:#f4f1eb;--card:#fffdf8;--ink:#1c1917;--muted:#57534e;--line:#e4ddd2;--accent:#0f766e;--mono:ui-monospace,Menlo,Consolas,monospace;--sans:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0;font-family:var(--sans);background:var(--bg);color:var(--ink);line-height:1.65}
+.wrap{max-width:980px;margin:0 auto;padding:28px 18px 64px}
+h1{font-size:28px;margin:8px 0}.lead{color:var(--muted)}
+.block{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:18px 0}
+.crumb a{color:var(--accent);text-decoration:none}
+table{width:100%;border-collapse:collapse;font-size:13.5px;background:#fff}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}th{background:#faf6f0}
+pre, .src{background:#1c1917;color:#e7e5e4;border-radius:12px;padding:12px 14px;overflow-x:auto;font-family:var(--mono);font-size:12px;line-height:1.45;white-space:pre}
+.meta{font-size:13px;color:var(--muted)}
+.ann{background:#083344;color:#a5f3fc;padding:8px 12px;border-radius:8px;margin:8px 0;font-size:13.5px}
+code{font-family:var(--mono);background:#f1ebe3;padding:1px 5px;border-radius:4px;font-size:.9em}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}
+.grid a{display:block;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px;text-decoration:none;color:var(--ink);font-size:13px}
+.grid a:hover{border-color:var(--accent);color:var(--accent)}
+.kind{font-size:11px;font-weight:700;color:var(--muted)}
+</style></head><body>
+<div class="wrap">
+<p class="crumb"><a href="index.html">← foundation 类索引</a></p>
+<h1><span class="kind">class</span> FlutterErrorDetails</h1>
+<p class="lead">错误上下文包：exception、stack、library、informationCollector。</p>
+<section class="block">
+<h2>元信息</h2>
+<p class="meta">文件：<code>assertions.dart</code> · 起始行：L386 · 约 377 行<br/>
+SDK：<code>/Users/eric/.puro/envs/default/flutter/packages/flutter/lib/src/foundation/assertions.dart</code></p>
+<div class="ann">阅读建议：先扫「成员表」建立心智模型，再对照源码看实现；与 widgets/rendering 的关系见文内说明。</div>
+</section>
+<section class="block"><h2>成员与用法</h2><table><tr><th>成员</th><th>类型</th><th>用法说明</th></tr><tr><td><code>lutterErrorDetails</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>copyWith</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>FlutterErrorDetails</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>[]</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>exception</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>stack</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>library</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>context</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>stackFilter</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>informationCollector</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>silent</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>exceptionAsString</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>longMessage</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>=</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>substring</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>_exceptionToDiagnosticable</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>null</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>summary</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>formatException</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>message</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>debugFillProperties</code></td><td>member</td><td>填充诊断属性。</td></tr><tr><td><code>ErrorSummary</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>add</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>AssertionError</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>String</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>Error</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>_</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>fromStackTrace</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>demangleStackTrace</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>ErrorHint</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>DiagnosticsStackTrace</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>toStringShort</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>toString</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>toDiagnosticsNode</code></td><td>member</td><td>生成 DiagnosticsNode。</td></tr><tr><td><code>_FlutterErrorDetailsNode</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr></table></section>
+<section class="block"><h2>源码（SDK 原文）</h2>
+<div class="src">class FlutterErrorDetails with Diagnosticable {
+  /// Creates a [FlutterErrorDetails] object with the given arguments setting
+  /// the object&#x27;s properties.
+  ///
+  /// The framework calls this constructor when catching an exception that will
+  /// subsequently be reported using [FlutterError.onError].
+  const FlutterErrorDetails({
+    required this.exception,
+    this.stack,
+    this.library = &#x27;Flutter framework&#x27;,
+    this.context,
+    this.stackFilter,
+    this.informationCollector,
+    this.silent = false,
+  });
+
+  /// Creates a copy of the error details but with the given fields replaced
+  /// with new values.
+  FlutterErrorDetails copyWith({
+    DiagnosticsNode? context,
+    Object? exception,
+    InformationCollector? informationCollector,
+    String? library,
+    bool? silent,
+    StackTrace? stack,
+    IterableFilter&lt;String&gt;? stackFilter,
+  }) {
+    return FlutterErrorDetails(
+      context: context ?? this.context,
+      exception: exception ?? this.exception,
+      informationCollector: informationCollector ?? this.informationCollector,
+      library: library ?? this.library,
+      silent: silent ?? this.silent,
+      stack: stack ?? this.stack,
+      stackFilter: stackFilter ?? this.stackFilter,
+    );
+  }
+
+  /// Transformers to transform [DiagnosticsNode] in [DiagnosticPropertiesBuilder]
+  /// into a more descriptive form.
+  ///
+  /// There are layers that attach certain [DiagnosticsNode] into
+  /// [FlutterErrorDetails] that require knowledge from other layers to parse.
+  /// To correctly interpret those [DiagnosticsNode], register transformers in
+  /// the layers that possess the knowledge.
+  ///
+  /// See also:
+  ///
+  ///  * [WidgetsBinding.initInstances], which registers its transformer.
+  static final List&lt;DiagnosticPropertiesTransformer&gt; propertiesTransformers =
+      &lt;DiagnosticPropertiesTransformer&gt;[];
+
+  /// The exception. Often this will be an [AssertionError], maybe specifically
+  /// a [FlutterError]. However, this could be any value at all.
+  final Object exception;
+
+  /// The stack trace from where the [exception] was thrown (as opposed to where
+  /// it was caught).
+  ///
+  /// StackTrace objects are opaque except for their [toString] function.
+  ///
+  /// If this field is not null, then the [stackFilter] callback, if any, will
+  /// be called with the result of calling [toString] on this object and
+  /// splitting that result on line breaks. If there&#x27;s no [stackFilter]
+  /// callback, then [FlutterError.defaultStackFilter] is used instead. That
+  /// function expects the stack to be in the format used by
+  /// [StackTrace.toString].
+  final StackTrace? stack;
+
+  /// A human-readable brief name describing the library that caught the error
+  /// message. This is used by the default error handler in the header dumped to
+  /// the console.
+  final String? library;
+
+  /// A [DiagnosticsNode] that provides a human-readable description of where
+  /// the error was caught (as opposed to where it was thrown).
+  ///
+  /// The node, e.g. an [ErrorDescription], should be in a form that will make
+  /// sense in English when following the word &quot;thrown&quot;, as in &quot;thrown while
+  /// obtaining the image from the network&quot; (for the context &quot;while obtaining
+  /// the image from the network&quot;).
+  ///
+  /// {@tool snippet}
+  /// This is an example of using and [ErrorDescription] as the
+  /// [FlutterErrorDetails.context] when calling [FlutterError.reportError].
+  ///
+  /// ```dart
+  /// void maybeDoSomething() {
+  ///   try {
+  ///     // Try to do something!
+  ///   } catch (error) {
+  ///     // Catch &amp; report error.
+  ///     FlutterError.reportError(FlutterErrorDetails(
+  ///       exception: error,
+  ///       library: &#x27;Flutter test framework&#x27;,
+  ///       context: ErrorDescription(&#x27;while dispatching notifications for $runtimeType&#x27;),
+  ///     ));
+  ///   }
+  /// }
+  /// ```
+  /// {@end-tool}
+  ///
+  /// See also:
+  ///
+  ///  * [ErrorDescription], which provides an explanation of the problem and
+  ///    its cause, any information that may help track down the problem,
+  ///    background information, etc.
+  ///  * [ErrorSummary], which provides a short (one line) description of the
+  ///    problem that was detected.
+  ///  * [ErrorHint], which provides specific, non-obvious advice that may be
+  ///    applicable.
+  ///  * [FlutterError], which is the most common place to use
+  ///    [FlutterErrorDetails].
+  final DiagnosticsNode? context;
+
+  /// A callback which filters the [stack] trace. Receives an iterable of
+  /// strings representing the frames encoded in the way that
+  /// [StackTrace.toString()] provides. Should return an iterable of lines to
+  /// output for the stack.
+  ///
+  /// If this is not provided, then [FlutterError.dumpErrorToConsole] will use
+  /// [FlutterError.defaultStackFilter] instead.
+  ///
+  /// If the [FlutterError.defaultStackFilter] behavior is desired, then the
+  /// callback should manually call that function. That function expects the
+  /// incoming list to be in the [StackTrace.toString()] format. The output of
+  /// that function, however, does not always follow this format.
+  ///
+  /// This won&#x27;t be called if [stack] is null.
+  final IterableFilter&lt;String&gt;? stackFilter;
+
+  /// A callback which will provide information that could help with debugging
+  /// the problem.
+  ///
+  /// Information collector callbacks can be expensive, so the generated
+  /// information should be cached by the caller, rather than the callback being
+  /// called multiple times.
+  ///
+  /// The callback is expected to return an iterable of [DiagnosticsNode] objects,
+  /// typically implemented using `sync*` and `yield`.
+  ///
+  /// {@tool snippet}
+  /// In this example, the information collector returns two pieces of information,
+  /// one broadly-applicable statement regarding how the error happened, and one
+  /// giving a specific piece of information that may be useful in some cases but
+  /// may also be irrelevant most of the time (an argument to the method).
+  ///
+  /// ```dart
+  /// void climbElevator(int pid) {
+  ///   try {
+  ///     // ...
+  ///   } catch (error, stack) {
+  ///     FlutterError.reportError(FlutterErrorDetails(
+  ///       exception: error,
+  ///       stack: stack,
+  ///       informationCollector: () =&gt; &lt;DiagnosticsNode&gt;[
+  ///         ErrorDescription(&#x27;This happened while climbing the space elevator.&#x27;),
+  ///         ErrorHint(&#x27;The process ID is: $pid&#x27;),
+  ///       ],
+  ///     ));
+  ///   }
+  /// }
+  /// ```
+  /// {@end-tool}
+  ///
+  /// The following classes may be of particular use:
+  ///
+  ///  * [ErrorDescription], for information that is broadly applicable to the
+  ///    situation being described.
+  ///  * [ErrorHint], for specific information that may not always be applicable
+  ///    but can be helpful in certain situations.
+  ///  * [DiagnosticsStackTrace], for reporting stack traces.
+  ///  * [ErrorSpacer], for adding spaces (a blank line) between other items.
+  ///
+  /// For objects that implement [Diagnosticable] one may consider providing
+  /// additional information by yielding the output of the object&#x27;s
+  /// [Diagnosticable.toDiagnosticsNode] method.
+  final InformationCollector? informationCollector;
+
+  /// Whether this error should be ignored by the default error reporting
+  /// behavior in release mode.
+  ///
+  /// If this is false, the default, then the default error handler will always
+  /// dump this error to the console.
+  ///
+  /// If this is true, then the default error handler would only dump this error
+  /// to the console in debug mode. In release mode, the error is ignored.
+  ///
+  /// This is used by certain exception handlers that catch errors that could be
+  /// triggered by environmental conditions (as opposed to logic errors). For
+  /// example, the HTTP library sets this flag so as to not report every 404
+  /// error to the console on end-user devices, while still allowing a custom
+  /// error handler to see the errors even in release builds.
+  final bool silent;
+
+  /// Converts the [exception] to a string.
+  ///
+  /// This applies some additional logic to make [AssertionError] exceptions
+  /// prettier, to handle exceptions that stringify to empty strings, to handle
+  /// objects that don&#x27;t inherit from [Exception] or [Error], and so forth.
+  String exceptionAsString() {
+    String? longMessage;
+    if (exception is AssertionError) {
+      // Regular _AssertionErrors thrown by assert() put the message last, after
+      // some code snippets. This leads to ugly messages. To avoid this, we move
+      // the assertion message up to before the code snippets, separated by a
+      // newline, if we recognize that format is being used.
+      final Object? message = (exception as AssertionError).message;
+      final String fullMessage = exception.toString();
+      if (message is String &amp;&amp; message != fullMessage) {
+        if (fullMessage.length &gt; message.length) {
+          final int position = fullMessage.lastIndexOf(message);
+          if (position == fullMessage.length - message.length &amp;&amp;
+              position &gt; 2 &amp;&amp;
+              fullMessage.substring(position - 2, position) == &#x27;: &#x27;) {
+            // Add a linebreak so that the filename at the start of the
+            // assertion message is always on its own line.
+            String body = fullMessage.substring(0, position - 2);
+            final int splitPoint = body.indexOf(&#x27; Failed assertion:&#x27;);
+            if (splitPoint &gt;= 0) {
+              body = &#x27;${body.substring(0, splitPoint)}\n${body.substring(splitPoint + 1)}&#x27;;
+            }
+            longMessage = &#x27;${message.trimRight()}\n$body&#x27;;
+          }
+        }
+      }
+      longMessage ??= fullMessage;
+    } else if (exception is String) {
+      longMessage = exception as String;
+    } else if (exception is Error || exception is Exception) {
+      longMessage = exception.toString();
+    } else {
+      longMessage = &#x27;  $exception&#x27;;
+    }
+    longMessage = longMessage.trimRight();
+    if (longMessage.isEmpty) {
+      longMessage = &#x27;  &lt;no message available&gt;&#x27;;
+    }
+    return longMessage;
+  }
+
+  Diagnosticable? _exceptionToDiagnosticable() {
+    final Object exception = this.exception;
+    if (exception is FlutterError) {
+      return exception;
+    }
+    if (exception is AssertionError &amp;&amp; exception.message is FlutterError) {
+      return exception.message! as FlutterError;
+    }
+    return null;
+  }
+
+  /// Returns a short (one line) description of the problem that was detected.
+  ///
+  /// If the exception contains an [ErrorSummary] that summary is used,
+  /// otherwise the summary is inferred from the string representation of the
+  /// exception.
+  ///
+  /// In release mode, this always returns a [DiagnosticsNode.message] with a
+  /// formatted version of the exception.
+  DiagnosticsNode get summary {
+    String formatException() =&gt; exceptionAsString().split(&#x27;\n&#x27;)[0].trimLeft();
+    if (kReleaseMode) {
+      return DiagnosticsNode.message(formatException());
+    }
+    final Diagnosticable? diagnosticable = _exceptionToDiagnosticable();
+    DiagnosticsNode? summary;
+    if (diagnosticable != null) {
+      final DiagnosticPropertiesBuilder builder = DiagnosticPropertiesBuilder();
+      debugFillProperties(builder);
+      summary = builder.properties.cast&lt;DiagnosticsNode?&gt;().firstWhere(
+        (DiagnosticsNode? node) =&gt; node!.level == DiagnosticLevel.summary,
+        orElse: () =&gt; null,
+      );
+    }
+    return summary ?? ErrorSummary(formatException());
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    final DiagnosticsNode verb = ErrorDescription(
+      &#x27;thrown${context != null ? ErrorDescription(&quot; $context&quot;) : &quot;&quot;}&#x27;,
+    );
+    final Diagnosticable? diagnosticable = _exceptionToDiagnosticable();
+    if (exception is num) {
+      properties.add(ErrorDescription(&#x27;The number $exception was $verb.&#x27;));
+    } else {
+      final DiagnosticsNode errorName = ErrorDescription(switch (exception) {
+        AssertionError() =&gt; &#x27;assertion&#x27;,
+        String() =&gt; &#x27;message&#x27;,
+        Error() || Exception() =&gt; &#x27;${exception.runtimeType}&#x27;,
+        _ =&gt; &#x27;${exception.runtimeType} object&#x27;,
+      });
+      properties.add(ErrorDescription(&#x27;The following $errorName was $verb:&#x27;));
+      if (diagnosticable != null) {
+        diagnosticable.debugFillProperties(properties);
+      } else {
+        // Many exception classes put their type at the head of their message.
+        // This is redundant with the way we display exceptions, so attempt to
+        // strip out that header when we see it.
+        final String prefix = &#x27;${exception.runtimeType}: &#x27;;
+        String message = exceptionAsString();
+        if (message.startsWith(prefix)) {
+          message = message.substring(prefix.length);
+        }
+        properties.add(ErrorSummary(message));
+      }
+    }
+
+    if (stack != null) {
+      if (exception is AssertionError &amp;&amp; diagnosticable == null) {
+        // After popping off any dart: stack frames, are there at least two more
+        // stack frames coming from package flutter?
+        //
+        // If not: Error is in user code (user violated assertion in framework).
+        // If so:  Error is in Framework. We either need an assertion higher up
+        //         in the stack, or we&#x27;ve violated our own assertions.
+        final List&lt;StackFrame&gt; stackFrames =
+            StackFrame.fromStackTrace(
+              FlutterError.demangleStackTrace(stack!),
+            ).skipWhile((StackFrame frame) =&gt; frame.packageScheme == &#x27;dart&#x27;).toList();
+        final bool ourFault =
+            stackFrames.length &gt;= 2 &amp;&amp;
+            stackFrames[0].package == &#x27;flutter&#x27; &amp;&amp;
+            stackFrames[1].package == &#x27;flutter&#x27;;
+        if (ourFault) {
+          properties.add(ErrorSpacer());
+          properties.add(
+            ErrorHint(
+              &#x27;Either the assertion indicates an error in the framework itself, or we should &#x27;
+              &#x27;provide substantially more information in this error message to help you determine &#x27;
+              &#x27;and fix the underlying cause.\n&#x27;
+              &#x27;In either case, please report this assertion by filing a bug on GitHub:\n&#x27;
+              &#x27;  https://github.com/flutter/flutter/issues/new?template=02_bug.yml&#x27;,
+            ),
+          );
+        }
+      }
+      properties.add(ErrorSpacer());
+      properties.add(
+        DiagnosticsStackTrace(
+          &#x27;When the exception was thrown, this was the stack&#x27;,
+          stack,
+          stackFilter: stackFilter,
+        ),
+      );
+    }
+    if (informationCollector != null) {
+      properties.add(ErrorSpacer());
+      informationCollector!().forEach(properties.add);
+    }
+  }
+
+  @override
+  String toStringShort() {
+    return library != null ? &#x27;Exception caught by $library&#x27; : &#x27;Exception caught&#x27;;
+  }
+
+  @override
+  String toString({DiagnosticLevel minLevel = DiagnosticLevel.info}) {
+    return toDiagnosticsNode(style: DiagnosticsTreeStyle.error).toStringDeep(minLevel: minLevel);
+  }
+
+  @override
+  DiagnosticsNode toDiagnosticsNode({String? name, DiagnosticsTreeStyle? style}) {
+    return _FlutterErrorDetailsNode(name: name, value: this, style: style);
+  }
+}
+
+/// Error class used to report Flutter-specific assertion failures and
+/// contract violations.
+///
+/// See also:
+///
+///  * &lt;https://docs.flutter.dev/testing/errors&gt;, more information about error
+///    handling in Flutter.</div>
+</section>
+<p class="meta"><a href="index.html">返回索引</a></p>
+</div></body></html>

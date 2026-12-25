@@ -1,0 +1,1338 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Flutter 三棵树深度指南 · UI更新 · Provider/Riverpod · 布局与注解</title>
+<style>
+:root {
+  --bg: #f4f1eb;
+  --card: #fffdf8;
+  --ink: #1c1917;
+  --muted: #57534e;
+  --line: #e4ddd2;
+  --widget: #2563eb;
+  --widget-bg: #eff6ff;
+  --element: #059669;
+  --element-bg: #ecfdf5;
+  --render: #c2410c;
+  --render-bg: #fff7ed;
+  --state: #7c3aed;
+  --state-bg: #f5f3ff;
+  --prov: #0e7490;
+  --prov-bg: #ecfeff;
+  --riv: #be185d;
+  --riv-bg: #fdf2f8;
+  --accent: #0f766e;
+  --shadow: 0 12px 32px rgba(28,25,23,.07);
+  --radius: 16px;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --sans: "PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+  --nav-w: 220px;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  font-family: var(--sans);
+  color: var(--ink);
+  line-height: 1.7;
+  background:
+    radial-gradient(circle at 8% 0%, #dbeafe 0%, transparent 28%),
+    radial-gradient(circle at 92% 8%, #ffedd5 0%, transparent 26%),
+    var(--bg);
+}
+.layout { display: flex; min-height: 100vh; }
+.main {
+  flex: 1;
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 36px 24px 100px;
+  width: calc(100% - var(--nav-w) - 24px);
+}
+@media (max-width: 1100px) {
+  .main { width: 100%; padding-right: 72px; }
+}
+.hero .tag {
+  display: inline-block; font-size: 12px; font-weight: 700;
+  letter-spacing: .08em; color: var(--accent); text-transform: uppercase;
+}
+h1 { margin: 8px 0 12px; font-size: clamp(26px,4.5vw,40px); line-height: 1.2; letter-spacing: -.02em; }
+.lead { font-size: 17px; color: var(--muted); max-width: 46em; }
+section.block {
+  margin: 36px 0;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 26px 22px;
+  box-shadow: var(--shadow);
+}
+section.block > h2 {
+  margin: 0 0 14px; font-size: 22px;
+  padding-bottom: 10px; border-bottom: 2px solid var(--line);
+}
+h3 { margin: 26px 0 10px; font-size: 17px; }
+h4 { margin: 16px 0 8px; font-size: 15px; }
+p { margin: 8px 0; }
+ul, ol { padding-left: 1.2em; }
+li { margin: 5px 0; }
+code {
+  font-family: var(--mono); font-size: .9em;
+  background: #f1ebe3; padding: 1px 6px; border-radius: 5px;
+}
+pre {
+  background: #1c1917; color: #f5f5f4; border-radius: 12px;
+  padding: 14px 16px; overflow-x: auto; font-family: var(--mono);
+  font-size: 12.5px; line-height: 1.55; margin: 12px 0;
+}
+pre .c { color: #a8a29e; }
+pre .k { color: #7dd3fc; }
+pre .s { color: #86efac; }
+pre .n { color: #fcd34d; }
+.plain {
+  background: #fff; border-left: 4px solid var(--accent);
+  padding: 12px 14px; border-radius: 0 12px 12px 0; margin: 14px 0;
+}
+.plain.big { font-size: 16px; font-weight: 600; }
+.chip {
+  display: inline-block; font-size: 11px; font-weight: 700;
+  padding: 2px 7px; border-radius: 999px; margin-right: 3px;
+}
+.chip.w { background: var(--widget-bg); color: var(--widget); }
+.chip.e { background: var(--element-bg); color: var(--element); }
+.chip.r { background: var(--render-bg); color: var(--render); }
+.chip.s { background: var(--state-bg); color: var(--state); }
+.chip.p { background: var(--prov-bg); color: var(--prov); }
+.chip.rv { background: var(--riv-bg); color: var(--riv); }
+.trees { display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; }
+@media (max-width: 800px) { .trees { grid-template-columns: 1fr; } }
+.tree-card {
+  border-radius: 14px; padding: 14px; border: 1px solid var(--line);
+}
+.tree-card.widget { background: var(--widget-bg); border-color: #bfdbfe; }
+.tree-card.element { background: var(--element-bg); border-color: #a7f3d0; }
+.tree-card.render { background: var(--render-bg); border-color: #fed7aa; }
+.tree-card h3 { margin: 0 0 6px; font-size: 15px; }
+.badge {
+  display: inline-block; font-size: 11px; font-weight: 700;
+  padding: 2px 8px; border-radius: 999px; color: #fff; margin-bottom: 6px;
+}
+.widget .badge { background: var(--widget); }
+.element .badge { background: var(--element); }
+.render .badge { background: var(--render); }
+.analogy { font-size: 13px; color: var(--muted); margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--line); }
+.timeline { position: relative; margin: 16px 0; padding-left: 22px; }
+.timeline::before {
+  content: ""; position: absolute; left: 7px; top: 6px; bottom: 6px;
+  width: 2px; background: var(--line);
+}
+.timeline .item {
+  position: relative; margin: 0 0 12px; padding: 12px 14px;
+  background: #fff; border: 1px solid var(--line); border-radius: 12px;
+}
+.timeline .item::before {
+  content: ""; position: absolute; left: -19px; top: 16px;
+  width: 10px; height: 10px; border-radius: 50%;
+  background: var(--accent); border: 2px solid #fff;
+  box-shadow: 0 0 0 2px var(--accent);
+}
+.timeline .item strong { display: block; margin-bottom: 4px; }
+.timeline .item .lvl {
+  font-size: 11px; font-weight: 700; color: var(--accent);
+  margin-bottom: 4px; letter-spacing: .04em;
+}
+.flow {
+  display: flex; flex-wrap: wrap; align-items: stretch; gap: 8px; margin: 14px 0;
+}
+.flow .step {
+  background: #fff; border: 1px solid var(--line); border-radius: 12px;
+  padding: 10px 12px; font-size: 13px; max-width: 160px;
+}
+.flow .arrow { color: var(--muted); font-weight: 700; align-self: center; }
+.diagram {
+  overflow-x: auto; background: #fff; border: 1px solid var(--line);
+  border-radius: 12px; padding: 14px; margin: 12px 0;
+  font-family: var(--mono); font-size: 12.5px; line-height: 1.45; white-space: pre;
+}
+table.data {
+  width: 100%; border-collapse: collapse; font-size: 13.5px;
+  background: #fff; border-radius: 12px; overflow: hidden; margin: 10px 0;
+}
+table.data th, table.data td {
+  border: 1px solid var(--line); padding: 8px 10px;
+  text-align: left; vertical-align: top;
+}
+table.data th { background: #faf6f0; font-weight: 700; }
+table.data th.m { width: 34%; font-family: var(--mono); font-size: 12.5px; }
+.klass {
+  border: 1px solid var(--line); border-radius: 14px; overflow: hidden;
+  background: #fff; margin: 14px 0;
+}
+.klass > header {
+  padding: 11px 14px; display: flex; flex-wrap: wrap; gap: 8px;
+  align-items: baseline; justify-content: space-between;
+  border-bottom: 1px solid var(--line); background: #faf7f2;
+}
+.klass > header .name { font-family: var(--mono); font-weight: 700; font-size: 15px; }
+.klass > header .kind { font-size: 12px; color: var(--muted); }
+.klass .body { padding: 12px 14px 14px; }
+.klass .role { color: var(--muted); font-size: 13.5px; margin-bottom: 8px; }
+.compare { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+@media (max-width: 700px) { .compare { grid-template-columns: 1fr; } }
+.compare > div {
+  background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 14px;
+}
+.tabs {
+  display: flex; gap: 6px; flex-wrap: wrap; margin: 10px 0;
+}
+.tabs a {
+  text-decoration: none; color: var(--ink); font-size: 13px;
+  padding: 6px 10px; border-radius: 999px; border: 1px solid var(--line); background: #fff;
+}
+.tabs a:hover { border-color: var(--accent); color: var(--accent); }
+.side-nav {
+  position: fixed; right: 12px; top: 50%; transform: translateY(-50%);
+  width: var(--nav-w); z-index: 50;
+  background: rgba(255,253,248,.92); backdrop-filter: blur(10px);
+  border: 1px solid var(--line); border-radius: 16px;
+  box-shadow: var(--shadow); padding: 12px 10px;
+  max-height: 86vh; overflow-y: auto;
+}
+.side-nav .title {
+  font-size: 11px; font-weight: 800; letter-spacing: .06em;
+  color: var(--muted); padding: 2px 8px 8px; text-transform: uppercase;
+}
+.side-nav a {
+  display: block; text-decoration: none; color: var(--ink);
+  font-size: 12.5px; padding: 7px 10px; border-radius: 10px;
+  border-left: 3px solid transparent; margin: 2px 0;
+}
+.side-nav a:hover, .side-nav a:focus {
+  background: var(--element-bg); color: var(--element);
+  border-left-color: var(--element);
+}
+.side-nav a.sub { padding-left: 18px; font-size: 12px; color: var(--muted); }
+.fab-toggle {
+  display: none; position: fixed; right: 14px; bottom: 18px; z-index: 60;
+  width: 48px; height: 48px; border-radius: 50%; border: none;
+  background: var(--accent); color: #fff; font-weight: 800;
+  box-shadow: var(--shadow); cursor: pointer;
+}
+@media (max-width: 1100px) {
+  .side-nav {
+    right: 10px; left: auto; top: auto; bottom: 76px; transform: none;
+    width: min(260px, calc(100vw - 24px));
+    display: none; max-height: 60vh;
+  }
+  .side-nav.open { display: block; }
+  .fab-toggle { display: block; }
+}
+.callout {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 12px 0;
+}
+@media (max-width: 700px) { .callout { grid-template-columns: 1fr; } }
+.callout .box {
+  border-radius: 12px; padding: 12px; border: 1px solid var(--line); background: #fff; font-size: 13.5px;
+}
+.lvl-tag {
+  display: inline-block; font-size: 10px; font-weight: 800;
+  padding: 1px 6px; border-radius: 4px; margin-right: 4px; vertical-align: 1px;
+}
+.lvl-tag.b { background: #dbeafe; color: #1d4ed8; }
+.lvl-tag.a { background: #fce7f3; color: #9d174d; }
+footer.note { text-align: center; color: var(--muted); font-size: 12px; margin-top: 20px; }
+.uml { overflow-x: auto; margin: 12px 0; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 8px; }
+.uml svg { max-width: 100%; height: auto; display: block; }
+</style>
+</head>
+<body>
+<button class="fab-toggle" id="fabToggle" type="button" aria-label="打开目录">目录</button>
+<nav class="side-nav" id="sideNav" aria-label="知识点快速定位">
+  <div class="title">快速定位</div>
+  <a href="#plain">口诀总览</a>
+  <a href="#three">三棵树</a>
+  <a href="#pipeline">UI 更新管线</a>
+  <a class="sub" href="#pipeline-frame">一帧里发生什么</a>
+  <a class="sub" href="#pipeline-setstate">setState 深解</a>
+  <a class="sub" href="#pipeline-updatechild">updateChild</a>
+  <a class="sub" href="#pipeline-layout">Layout/Paint</a>
+  <a class="sub" href="#pipeline-keys">Key 机制</a>
+  <a class="sub" href="#pipeline-owner">Build/PipelineOwner</a>
+  <a href="#uml">继承关系图</a>
+  <a href="#classes">核心类 & 方法</a>
+  <a class="sub" href="#c-widget">Widget 家族</a>
+  <a class="sub" href="#c-element">Element 家族</a>
+  <a class="sub" href="#c-render-w">RenderObjectWidget</a>
+  <a class="sub" href="#c-inherited">InheritedWidget</a>
+  <a class="sub" href="#c-flex">Flex / Row / Column</a>
+  <a href="#layout-widgets">Row/Column/Stack</a>
+  <a class="sub" href="#const-deep">const 深解</a>
+  <a href="#provider">Provider</a>
+  <a href="#riverpod">Riverpod</a>
+  <a href="#keywords">Dart 关键词</a>
+  <a href="#annotations">@ 注解</a>
+  <a href="#faq">易混点</a>
+</nav>
+<div class="layout">
+<main class="main">
+
+<header class="hero">
+<div style="display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 8px">
+<a href="flutter-notes/tutorial-beginner.html" style="text-decoration:none;color:#1c1917;background:#fff;border:1px solid #e4ddd2;border-radius:999px;padding:7px 12px;font-size:13px">初级教程</a>
+<a href="flutter-notes/tutorial-intermediate.html" style="text-decoration:none;color:#1c1917;background:#fff;border:1px solid #e4ddd2;border-radius:999px;padding:7px 12px;font-size:13px">进阶教程</a>
+<a href="flutter-notes/tutorial-advanced.html" style="text-decoration:none;color:#1c1917;background:#fff;border:1px solid #e4ddd2;border-radius:999px;padding:7px 12px;font-size:13px">高级教程</a>
+<a href="flutter-notes/index.html" style="text-decoration:none;color:#0f766e;background:#ecfdf5;border:1px solid #99f6e4;border-radius:999px;padding:7px 12px;font-size:13px">笔记首页</a>
+</div>
+
+  <div class="tag">Flutter Framework · 深度图文笔记</div>
+  <h1>三棵树、UI 更新、状态库与注解</h1>
+  <p class="lead">
+    面向小白能读懂、高级工程师能当速查手册的一页纸：
+    Widget/Element/RenderObject 如何协作、一帧 UI 怎么刷、
+    Provider / Riverpod 怎么取数与更新、Row/Column/Stack 与 const、
+    以及 framework.dart 里那些 <code>@protected</code> / <code>@mustCallSuper</code>。
+  </p>
+  <div class="tabs">
+    <a href="#pipeline">UI 更新管线</a>
+    <a href="#classes">类方法全表</a>
+    <a href="#provider">Provider</a>
+    <a href="#riverpod">Riverpod</a>
+    <a href="#layout-widgets">布局与 const</a>
+    <a href="#annotations">@注解</a>
+  </div>
+</header>
+
+<section class="block" id="plain">
+  <h2>1. 口诀总览（先建立心智模型）</h2>
+  <div class="plain big">
+    <span class="chip w">Widget</span> = 不可变「说明书」→
+    <span class="chip e">Element</span> = 长期活着的「管家」→
+    <span class="chip r">RenderObject</span> = 真正「量尺寸、画像素」的人；
+    <span class="chip s">State</span> = 管家口袋里的记事本；
+    <span class="chip p">Provider</span> / <span class="chip rv">Riverpod</span> = 在树上更优雅地「传记事本 / 订阅变化」。
+  </div>
+  <div class="callout">
+    <div class="box"><span class="lvl-tag b">小白</span>你每次 <code>setState</code> 并不是立刻重画全屏，只是给管家贴「脏」标签，等下一帧统一处理。</div>
+    <div class="box"><span class="lvl-tag a">进阶</span>一帧顺序大致是：Build（Element）→ Layout → Compositing bits → Paint → Composite → Raster（Engine/GPU）。</div>
+  </div>
+</section>
+
+<section class="block" id="three">
+  <h2>2. 三棵树分别干什么</h2>
+  <div class="trees">
+    <div class="tree-card widget">
+      <div class="badge">Widget Tree</div>
+      <h3>配置 / 蓝图</h3>
+      <p>描述「长什么样」：颜色、文字、孩子是谁。创建便宜、可随时扔掉。</p>
+      <div class="analogy">菜单纸：换一张很便宜。</div>
+    </div>
+    <div class="tree-card element">
+      <div class="badge">Element Tree</div>
+      <h3>实例 / 生命周期</h3>
+      <p>挂树、对比新旧 Widget、持有 State、调度 build。相对稳定长寿。</p>
+      <div class="analogy">服务员：菜单换了他还在。</div>
+    </div>
+    <div class="tree-card render">
+      <div class="badge">RenderObject Tree</div>
+      <h3>布局 & 绘制</h3>
+      <p>算约束/尺寸/位置，paint 到 Layer，做 hitTest。最贵，尽量复用。</p>
+      <div class="analogy">后厨炉灶：能改菜谱就不拆灶。</div>
+    </div>
+  </div>
+  <div class="diagram">对应关系（简化）
+
+Text("hi")  Widget ──createElement──► StatelessElement ──► (子) RenderParagraph 的 Element
+                                                      └─► RenderParagraph (RenderObject)
+
+MyPage() StatefulWidget ──► StatefulElement + State ──build──► 子 Widget 树 …
+Padding(...) SingleChildRenderObjectWidget ──► SingleChildRenderObjectElement ──► RenderPadding
+</div>
+</section>
+
+<section class="block" id="pipeline">
+  <h2>3. UI 更新管线（从点击到像素，尽量讲透）</h2>
+  <p>
+    <span class="lvl-tag b">小白</span>可以先顺着时间线读「发生了什么」；
+    <span class="lvl-tag a">进阶</span>关注每一环对应的类：<code>BuildOwner</code>、<code>PipelineOwner</code>、<code>SchedulerBinding</code>、<code>Layer</code>。
+  </p>
+
+  <h3 id="pipeline-frame">3.1 一帧里发生什么（Scheduler 视角）</h3>
+  <div class="flow">
+    <div class="step"><strong>① 事件</strong><br/>点击 / 定时器 / 动画 tick / 平台消息</div>
+    <div class="arrow">→</div>
+    <div class="step"><strong>② 标记脏</strong><br/>Element dirty 或 RenderObject needsLayout/Paint</div>
+    <div class="arrow">→</div>
+    <div class="step"><strong>③ scheduleFrame</strong><br/>向 Engine 要下一帧 vsync</div>
+    <div class="arrow">→</div>
+    <div class="step"><strong>④ handleBeginFrame</strong><br/>动画、微任务等</div>
+    <div class="arrow">→</div>
+    <div class="step"><strong>⑤ drawFrame</strong><br/>build → layout → paint → composite</div>
+  </div>
+
+  <div class="diagram">WidgetsBinding.drawFrame() 内部大致顺序（概念）
+
+1. buildScope          // BuildOwner：重建所有 dirty Element
+2. finalizeTree        // 清理 deactivated Element 等
+3. flushLayout         // PipelineOwner：从 dirty RenderObject 做 layout
+4. flushCompositingBits
+5. flushPaint          // 把需要重绘的 RenderObject paint 到 Layer
+6. composite / render  // 把 Layer 树交给 Engine，光栅化出屏
+</div>
+
+  <table class="data">
+    <tr><th>阶段</th><th>谁主导</th><th>输入</th><th>输出</th><th>贵不贵</th></tr>
+    <tr><td>Build</td><td>BuildOwner + Element</td><td>dirty Elements</td><td>更新后的 Element/Widget 配置，可能 markNeedsLayout</td><td>中（Dart）</td></tr>
+    <tr><td>Layout</td><td>PipelineOwner + RenderObject</td><td>constraints</td><td>size / 子 offset</td><td>较贵</td></tr>
+    <tr><td>Paint</td><td>RenderObject + PaintingContext</td><td>offset</td><td>Layer / 绘制指令</td><td>较贵</td></tr>
+    <tr><td>Composite / Raster</td><td>Engine (Skia/Impeller)</td><td>Layer tree</td><td>GPU 像素</td><td>最贵之一</td></tr>
+  </table>
+
+  <h3 id="pipeline-setstate">3.2 setState 到底做了什么</h3>
+  <div class="timeline">
+    <div class="item">
+      <div class="lvl">STATE → ELEMENT</div>
+      <strong>① State.setState(fn)</strong>
+      先执行你的 <code>fn()</code> 改字段；断言 <code>mounted</code>；然后调用
+      <code>element.markNeedsBuild()</code>。
+      <span class="lvl-tag b">小白</span>：改数据 + 喊一声「我脏了」。
+    </div>
+    <div class="item">
+      <div class="lvl">ELEMENT → BUILDOWNER</div>
+      <strong>② Element.markNeedsBuild()</strong>
+      若尚未 dirty：<code>_dirty = true</code>，把自己加入 <code>BuildOwner._dirtyElements</code>，并
+      <code>scheduleBuildFor</code> → 最终 <code>SchedulerBinding.scheduleFrame()</code>。
+      <span class="lvl-tag a">进阶</span>：同一帧多次 setState 通常只标一次脏、共一次 rebuild。
+    </div>
+    <div class="item">
+      <div class="lvl">FRAME CALLBACK</div>
+      <strong>③ 下一帧 drawFrame → buildScope</strong>
+      BuildOwner 按深度排序 dirty Elements（父先于子，避免重复），逐个
+      <code>rebuild()</code> → <code>performRebuild()</code>。
+    </div>
+    <div class="item">
+      <div class="lvl">COMPONENT ELEMENT</div>
+      <strong>④ StatefulElement.performRebuild / build</strong>
+      调用 <code>state.build(context)</code> 得到<strong>新的 Widget 子树（新对象）</strong>，
+      再 <code>updateChild(旧子 Element, 新 Widget, slot)</code>。
+    </div>
+    <div class="item">
+      <div class="lvl">DIFF</div>
+      <strong>⑤ updateChild 对比（见下一节）</strong>
+      能复用 Element 就 <code>update</code>；否则 <code>deactivate/unmount</code> 旧的并 <code>inflateWidget</code> 新的。
+    </div>
+    <div class="item">
+      <div class="lvl">RENDER</div>
+      <strong>⑥ 若配置影响几何/绘制</strong>
+      RenderObjectWidget.updateRenderObject 可能
+      <code>markNeedsLayout()</code> / <code>markNeedsPaint()</code>。
+      同帧稍后 <code>flushLayout</code> / <code>flushPaint</code>。
+    </div>
+  </div>
+
+  <div class="plain">
+    <strong>关键事实：</strong>StatefulWidget 对象本身几乎每次父 build 都会「新建」；
+    被复用的是 <code>StatefulElement</code> + <code>State</code>。
+    所以「Widget 不可变 + 便宜重建」和「State 长寿」是同一设计的两面。
+  </div>
+
+  <h3 id="pipeline-updatechild">3.3 updateChild 决策表（框架差分的心脏）</h3>
+  <p>伪代码级理解 <code>Element.updateChild(child, newWidget, slot)</code>：</p>
+  <div class="diagram">if (newWidget == null) {
+  // 新配置没有这个孩子 → 卸掉旧 Element
+  deactivateChild(child); return null;
+}
+if (child != null) {
+  if (child.widget == newWidget) {
+    // 同一实例（常见于 const / 父没换这个引用）→ 几乎什么都不做
+    updateSlotForChild(...); return child;
+  }
+  if (Widget.canUpdate(child.widget, newWidget)) {
+    // runtimeType 相同 && key 相同 → 复用 Element，灌新配置
+    if (child.slot != slot) updateSlotForChild(...);
+    child.update(newWidget);   // Stateless/Stateful/RenderObject 各自实现
+    return child;
+  }
+  // 类型或 key 对不上 → 旧的走人
+  deactivateChild(child);
+}
+// 新建
+return inflateWidget(newWidget, slot);  // createElement + mount
+</div>
+
+  <table class="data">
+    <tr><th>新旧关系</th><th>Element</th><th>State</th><th>RenderObject</th><th>典型场景</th></tr>
+    <tr><td>同一 Widget 实例</td><td>保留</td><td>保留</td><td>保留</td><td><code>const</code> 子树、引用没变</td></tr>
+    <tr><td>canUpdate = true</td><td>复用 + update</td><td>复用，可能 didUpdateWidget</td><td>多半 updateRenderObject</td><td>Text 文案变了、Padding 边距变了</td></tr>
+    <tr><td>类型不同或 key 不同</td><td>销毁再建</td><td>旧 dispose，新 initState</td><td>常销毁再建</td><td>Container 换成 Text；列表项 key 变了</td></tr>
+    <tr><td>newWidget == null</td><td>卸载</td><td>dispose</td><td>卸掉</td><td>条件渲染从有到无</td></tr>
+  </table>
+
+  <h3>3.4 Widget.canUpdate</h3>
+  <pre><span class="k">static</span> <span class="k">bool</span> canUpdate(Widget oldWidget, Widget newWidget) {
+  <span class="k">return</span> oldWidget.runtimeType == newWidget.runtimeType
+      &amp;&amp; oldWidget.key == newWidget.key;
+}</pre>
+  <p>
+    <span class="lvl-tag b">小白</span>：同一种组件、同一个 key（或都没 key）→ 当成「还是这个坑位上的同一家伙」。
+    <span class="lvl-tag a">进阶</span>：GlobalKey 另有「挪位置复用 Element」的通道；LocalKey 主要用于同父兄弟间身份。
+  </p>
+
+  <h3 id="pipeline-layout">3.5 Layout / Paint 如何被触发</h3>
+  <div class="compare">
+    <div>
+      <h4>markNeedsLayout()</h4>
+      <ul>
+        <li>把自己标为 layout 脏</li>
+        <li>通常向上把祖先也标脏（父依赖子尺寸时）</li>
+        <li>flushLayout 时按从上到下 layout</li>
+        <li>子收到父给的 <code>BoxConstraints</code>，回报 <code>size</code></li>
+      </ul>
+    </div>
+    <div>
+      <h4>markNeedsPaint()</h4>
+      <ul>
+        <li>几何不变、只外观变（如颜色）时可只标 paint</li>
+        <li>flushPaint 从脏节点 paint</li>
+        <li>可能复用 Layer，减少重绘区域</li>
+        <li>命中测试树与绘制树相关但职责不同</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>3.6 冷启动挂树（对比热更新）</h3>
+  <div class="timeline">
+    <div class="item"><strong>runApp(root)</strong> → 包装进跟 View / Navigator 等相关的根 Widget。</div>
+    <div class="item"><strong>inflateWidget</strong>：<code>widget.createElement()</code> → <code>element.mount(parent, slot)</code>。</div>
+    <div class="item"><strong>StatefulElement.mount</strong>：<code>createState()</code> → 挂 state → <code>initState</code> → <code>didChangeDependencies</code> → rebuild/build。</div>
+    <div class="item"><strong>一路向下</strong>直到 RenderObjectWidget：<code>createRenderObject(context)</code>，挂到 Render 树。</div>
+    <div class="item"><strong>首帧</strong> layout + paint + 上屏。</div>
+  </div>
+
+  <h3>3.7 InheritedWidget 如何触发「远端」rebuild</h3>
+  <ol>
+    <li>子在 build 里 <code>dependOnInheritedWidgetOfExactType&lt;T&gt;()</code>（或 <code>Theme.of</code> 等）。</li>
+    <li>Element 在 InheritedElement 上登记依赖。</li>
+    <li>当 InheritedWidget 被 update 且 <code>updateShouldNotify(old) == true</code>。</li>
+    <li>InheritedElement 通知依赖者 <code>didChangeDependencies</code> + markNeedsBuild。</li>
+  </ol>
+  <div class="plain">Provider / 许多 Riverpod 的「听变化」本质上都站在这套依赖通知之上（或平行的监听机制）。</div>
+
+  <h3 id="pipeline-keys">3.8 GlobalKey / LocalKey 在更新中的角色</h3>
+  <table class="data">
+    <tr><th>Key 类型</th><th>作用</th><th>更新时行为</th></tr>
+    <tr><td><code>ValueKey / ObjectKey / UniqueKey</code></td><td>同父兄弟间区分身份</td><td>参与 canUpdate；列表乱序时帮助「对上号」而不是按位置错位复用</td></tr>
+    <tr><td><code>GlobalKey</code></td><td>全 App 唯一；可 <code>currentContext / currentState</code></td><td>Element 可被从旧父挪到新父（deactivate → activate），保留 State</td></tr>
+  </table>
+  <div class="plain"><span class="lvl-tag a">进阶</span>MultiChild 的 <code>updateChildren</code> 会做：按 key 建字典 → 匹配旧 Element → 处理中间插入/删除/移动。无 key 的同类型兄弟只能「按索引硬配对」，所以 ListView 项务必稳定 key。</div>
+
+  <h3 id="pipeline-owner">3.9 BuildOwner 与 PipelineOwner 职责切分</h3>
+  <div class="compare">
+    <div>
+      <h4>BuildOwner</h4>
+      <ul>
+        <li>管理 dirty Elements</li>
+        <li><code>buildScope</code> 里按 depth 排序后 rebuild</li>
+        <li>处理 GlobalKey 注册</li>
+        <li><code>finalizeTree</code> 清理 inactive</li>
+      </ul>
+    </div>
+    <div>
+      <h4>PipelineOwner</h4>
+      <ul>
+        <li>管理需要 layout/paint 的 RenderObject</li>
+        <li><code>flushLayout</code> / <code>flushPaint</code> / compositing bits</li>
+        <li>与 Semantics 管道协作</li>
+        <li>不负责 Widget.build</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>3.10 为什么「父先子后」重建？</h3>
+  <p>
+    若子先 rebuild，父随后 build 又可能换掉子 Widget，子白干。
+    BuildOwner 按 <code>Element.depth</code> 排序，保证祖先先更新，子在最终配置下再更新；若父 rebuild 已更新过某子，会跳过该子的脏标记。
+  </p>
+
+</section>
+
+<section class="block" id="uml">
+  <h2>4. 继承 / 实现关系总图</h2>
+  <div class="uml">
+  <svg viewBox="0 0 960 700" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="a" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#57534e"/></marker>
+      <marker id="d" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#0f766e"/></marker>
+    </defs>
+    <text x="20" y="28" font-size="14" font-weight="700" fill="#1c1917">Widget 分支</text>
+    <rect x="20" y="40" width="190" height="40" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+    <text x="115" y="65" text-anchor="middle" font-family="monospace" font-size="13" font-weight="700">Widget</text>
+
+    <rect x="20" y="110" width="190" height="36" rx="8" fill="#eff6ff" stroke="#93c5fd"/>
+    <text x="115" y="133" text-anchor="middle" font-family="monospace" font-size="12">StatelessWidget</text>
+    <rect x="20" y="160" width="190" height="36" rx="8" fill="#eff6ff" stroke="#93c5fd"/>
+    <text x="115" y="183" text-anchor="middle" font-family="monospace" font-size="12">StatefulWidget</text>
+    <rect x="20" y="210" width="190" height="36" rx="8" fill="#f5f3ff" stroke="#c4b5fd"/>
+    <text x="115" y="233" text-anchor="middle" font-family="monospace" font-size="12">InheritedWidget</text>
+    <rect x="20" y="260" width="190" height="40" rx="8" fill="#fff7ed" stroke="#fdba74"/>
+    <text x="115" y="278" text-anchor="middle" font-family="monospace" font-size="11">RenderObjectWidget</text>
+    <text x="115" y="293" text-anchor="middle" font-size="10" fill="#57534e">抽象</text>
+
+    <rect x="40" y="330" width="170" height="34" rx="8" fill="#fff7ed" stroke="#fed7aa"/>
+    <text x="125" y="352" text-anchor="middle" font-family="monospace" font-size="11">LeafRenderObjectWidget</text>
+    <rect x="40" y="375" width="170" height="34" rx="8" fill="#fff7ed" stroke="#fed7aa"/>
+    <text x="125" y="397" text-anchor="middle" font-family="monospace" font-size="10">SingleChildRenderObjectWidget</text>
+    <rect x="40" y="420" width="170" height="34" rx="8" fill="#fff7ed" stroke="#fed7aa"/>
+    <text x="125" y="442" text-anchor="middle" font-family="monospace" font-size="10">MultiChildRenderObjectWidget</text>
+    <rect x="40" y="470" width="170" height="34" rx="8" fill="#ecfeff" stroke="#67e8f9"/>
+    <text x="125" y="492" text-anchor="middle" font-family="monospace" font-size="12">Flex → Row / Column</text>
+
+    <line x1="115" y1="80" x2="115" y2="110" stroke="#57534e" marker-end="url(#a)"/>
+    <line x1="115" y1="146" x2="115" y2="160" stroke="#57534e" marker-end="url(#a)"/>
+    <line x1="115" y1="196" x2="115" y2="210" stroke="#57534e" marker-end="url(#a)"/>
+    <path d="M70 80 C30 120 30 240 70 260" fill="none" stroke="#57534e" marker-end="url(#a)"/>
+    <line x1="115" y1="300" x2="115" y2="330" stroke="#57534e" marker-end="url(#a)"/>
+    <line x1="115" y1="364" x2="115" y2="375" stroke="#57534e" marker-end="url(#a)"/>
+    <line x1="115" y1="409" x2="115" y2="420" stroke="#57534e" marker-end="url(#a)"/>
+    <line x1="125" y1="454" x2="125" y2="470" stroke="#0e7490" stroke-dasharray="4 3" marker-end="url(#d)"/>
+
+    <text x="280" y="28" font-size="14" font-weight="700">Element 分支</text>
+    <rect x="280" y="40" width="200" height="40" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+    <text x="380" y="65" text-anchor="middle" font-family="monospace" font-size="13" font-weight="700">Element</text>
+    <rect x="520" y="40" width="150" height="40" rx="8" fill="#faf7f2" stroke="#a8a29e" stroke-dasharray="5 3"/>
+    <text x="595" y="58" text-anchor="middle" font-family="monospace" font-size="12">BuildContext</text>
+    <text x="595" y="72" text-anchor="middle" font-size="10" fill="#57534e">接口（抽象类）</text>
+    <path d="M480 60 H520" stroke="#0f766e" stroke-dasharray="4 3" marker-end="url(#d)"/>
+    <text x="490" y="52" font-size="10" fill="#0f766e">implements</text>
+
+    <rect x="280" y="110" width="200" height="40" rx="8" fill="#ecfdf5" stroke="#6ee7b7"/>
+    <text x="380" y="135" text-anchor="middle" font-family="monospace" font-size="12">ComponentElement</text>
+    <rect x="250" y="180" width="120" height="34" rx="8" fill="#ecfdf5" stroke="#6ee7b7"/>
+    <text x="310" y="202" text-anchor="middle" font-family="monospace" font-size="11">StatelessElement</text>
+    <rect x="390" y="180" width="120" height="34" rx="8" fill="#ecfdf5" stroke="#6ee7b7"/>
+    <text x="450" y="202" text-anchor="middle" font-family="monospace" font-size="11">StatefulElement</text>
+    <rect x="320" y="230" width="150" height="34" rx="8" fill="#f5f3ff" stroke="#c4b5fd"/>
+    <text x="395" y="252" text-anchor="middle" font-family="monospace" font-size="11">InheritedElement</text>
+
+    <rect x="280" y="290" width="200" height="40" rx="8" fill="#fff7ed" stroke="#fdba74"/>
+    <text x="380" y="315" text-anchor="middle" font-family="monospace" font-size="12">RenderObjectElement</text>
+    <rect x="260" y="360" width="110" height="30" rx="8" fill="#fff7ed" stroke="#fed7aa"/>
+    <text x="315" y="380" text-anchor="middle" font-family="monospace" font-size="10">LeafROElement</text>
+    <rect x="380" y="360" width="130" height="30" rx="8" fill="#fff7ed" stroke="#fed7aa"/>
+    <text x="445" y="380" text-anchor="middle" font-family="monospace" font-size="10">SingleChildROE</text>
+    <rect x="320" y="405" width="140" height="30" rx="8" fill="#fff7ed" stroke="#fed7aa"/>
+    <text x="390" y="425" text-anchor="middle" font-family="monospace" font-size="10">MultiChildROE</text>
+
+    <line x1="380" y1="80" x2="380" y2="110" stroke="#57534e" marker-end="url(#a)"/>
+    <line x1="310" y1="150" x2="310" y2="180" stroke="#57534e" marker-end="url(#a)"/>
+    <line x1="450" y1="150" x2="450" y2="180" stroke="#57534e" marker-end="url(#a)"/>
+    <line x1="395" y1="214" x2="395" y2="230" stroke="#57534e" marker-end="url(#a)"/>
+    <path d="M330 80 C260 120 260 270 330 290" fill="none" stroke="#57534e" marker-end="url(#a)"/>
+
+    <rect x="700" y="110" width="160" height="40" rx="8" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/>
+    <text x="780" y="135" text-anchor="middle" font-family="monospace" font-size="13" font-weight="700">State&lt;T&gt;</text>
+    <path d="M510 197 H700" stroke="#7c3aed" stroke-dasharray="4 3" marker-end="url(#d)"/>
+    <text x="580" y="190" font-size="11" fill="#7c3aed">StatefulElement 持有</text>
+
+    <text x="280" y="480" font-size="13" font-weight="700">createElement 映射</text>
+    <text x="280" y="505" font-family="monospace" font-size="12" fill="#1c1917">StatelessWidget → StatelessElement</text>
+    <text x="280" y="525" font-family="monospace" font-size="12">StatefulWidget → StatefulElement (+ State)</text>
+    <text x="280" y="545" font-family="monospace" font-size="12">InheritedWidget → InheritedElement</text>
+    <text x="280" y="565" font-family="monospace" font-size="12">Leaf / Single / Multi ROWidget → 对应 RO Element</text>
+    <text x="280" y="590" font-family="monospace" font-size="12">Flex(Row/Column) → MultiChildRenderObjectElement</text>
+    <text x="280" y="615" font-family="monospace" font-size="12">Stack → MultiChildRenderObjectElement + RenderStack</text>
+    <text x="280" y="645" font-size="12" fill="#57534e">BuildContext 的运行时身份 = 当前 Element</text>
+  </svg>
+  </div>
+
+  <table class="data">
+    <tr><th>类</th><th>关系</th><th>一句话</th></tr>
+    <tr><td><code>Widget</code></td><td>抽象；常与 Diagnosticable 体系配合</td><td>蓝图根</td></tr>
+    <tr><td><code>StatelessWidget</code> / <code>StatefulWidget</code></td><td>extends Widget</td><td>组件型蓝图</td></tr>
+    <tr><td><code>InheritedWidget</code></td><td>extends Widget</td><td>向下高效传参 + 依赖通知</td></tr>
+    <tr><td><code>RenderObjectWidget</code></td><td>extends Widget</td><td>能创建 RenderObject</td></tr>
+    <tr><td><code>Leaf / SingleChild / MultiChild ROWidget</code></td><td>extends RenderObjectWidget</td><td>按孩子数量分流</td></tr>
+    <tr><td><code>Flex</code></td><td>extends MultiChildRenderObjectWidget</td><td>Row/Column 的父类</td></tr>
+    <tr><td><code>Row</code> / <code>Column</code></td><td>extends Flex</td><td>方向不同的 Flex</td></tr>
+    <tr><td><code>Stack</code></td><td>extends MultiChildRenderObjectWidget</td><td>重叠布局</td></tr>
+    <tr><td><code>Element</code></td><td>implements BuildContext</td><td>管家</td></tr>
+    <tr><td><code>ComponentElement</code></td><td>extends Element</td><td>有 build 的组件 Element</td></tr>
+    <tr><td><code>State&lt;T&gt;</code></td><td>独立抽象类</td><td>不继承 Widget</td></tr>
+  </table>
+</section>
+<section class="block" id="classes"><h2>5. 核心类 &amp; 暴露方法用法</h2><p>尽量覆盖你日常读 framework 时会碰到的「公开/受保护 API」。标了 <code>@protected</code> 的通常是给子类 override，而不是业务里直接乱调。</p><h3 id="c-widget">5.1 Widget 家族</h3>
+<article class="klass">
+  <header><span class="name">Widget</span><span class="kind"><span class="chip w">蓝图</span>抽象基类</span></header>
+  <div class="body"><p class="role">所有 UI 配置的根。不可变；核心是携带配置 + createElement。</p>
+  <table class="data methods"><tr><th>方法 / 成员</th><th>作用与用法</th></tr><tr><th class='m'>key</th><td>可选 Key，参与 canUpdate 与列表身份识别。写法：Text("a", key: ValueKey(1))</td></tr><tr><th class='m'>createElement()</th><td>抽象工厂：返回对应 Element。业务几乎不直接调用，由 inflateWidget 调用。</td></tr><tr><th class='m'>canUpdate(old, new) 静态</th><td>runtimeType 与 key 都相同则 true，允许复用 Element。</td></tr><tr><th class='m'>toStringShort() / toStringDeep()</th><td>调试 dump 树；DevTools / debugDumpApp 相关。</td></tr></table>
+  </div>
+</article>
+<article class="klass">
+  <header><span class="name">StatelessWidget</span><span class="kind"><span class="chip w">蓝图</span>extends Widget</span></header>
+  <div class="body"><p class="role">无 State。父 rebuild 且 canUpdate 时复用 Element，再调 build。</p>
+  <table class="data methods"><tr><th>方法 / 成员</th><th>作用与用法</th></tr><tr><th class='m'>build(BuildContext context)</th><td>你要实现的核心：返回子 Widget 树。保持纯、便宜。</td></tr><tr><th class='m'>createElement()</th><td>返回 StatelessElement。</td></tr></table>
+  </div>
+</article>
+<article class="klass">
+  <header><span class="name">StatefulWidget</span><span class="kind"><span class="chip w">蓝图</span>extends Widget</span></header>
+  <div class="body"><p class="role">Widget 仍不可变；可变数据在 State。</p>
+  <table class="data methods"><tr><th>方法 / 成员</th><th>作用与用法</th></tr><tr><th class='m'>createState()</th><td>必须实现：返回 State 子类实例。只在 Element mount（或需要新 State）时调用。</td></tr><tr><th class='m'>createElement()</th><td>返回 StatefulElement。</td></tr></table>
+  </div>
+</article>
+<article class="klass">
+  <header><span class="name">State&lt;T extends StatefulWidget&gt;</span><span class="kind"><span class="chip s">状态</span>独立抽象类</span></header>
+  <div class="body"><p class="role">长寿对象：存字段、生命周期、setState。</p>
+  <table class="data methods"><tr><th>方法 / 成员</th><th>作用与用法</th></tr><tr><th class='m'>initState()</th><td>插入树后调用一次。初始化控制器、加监听（dispose 成对拆除）。不要在这里用 dependOnInherited…，改用 didChangeDependencies。</td></tr><tr><th class='m'>didChangeDependencies()</th><td>依赖的 Inherited 变化时；initState 后也会调一次。适合 Theme.of / MediaQuery.of。</td></tr><tr><th class='m'>build(context)</th><td>根据当前 state 返回 UI。可被频繁调用。</td></tr><tr><th class='m'>didUpdateWidget(oldWidget)</th><td>父传来新的同类型 Widget 且 Element 复用时。用 old/new widget 同步外部参数到 state。</td></tr><tr><th class='m'>setState(VoidCallback fn)</th><td>执行 fn 改状态并 markNeedsBuild。禁止在 build/dispose 后乱调。</td></tr><tr><th class='m'>deactivate()</th><td>暂时移出树（仍可能 activate 回来，如 GlobalKey 搬家）。</td></tr><tr><th class='m'>activate()</th><td>重新入树。</td></tr><tr><th class='m'>dispose()</th><td>永久销毁：释放 AnimationController、Stream 订阅等。之后 mounted==false。</td></tr><tr><th class='m'>reassemble()</th><td>热重载时调用，调试用。</td></tr><tr><th class='m'>mounted</th><td>getter：是否仍挂在 Element 上。异步回调里先判断再 setState。</td></tr><tr><th class='m'>widget</th><td>getter：当前配置 StatefulWidget（会随 update 换成新实例）。</td></tr><tr><th class='m'>context</th><td>getter：实为 StatefulElement，作 BuildContext 用。</td></tr></table>
+  </div>
+</article>
+<article class="klass">
+  <header><span class="name">BuildContext</span><span class="kind">抽象接口 · Element 实现</span></header>
+  <div class="body"><p class="role">「我在树上的位置」。Theme.of(context) 的 context 就是它。</p>
+  <table class="data methods"><tr><th>方法 / 成员</th><th>作用与用法</th></tr><tr><th class='m'>widget</th><td>当前 Element 对应的 Widget。</td></tr><tr><th class='m'>owner</th><td>BuildOwner？相关拥有者。</td></tr><tr><th class='m'>mounted</th><td>是否仍活跃。</td></tr><tr><th class='m'>findAncestorWidgetOfExactType&lt;T&gt;()</th><td>向上找某种 Widget，不建立依赖。</td></tr><tr><th class='m'>findAncestorStateOfType&lt;T&gt;()</th><td>向上找 State（耦合高，慎用）。</td></tr><tr><th class='m'>findRootAncestorStateOfType&lt;T&gt;()</th><td>找到最根上的该类 State。</td></tr><tr><th class='m'>findAncestorRenderObjectOfType&lt;T&gt;()</th><td>向上找 RenderObject。</td></tr><tr><th class='m'>visitAncestorElements(visitor)</th><td>自定义向上遍历。</td></tr><tr><th class='m'>visitChildElements(visitor)</th><td>遍历直接子 Element。</td></tr><tr><th class='m'>dependOnInheritedWidgetOfExactType&lt;T&gt;({aspect})</th><td>查找并<strong>注册依赖</strong>；Inherited 通知时本 Element 会 rebuild。</td></tr><tr><th class='m'>dependOnInheritedElement(aspect)</th><td>更底层依赖登记。</td></tr><tr><th class='m'>getElementForInheritedWidgetOfExactType&lt;T&gt;()</th><td>只找不依赖（不自动重建）。</td></tr><tr><th class='m'>getInheritedWidgetOfExactType&lt;T&gt;()</th><td>取 InheritedWidget 实例（视版本/封装）。</td></tr><tr><th class='m'>describeElement / describeWidget…</th><td>错误信息友好描述。</td></tr><tr><th class='m'>size</th><td>布局完成后的尺寸（需 render 对象已 layout）。</td></tr></table>
+  </div>
+</article><h3 id="c-element">5.2 Element 家族</h3>
+<article class="klass">
+  <header><span class="name">Element</span><span class="kind"><span class="chip e">管家</span>implements BuildContext</span></header>
+  <div class="body"><p class="role">中枢：挂树、差分、脏调度。</p>
+  <table class="data methods"><tr><th>方法 / 成员</th><th>作用与用法</th></tr><tr><th class='m'>mount(parent, newSlot)</th><td>首次入树。</td></tr><tr><th class='m'>update(newWidget)</th><td>canUpdate 通过后灌新配置。</td></tr><tr><th class='m'>updateChild(child, newWidget, slot)</th><td>子节点差分核心。</td></tr><tr><th class='m'>updateChildren(oldElements, newWidgets, …)</th><td>多孩子列表差分（MultiChild 用）。</td></tr><tr><th class='m'>inflateWidget(newWidget, slot)</th><td>createElement + mount。</td></tr><tr><th class='m'>performRebuild()</th><td>真正重建；ComponentElement 会 build。</td></tr><tr><th class='m'>rebuild()</th><td>若 dirty 则 performRebuild。</td></tr><tr><th class='m'>markNeedsBuild()</th><td>标脏并请求调度。</td></tr><tr><th class='m'>deactivate() / unmount()</th><td>离树 / 最终清理。</td></tr><tr><th class='m'>activate()</th><td>从 inactive 回到树。</td></tr><tr><th class='m'>attach / detach Notification</th><td>与 BuildOwner 连接。</td></tr><tr><th class='m'>didChangeDependencies()</th><td>依赖变了。</td></tr><tr><th class='m'>visitChildren(visitor)</th><td>遍历子 Element。</td></tr><tr><th class='m'>widget / renderObject / depth / slot / dirty</th><td>状态查询。</td></tr><tr><th class='m'>markNeedsBuild 相关 debugDoingBuild</th><td>调试断言期。</td></tr></table>
+  </div>
+</article>
+<article class="klass">
+  <header><span class="name">ComponentElement</span><span class="kind"><span class="chip e">管家</span>extends Element</span></header>
+  <div class="body"><p class="role">组件型：通过 build 产生子 Widget，自己通常无 RenderObject。</p>
+  <table class="data methods"><tr><th>方法 / 成员</th><th>作用与用法</th></tr><tr><th class='m'>build()</th><td>抽象：子类提供 Widget。</td></tr><tr><th class='m'>performRebuild()</th><td>调用 build，再 updateChild 接到树上。</td></tr></table>
+  </div>
+</article>
+<article class="klass">
+  <header><span class="name">StatelessElement</span><span class="kind"><span class="chip e">管家</span></span></header>
+  <div class="body"><p class="role">转调 StatelessWidget.build(this)。</p>
+  <table class="data methods"><tr><th>方法 / 成员</th><th>作用与用法</th></tr><tr><th class='m'>build()</th><td>return widget.build(this);</td></tr><tr><th class='m'>update(newWidget)</th><td>更新 widget 引用并触发 rebuild。</td></tr></table>
+  </div>
+</article>
+<article class="klass">
+  <header><span class="name">StatefulElement</span><span class="kind"><span class="chip e">管家</span>持有 State</span></header>
+  <div class="body"><p class="role">管理 State 生命周期，把 setState 接到 markNeedsBuild。</p>
+  <table class="data methods"><tr><th>方法 / 成员</th><th>作用与用法</th></tr><tr><th class='m'>构造/mount</th><td>createState，_state._element=this，initState…</td></tr><tr><th class='m'>build()</th><td>state.build(this)</td></tr><tr><th class='m'>update(newWidget)</th><td>更新 widget，didUpdateWidget，rebuild</td></tr><tr><th class='m'>unmount()</th><td>state.dispose 等</td></tr><tr><th class='m'>state</th><td>当前 State 引用</td></tr></table>
+  </div>
+</article>
+<article class="klass">
+  <header><span class="name">InheritedElement</span><span class="kind"><span class="chip e">管家</span>extends ComponentElement</span></header>
+  <div class="body"><p class="role">维护依赖表，决定通知谁 rebuild。</p>
+  <table class="data methods"><tr><th>方法 / 成员</th><th>作用与用法</th></tr><tr><th class='m'>update(newWidget)</th><td>若 updateShouldNotify 则 notifyClients。</td></tr><tr><th class='m'>updated(oldWidget) / notifyClients</th><td>通知依赖者。</td></tr><tr><th class='m'>setDependencies / getDependencies / updateDependencies</th><td>aspect 依赖精细化（如 MediaQuery 只听部分字段）。</td></tr><tr><th class='m'>build()</th><td>通常返回 child。</td></tr></table>
+  </div>
+</article><h3 id="c-render-w">5.3 RenderObjectWidget 三剑客</h3><p>组件型 Widget（Stateless/Stateful）最终都要落到这些「能创建 RenderObject」的 Widget，屏幕上才有东西。</p>
+<article class="klass">
+  <header><span class="name">RenderObjectWidget</span><span class="kind"><span class="chip r">蓝图</span>抽象</span></header>
+  <div class="body"><p class="role">连接 Element 与 RenderObject 的蓝图基类。</p>
+  <table class="data"><tr><th>方法 / 成员</th><th>作用与用法</th></tr><tr><th class='m'>createElement()</th><td>由子类决定 Leaf/Single/Multi Element。</td></tr><tr><th class='m'>createRenderObject(BuildContext context)</th><td>必须实现：新建 RenderObject。只在首次挂载时调用。</td></tr><tr><th class='m'>updateRenderObject(context, renderObject)</th><td>配置变了、Element 复用时：把新属性灌进已有 RenderObject，内部常 markNeedsLayout/Paint。</td></tr><tr><th class='m'>didUnmountRenderObject(renderObject)</th><td>RenderObject 将卸载时的钩子，可做清理。</td></tr></table>
+  </div>
+</article>
+<article class="klass" id="c-leaf">
+  <header><span class="name">LeafRenderObjectWidget</span><span class="kind"><span class="chip r">蓝图</span>无子节点</span></header>
+  <div class="body"><p class="role">没有 child。例：RawImage、部分底层文字/纹理节点。</p>
+  <table class="data"><tr><th>方法 / 成员</th><th>作用与用法</th></tr><tr><th class='m'>createElement()</th><td>→ LeafRenderObjectElement</td></tr><tr><th class='m'>createRenderObject / updateRenderObject</th><td>同父类约定；无 child 管理。</td></tr></table>
+  </div>
+</article>
+<article class="klass" id="c-single">
+  <header><span class="name">SingleChildRenderObjectWidget</span><span class="kind"><span class="chip r">蓝图</span>恰好一个 child</span></header>
+  <div class="body"><p class="role">例：Padding、Opacity、ClipRect、Align、DecoratedBox…</p>
+  <table class="data"><tr><th>方法 / 成员</th><th>作用与用法</th></tr><tr><th class='m'>child</th><td>唯一子 Widget 字段。</td></tr><tr><th class='m'>createElement()</th><td>→ SingleChildRenderObjectElement</td></tr><tr><th class='m'>createRenderObject(context)</th><td>创建如 RenderPadding。</td></tr><tr><th class='m'>updateRenderObject(context, renderObject)</th><td>例如更新 padding 值。</td></tr></table>
+  </div>
+</article>
+<article class="klass" id="c-multi">
+  <header><span class="name">MultiChildRenderObjectWidget</span><span class="kind"><span class="chip r">蓝图</span>多个 children</span></header>
+  <div class="body"><p class="role">例：Flex（Row/Column）、Stack、部分 Viewport 等。</p>
+  <table class="data"><tr><th>方法 / 成员</th><th>作用与用法</th></tr><tr><th class='m'>children</th><td>List&lt;Widget&gt;</td></tr><tr><th class='m'>createElement()</th><td>→ MultiChildRenderObjectElement</td></tr><tr><th class='m'>createRenderObject / updateRenderObject</th><td>创建/更新如 RenderFlex、RenderStack。</td></tr></table>
+  </div>
+</article>
+<article class="klass">
+  <header><span class="name">RenderObjectElement（及子类）</span><span class="kind"><span class="chip e">管家</span></span></header>
+  <div class="body"><p class="role">持有 renderObject；管理孩子 Element 与 slot。</p>
+  <table class="data"><tr><th>方法 / 成员</th><th>作用与用法</th></tr><tr><th class='m'>renderObject</th><td>当前 RenderObject。</td></tr><tr><th class='m'>insertRenderObjectChild / move / remove</th><td>把子 RenderObject 挂到父的 child list。</td></tr><tr><th class='m'>update(newWidget)</th><td>先 updateRenderObject，再更新子。</td></tr><tr><th class='m'>mount / unmount</th><td>创建或分离 RenderObject。</td></tr><tr><th class='m'>子类差异</th><td>Leaf 无子；Single 一个 child；Multi 用 updateChildren 做列表差分。</td></tr></table>
+  </div>
+</article>
+<article class="klass">
+  <header><span class="name">RenderObject（补充）</span><span class="kind"><span class="chip r">干活</span></span></header>
+  <div class="body"><p class="role">布局、绘制、合成、命中。</p>
+  <table class="data"><tr><th>方法 / 成员</th><th>作用与用法</th></tr><tr><th class='m'>layout / performLayout()</th><td>框架入口与子类实现：摆孩子、设 size。</td></tr><tr><th class='m'>paint(context, offset)</th><td>绘制到 PaintingContext。</td></tr><tr><th class='m'>markNeedsLayout / markNeedsPaint</th><td>标脏请求重新布局/绘制。</td></tr><tr><th class='m'>hitTest(...)</th><td>命中测试。</td></tr><tr><th class='m'>adoptChild / dropChild / setupParentData</th><td>父子与 ParentData（FlexParentData、StackParentData）。</td></tr><tr><th class='m'>constraints / size / parentData</th><td>布局结果与父附加数据。</td></tr></table>
+  </div>
+</article><h3 id="c-inherited">5.4 InheritedWidget</h3>
+<article class="klass">
+  <header><span class="name">InheritedWidget</span><span class="kind"><span class="chip w">蓝图</span>向下传参</span></header>
+  <div class="body"><p class="role">子树通过 context 读取；updateShouldNotify 决定是否通知依赖者。Provider 的底层之一。</p>
+  <table class="data"><tr><th>方法 / 成员</th><th>作用与用法</th></tr><tr><th class='m'>child</th><td>被包裹的子树。</td></tr><tr><th class='m'>updateShouldNotify(oldWidget)</th><td>返回 true 则依赖本 Widget 的 Element 会 markNeedsBuild。</td></tr><tr><th class='m'>createElement()</th><td>→ InheritedElement</td></tr></table>
+  </div>
+</article>
+<div class="plain">用法骨架：
+<pre>class MyConfig extends InheritedWidget {
+  const MyConfig({super.key, required this.color, required super.child});
+  final Color color;
+  static MyConfig of(BuildContext context) =&gt;
+      context.dependOnInheritedWidgetOfExactType&lt;MyConfig&gt;()!;
+  @override
+  bool updateShouldNotify(MyConfig old) =&gt; color != old.color;
+}</pre>
+</div>
+<h3 id="c-flex">5.5 Flex / Row / Column / Stack（类 API）</h3>
+<article class="klass">
+  <header><span class="name">Flex</span><span class="kind"><span class="chip r">蓝图</span>extends MultiChildRenderObjectWidget</span></header>
+  <div class="body"><p class="role">线性弹性布局核心。Row/Column 只是方向预设。对应 RenderFlex。</p>
+  <table class="data"><tr><th>方法 / 成员</th><th>作用与用法</th></tr><tr><th class='m'>direction</th><td>Axis.horizontal / vertical</td></tr><tr><th class='m'>mainAxisAlignment</th><td>主轴：start/end/center/spaceBetween/spaceAround/spaceEvenly</td></tr><tr><th class='m'>crossAxisAlignment</th><td>交叉轴：start/end/center/stretch/baseline</td></tr><tr><th class='m'>mainAxisSize</th><td>max（尽量占满）/ min（包住孩子）</td></tr><tr><th class='m'>textDirection / verticalDirection</th><td>排布起止方向</td></tr><tr><th class='m'>clipBehavior</th><td>溢出裁剪</td></tr><tr><th class='m'>children</th><td>子列表；子可用 Expanded / Flexible</td></tr><tr><th class='m'>createRenderObject</th><td>→ RenderFlex</td></tr><tr><th class='m'>updateRenderObject</th><td>灌入属性并触发重新 layout</td></tr></table>
+  </div>
+</article>
+<article class="klass">
+  <header><span class="name">Row</span><span class="kind">extends Flex</span></header>
+  <div class="body"><p class="role">direction = horizontal。主轴水平，交叉轴垂直。</p>
+  <table class="data"><tr><th>方法 / 成员</th><th>作用与用法</th></tr><tr><th class='m'>构造参数</th><td>透传 Flex：children、mainAxisAlignment、crossAxisAlignment、mainAxisSize…</td></tr><tr><th class='m'>常见坑</th><td>横向无界约束时易溢出；用 Expanded/Flexible/Wrap。</td></tr></table>
+  </div>
+</article>
+<article class="klass">
+  <header><span class="name">Column</span><span class="kind">extends Flex</span></header>
+  <div class="body"><p class="role">direction = vertical。</p>
+  <table class="data"><tr><th>方法 / 成员</th><th>作用与用法</th></tr><tr><th class='m'>构造参数</th><td>同 Flex</td></tr><tr><th class='m'>常见坑</th><td>无界高度下用 Expanded 会报错；长列表用 ListView。</td></tr></table>
+  </div>
+</article>
+<article class="klass">
+  <header><span class="name">Stack</span><span class="kind">extends MultiChildRenderObjectWidget</span></header>
+  <div class="body"><p class="role">重叠布局，对应 RenderStack。</p>
+  <table class="data"><tr><th>方法 / 成员</th><th>作用与用法</th></tr><tr><th class='m'>alignment</th><td>非 Positioned 孩子的对齐</td></tr><tr><th class='m'>fit</th><td>loose / expand / passthrough</td></tr><tr><th class='m'>clipBehavior</th><td>是否裁剪溢出</td></tr><tr><th class='m'>children</th><td>后声明的在上层；配合 Positioned</td></tr><tr><th class='m'>createRenderObject</th><td>→ RenderStack</td></tr></table>
+  </div>
+</article>
+<article class="klass">
+  <header><span class="name">Expanded / Flexible / Positioned</span><span class="kind">ParentDataWidget</span></header>
+  <div class="body"><p class="role">不创建自己的 RenderObject，只改子在父上的 parentData。</p>
+  <table class="data"><tr><th>方法 / 成员</th><th>作用与用法</th></tr><tr><th class='m'>Expanded</th><td>Flexible(fit: tight)：吃掉剩余 flex 空间。</td></tr><tr><th class='m'>Flexible</th><td>flex + fit(loose/tight)，参与 Flex 分配。</td></tr><tr><th class='m'>Positioned</th><td>写 StackParentData：left/top/right/bottom/width/height。</td></tr><tr><th class='m'>applyParentData</th><td>ParentDataWidget 把配置写到 child.renderObject.parentData。</td></tr></table>
+  </div>
+</article></section>
+<section class="block" id="layout-widgets">
+  <h2>6. Row / Column / Stack 原理（含约束传递）</h2>
+
+  <h3>6.1 共同根基：Box 约束向下、尺寸向上</h3>
+  <div class="diagram">父 RenderObject.layout(constraints)
+   └─ 给每个 child 一个 BoxConstraints（min/max 宽高）
+       └─ child.performLayout() 后设置 child.size
+           └─ 父根据孩子 size + 自己的算法决定自己的 size
+               └─ 再在 paint / parentData 里记下 child 的 offset
+
+Flex（Row/Column）：
+  · 先按「非 Flexible 孩子」在主轴上量固有尺寸
+  · 剩下空间按 flex 分配给 Expanded/Flexible
+  · 交叉轴按 crossAxisAlignment 摆
+
+Stack：
+  · 非 Positioned：按 alignment 放在栈区域内
+  · Positioned：按 left/top/right/bottom/width/height 算子约束与位置
+  · 栈自身尺寸：由 fit + 孩子共同决定（常包住非定位孩子或扩到大约束）
+</div>
+
+  <table class="data">
+    <tr><th></th><th>Row</th><th>Column</th><th>Stack</th></tr>
+    <tr><td>父类</td><td>Flex</td><td>Flex</td><td>MultiChildROWidget</td></tr>
+    <tr><td>RenderObject</td><td>RenderFlex</td><td>RenderFlex</td><td>RenderStack</td></tr>
+    <tr><td>主轴</td><td>水平</td><td>垂直</td><td>无主轴，重叠</td></tr>
+    <tr><td>占剩余空间</td><td>Expanded/Flexible</td><td>Expanded/Flexible</td><td>Positioned.fill 等</td></tr>
+    <tr><td>典型溢出</td><td>水平 overflow</td><td>垂直 overflow</td><td>画在外面（看 clipBehavior）</td></tr>
+  </table>
+
+  <h3>6.2 小例子：约束怎么「变紧」</h3>
+  <pre>Column(                      <span class="c">// 父给 Column 通常是紧或松的 max 高</span>
+  children: [
+    Text('标题'),             <span class="c">// 只要固有高度</span>
+    Expanded(                 <span class="c">// 吃掉 Column 剩余高度</span>
+      child: ListView(...),   <span class="c">// 得到有界 maxHeight，才能正确滚动</span>
+    ),
+  ],
+);</pre>
+
+  <h3 id="const-deep">6.3 const 到底优化了什么？</h3>
+  <div class="plain big">
+    <code>const</code> 构造 → 编译期常量对象 → <strong>同一份规范可规范地共享实例</strong> →
+    父组件 rebuild 时，若子仍是同一个 const 实例，<code>updateChild</code> 走「widget 引用相等」快路径，子树可整枝跳过。
+  </div>
+
+  <table class="data">
+    <tr><th>写法</th><th>发生什么</th><th>意义</th></tr>
+    <tr>
+      <td><code>const Row(children: [])</code></td>
+      <td>Row 与空 children 都是编译期常量；整个 Row 元素可被规范共享。</td>
+      <td>父 rebuild 时若仍传入同一 const Row，子 Element 常直接短路。</td>
+    </tr>
+    <tr>
+      <td><code>const Row(children: [Text('t')])</code></td>
+      <td>非法，除非 Text 也是 const：应写 <code>const Row(children: [Text('t')])</code>（Text 需 const 构造）。</td>
+      <td>const 具有传染性：常量表达式的子表达式也必须是常量。</td>
+    </tr>
+    <tr>
+      <td><code>Row(children: [const Text('t'), Text('$v')])</code></td>
+      <td>Row <strong>不是</strong> const（因为有一个非常量孩子）。但 <code>const Text('t')</code> 仍是共享常量实例。</td>
+      <td>父 rebuild 时：Row 会 update；差分到两个孩子时，第一个 Text 常因引用相同而跳过，第二个 Text 因字符串变而 update。</td>
+    </tr>
+    <tr>
+      <td>全非常量 <code>Row(children:[Text('t'), Text('$v')])</code></td>
+      <td>每次 build 新建 Row、新建两个 Text。</td>
+      <td>仍可能 canUpdate 复用 Element（类型/key 相同），但少了「引用相等」快路径，也失去跨处共享。</td>
+    </tr>
+  </table>
+
+  <div class="diagram">父 build 一次时的差分直觉
+
+情况 A: const Row(children: [const Text('固定')])
+  旧 child.widget == 新 widget（同一常量实例）
+  → updateChild 直接 return，子树不动
+
+情况 B: Row(children: [const Text('固定'), Text('$count')])
+  Row 新实例 → Row 的 Element.update → updateChildren
+    · 第 0 个：新旧 Text 都是同一 const 实例 → 跳过
+    · 第 1 个：新 Text 实例，canUpdate 通过 → TextElement.update
+      → 底层 RenderParagraph 更新文案 → markNeedsLayout/Paint
+
+情况 C: 把 Text 换成 Icon（类型变）或换了 Key
+  → 不能 canUpdate → 旧 Element 卸掉，新 inflate
+</div>
+
+  <div class="callout">
+    <div class="box"><span class="lvl-tag b">小白</span>能 const 就 const，尤其是叶子（Icon、Text 字面量、Empty 盒子）。动态部分不要硬 const。</div>
+    <div class="box"><span class="lvl-tag a">进阶</span>const 不是「不 rebuild 的银弹」：父 Element 仍可能 rebuild；它优化的是「子 Widget 实例稳定性 / 规范共享 / 引用相等快路径」。更大的跳过还靠拆 Stateful、memo、Riverpod select 等。</div>
+  </div>
+</section>
+
+<section class="block" id="provider">
+  <h2>7. Provider 插件：原理 · 取数 · 更新</h2>
+  <p>
+    包名：<code>provider</code>。思想 = <strong>InheritedWidget + 监听 Listenable</strong> 的语法糖与工具集。
+    你把「数据拥有者」挂到树上，后代用 <code>context.watch / read / select</code> 拿数据；数据变了只重建依赖者。
+  </p>
+
+  <h3>7.1 原理示意</h3>
+  <div class="diagram">ChangeNotifierProvider(create: (_) =&gt; CartModel())
+        │
+        ▼
+  内部：创建一个 InheritedProvider（本质是 InheritedWidget 家族）
+        │  持有 CartModel（常为 ChangeNotifier）
+        │  监听 addListener → 通知依赖 Element markNeedsBuild
+        ▼
+  子树里：
+    context.watch&lt;CartModel&gt;()   // dependOn + 取值 → build 期依赖
+    context.read&lt;CartModel&gt;()    // 只取值不依赖 → 适合 click 回调
+    context.select&lt;CartModel,int&gt;((c)=&gt;c.count)  // 只在 count 变时重建
+</div>
+
+  <table class="data">
+    <tr><th>方式</th><th>建立依赖？</th><th>何时用</th></tr>
+    <tr><td><code>context.watch&lt;T&gt;()</code></td><td>是</td><td>build 方法里读，要跟着变</td></tr>
+    <tr><td><code>context.read&lt;T&gt;()</code></td><td>否</td><td>onPressed 里调方法、一次性读取</td></tr>
+    <tr><td><code>context.select&lt;T,R&gt;(f)</code></td><td>是（细粒度）</td><td>只关心 T 的某个字段/投影</td></tr>
+    <tr><td><code>Provider.of&lt;T&gt;(context, listen: true/false)</code></td><td>listen 决定</td><td>老 API，等价 watch/read</td></tr>
+    <tr><td><code>Consumer&lt;T&gt;</code></td><td>是</td><td>只包一小段子树，避免整页 build</td></tr>
+    <tr><td><code>Selector&lt;T,R&gt;</code></td><td>是（细粒度）</td><td>同 select，widget 形式</td></tr>
+  </table>
+
+  <h3>7.2 常用类型与方法</h3>
+  <table class="data">
+    <tr><th>API</th><th>作用</th></tr>
+    <tr><td><code>Provider&lt;T&gt;</code></td><td>提供不可变/普通对象；T 自己不会通知，除非你换新 Provider value。</td></tr>
+    <tr><td><code>ChangeNotifierProvider</code></td><td>提供 ChangeNotifier；notifyListeners() → 依赖者 rebuild。</td></tr>
+    <tr><td><code>ValueListenableProvider</code></td><td>听 ValueListenable/ValueNotifier。</td></tr>
+    <tr><td><code>FutureProvider / StreamProvider</code></td><td>把异步结果暴露为 AsyncSnapshot 风格数据。</td></tr>
+    <tr><td><code>MultiProvider</code></td><td>合并多个 Provider，免深层嵌套。</td></tr>
+    <tr><td><code>ProxyProvider / ProxyProvider2…</code></td><td>依赖其它 Provider 的值来创建/更新对象。</td></tr>
+    <tr><td><code>ListenableProvider</code></td><td>更底层，听任意 Listenable。</td></tr>
+    <tr><td><code>create: / dispose: / update:</code></td><td>创建、销毁、依赖变化时更新实例。</td></tr>
+    <tr><td><code>lazy:</code></td><td>是否惰性创建（默认 true）。</td></tr>
+    <tr><td><code>Consumer / Consumer2 / Consumer3…</code></td><td>builder(context, value, child) 局部重建；child 可给不重建的昂贵子树。</td></tr>
+    <tr><td><code>Selector</code></td><td>selector + builder，应重写结果 == 比较。</td></tr>
+    <tr><td><code>context.watch / read / select</code></td><td>extension on BuildContext，最常用。</td></tr>
+  </table>
+
+  <h3>7.3 完整示例</h3>
+  <pre><span class="k">class</span> <span class="n">Counter</span> <span class="k">with</span> ChangeNotifier {
+  <span class="k">int</span> value = 0;
+  <span class="k">void</span> inc() { value++; notifyListeners(); }  <span class="c">// 更新入口</span>
+}
+
+<span class="c">// 根上注入</span>
+<span class="n">runApp</span>(
+  ChangeNotifierProvider(
+    create: (_) =&gt; Counter(),
+    child: <span class="n">MyApp</span>(),
+  ),
+);
+
+<span class="c">// 读取 + 自动重建</span>
+<span class="k">class</span> <span class="n">CounterText</span> <span class="k">extends</span> StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    <span class="k">final</span> v = context.watch&lt;Counter&gt;().value;  <span class="c">// 获取数据（依赖）</span>
+    <span class="k">return</span> Text('$v');
+  }
+}
+
+<span class="c">// 事件里更新（不建立依赖）</span>
+onPressed: () =&gt; context.read&lt;Counter&gt;().inc(),
+
+<span class="c">// 细粒度：只有 value 变才重建（若模型字段更多时更有用）</span>
+<span class="k">final</span> v = context.select&lt;Counter, <span class="k">int</span>&gt;((c) =&gt; c.value);
+
+<span class="c">// 局部重建</span>
+Consumer&lt;Counter&gt;(
+  builder: (context, counter, child) =&gt; Text('${counter.value}'),
+  child: <span class="k">const</span> ExpensiveLogo(), <span class="c">// 不随 counter 重建</span>
+);
+</pre>
+
+  <div class="callout">
+    <div class="box"><span class="lvl-tag b">小白</span>记住三件事：根上 <code>Provider</code> 包住；build 里 <code>watch</code>；按钮里 <code>read</code> + 调模型方法 <code>notifyListeners</code>。</div>
+    <div class="box"><span class="lvl-tag a">进阶</span>在 build 里 <code>read</code> 再在同 build 用其可变字段，不会自动更新；反过来在 onPressed 里 <code>watch</code> 会断言失败。ProxyProvider 的 update 勿在内部创建会丢状态的新对象，除非有意重置。</div>
+  </div>
+</section>
+
+<section class="block" id="riverpod">
+  <h2>8. Riverpod：原理 · 取数 · 更新</h2>
+  <p>
+    包名：<code>flutter_riverpod</code>（或 hooks_riverpod）。核心改变：
+    <strong>Provider 不再依赖 BuildContext 查找祖先</strong>，而是挂在 <code>ProviderContainer</code> / <code>ProviderScope</code> 上的「全局声明式依赖图」。
+    用 <code>ref.watch / read / listen</code> 编译期安全地连线。
+  </p>
+
+  <h3>8.1 原理示意</h3>
+  <div class="diagram">ProviderScope（App 根）
+   └─ ProviderContainer 持有所有 Provider 的 State
+         │
+         ├─ final counterProvider = StateProvider&lt;int&gt;((ref) =&gt; 0);
+         ├─ final userProvider = FutureProvider&lt;User&gt;((ref) async =&gt; api.get());
+         └─ final cartProvider = NotifierProvider&lt;Cart, CartState&gt;(Cart.new);
+                │
+                ▼
+         ConsumerWidget / Consumer / HookConsumer
+                ref.watch(counterProvider)   // 订阅；值变 → rebuild
+                ref.read(counterProvider.notifier).state++  // 更新
+                ref.listen(userProvider, (prev, next) { ... }) // 副作用
+</div>
+
+  <table class="data">
+    <tr><th>对比点</th><th>Provider 包</th><th>Riverpod</th></tr>
+    <tr><td>查找方式</td><td>沿 Element 树 Inherited</td><td>ProviderContainer 字典 + 依赖图</td></tr>
+    <tr><td>能否在非 Widget 读</td><td>困难（要 context）</td><td>容易（ref / container）</td></tr>
+    <tr><td>测试</td><td>要泵 Widget</td><td>可直接 ProviderContainer 测</td></tr>
+    <tr><td>安全</td><td>运行时找不到就炸</td><td>声明在编译期/分析器更友好</td></tr>
+    <tr><td>细粒度</td><td>select / Selector</td><td>select、family、autoDispose</td></tr>
+  </table>
+
+  <h3>8.2 常用 Provider 种类</h3>
+  <table class="data">
+    <tr><th>类型</th><th>干什么</th><th>怎么更新</th></tr>
+    <tr><td><code>Provider</code></td><td>只读计算结果 / 服务</td><td>依赖变了自动重算；或 invalidate</td></tr>
+    <tr><td><code>StateProvider</code></td><td>简单外部可写状态</td><td><code>ref.read(p.notifier).state = …</code></td></tr>
+    <tr><td><code>StateNotifierProvider</code></td><td>（旧）类 Redux 的 StateNotifier</td><td>在 notifier 方法里改 state</td></tr>
+    <tr><td><code>NotifierProvider</code> / <code>AsyncNotifierProvider</code></td><td>新推荐：Notifier 类</td><td>改 <code>state</code>；异步用 AsyncValue</td></tr>
+    <tr><td><code>FutureProvider</code> / <code>StreamProvider</code></td><td>异步数据</td><td>invalidate / refresh 重拉</td></tr>
+    <tr><td><code>ChangeNotifierProvider</code>（riverpod 版）</td><td>兼容旧 CN</td><td>notifyListeners</td></tr>
+    <tr><td><code>.family</code></td><td>带参数的 provider</td><td><code>userProvider(id)</code></td></tr>
+    <tr><td><code>.autoDispose</code></td><td>无人听则销毁</td><td>离开页面自动清</td></tr>
+  </table>
+
+  <h3>8.3 ref 常用方法</h3>
+  <table class="data">
+    <tr><th>方法</th><th>作用</th></tr>
+    <tr><td><code>ref.watch(provider)</code></td><td>读并订阅；值变重建当前 Consumer/Notifier。</td></tr>
+    <tr><td><code>ref.watch(provider.select((s) =&gt; …))</code></td><td>只订阅投影，减少 rebuild。</td></tr>
+    <tr><td><code>ref.read(provider)</code></td><td>当前值，不订阅；用在回调/一次性。</td></tr>
+    <tr><td><code>ref.read(provider.notifier)</code></td><td>拿到 Notifier / 控制器去改状态。</td></tr>
+    <tr><td><code>ref.listen(provider, listener)</code></td><td>监听变化做 snackbar、导航等副作用（不因 listen 本身重建）。</td></tr>
+    <tr><td><code>ref.listenManual</code></td><td>手动订阅，需自己关。</td></tr>
+    <tr><td><code>ref.invalidate(provider)</code></td><td>丢弃缓存，下次 watch 重建。</td></tr>
+    <tr><td><code>ref.refresh(provider)</code></td><td>invalidate 并立刻返回新值（视类型）。</td></tr>
+    <tr><td><code>ref.onDispose(cb)</code></td><td>provider 销毁时清理。</td></tr>
+    <tr><td><code>ref.keepAlive()</code></td><td>在 autoDispose 下保活。</td></tr>
+  </table>
+
+  <h3>8.4 示例（现代 Notifier 风格）</h3>
+  <pre><span class="k">final</span> counterProvider =
+    NotifierProvider&lt;Counter, <span class="k">int</span>&gt;(Counter.new);
+
+<span class="k">class</span> <span class="n">Counter</span> <span class="k">extends</span> Notifier&lt;<span class="k">int</span>&gt; {
+  @override
+  <span class="k">int</span> build() =&gt; 0;           <span class="c">// 初始 / 依赖重算入口</span>
+  <span class="k">void</span> inc() =&gt; state++;      <span class="c">// 更新</span>
+}
+
+<span class="k">void</span> main() {
+  runApp(ProviderScope(child: MyApp()));  <span class="c">// 必须</span>
+}
+
+<span class="k">class</span> <span class="n">CounterPage</span> <span class="k">extends</span> ConsumerWidget {
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    <span class="k">final</span> count = ref.watch(counterProvider);      <span class="c">// 获取</span>
+    <span class="k">return</span> TextButton(
+      onPressed: () =&gt; ref.read(counterProvider.notifier).inc(),
+      child: Text('$count'),
+    );
+  }
+}
+
+<span class="c">// FutureProvider 用法</span>
+<span class="k">final</span> userProvider = FutureProvider&lt;User&gt;((ref) <span class="k">async</span> {
+  <span class="k">final</span> api = ref.watch(apiProvider);
+  <span class="k">return</span> api.fetchUser();
+});
+
+<span class="c">// UI</span>
+ref.watch(userProvider).when(
+  data: (u) =&gt; Text(u.name),
+  loading: () =&gt; <span class="k">const</span> CircularProgressIndicator(),
+  error: (e, st) =&gt; Text('$e'),
+);
+</pre>
+
+  <div class="plain">
+    <strong>怎么记：</strong>
+    Provider 包 = 「树上 Inherited 快递柜」；
+    Riverpod = 「应用级依赖图表 + ref 句柄」。
+    获取：<code>watch</code>；更新：改 notifier/state 或 <code>invalidate</code>；副作用：<code>listen</code>。
+  </div>
+</section>
+
+<section class="block" id="keywords">
+  <h2>9. Dart / Flutter 关键词一览（语言关键字）</h2>
+  <p>
+    你在 <code>framework.dart</code> 里看到的 <code>@protected</code> <strong>不是</strong> Dart 语言关键字，而是<strong>注解（annotation）</strong>。
+    真正的语言关键词如下（写错会直接编译失败）。Flutter 没有单独再发明一套「Flutter 关键字」，业务代码用的就是 Dart。
+  </p>
+
+  <h3>9.1 声明与类型</h3>
+  <table class="data">
+    <tr><th>关键词</th><th>功能</th></tr>
+    <tr><td><code>var</code></td><td>声明变量，类型由初始化推断。</td></tr>
+    <tr><td><code>final</code></td><td>运行时常量绑定：只能赋值一次（对象内部字段仍可能变）。</td></tr>
+    <tr><td><code>const</code></td><td>编译期常量；也可作 const 构造。</td></tr>
+    <tr><td><code>late</code></td><td>延迟初始化；非空字段可稍后赋值，访问前必须已初始化。</td></tr>
+    <tr><td><code>dynamic</code></td><td>关闭静态类型检查的类型。</td></tr>
+    <tr><td><code>void</code></td><td>无返回值；也可表示「不关心泛型结果」。</td></tr>
+    <tr><td><code>Null</code> / <code>null</code></td><td>空值；<code>null</code> 是字面量。</td></tr>
+    <tr><td><code>typedef</code></td><td>类型别名（函数类型或类型别名）。</td></tr>
+    <tr><td><code>Function</code></td><td>函数类型的共有超类型（也可当关键词式类型用）。</td></tr>
+  </table>
+
+  <h3>9.2 类、成员、面向对象</h3>
+  <table class="data">
+    <tr><th>关键词</th><th>功能</th></tr>
+    <tr><td><code>class</code></td><td>声明类。</td></tr>
+    <tr><td><code>enum</code></td><td>枚举（可增强枚举带成员）。</td></tr>
+    <tr><td><code>mixin</code></td><td>声明 mixin。</td></tr>
+    <tr><td><code>extends</code></td><td>继承单父类。</td></tr>
+    <tr><td><code>implements</code></td><td>实现接口（Dart 类都可当接口）。</td></tr>
+    <tr><td><code>with</code></td><td>混入 mixin。</td></tr>
+    <tr><td><code>abstract</code></td><td>抽象类/成员，不能直接实例化。</td></tr>
+    <tr><td><code>base</code> / <code>interface</code> / <code>final</code>（类修饰） / <code>sealed</code></td><td>类修饰符：限制继承/实现/子类型集合（Dart 3）。</td></tr>
+    <tr><td><code>extension</code></td><td>扩展方法；<code>extension type</code> 为扩展类型。</td></tr>
+    <tr><td><code>static</code></td><td>类级成员。</td></tr>
+    <tr><td><code>get</code> / <code>set</code></td><td>getter / setter。</td></tr>
+    <tr><td><code>operator</code></td><td>重载运算符。</td></tr>
+    <tr><td><code>factory</code></td><td>工厂构造，可不创建新实例或返回子类。</td></tr>
+    <tr><td><code>this</code> / <code>super</code></td><td>当前实例 / 父类。</td></tr>
+    <tr><td><code>covariant</code></td><td>参数型变，放宽子类参数类型（框架里 updateShouldNotify 常见）。</td></tr>
+    <tr><td><code>required</code></td><td>命名参数必填。</td></tr>
+    <tr><td><code>new</code></td><td>可选；现多省略。</td></tr>
+  </table>
+
+  <h3>9.3 流程控制与异常</h3>
+  <table class="data">
+    <tr><th>关键词</th><th>功能</th></tr>
+    <tr><td><code>if</code> / <code>else</code></td><td>条件。</td></tr>
+    <tr><td><code>for</code> / <code>while</code> / <code>do</code></td><td>循环。</td></tr>
+    <tr><td><code>switch</code> / <code>case</code> / <code>default</code></td><td>分支；Dart 3 支持模式匹配。</td></tr>
+    <tr><td><code>break</code> / <code>continue</code></td><td>跳出 / 继续。</td></tr>
+    <tr><td><code>return</code></td><td>返回。</td></tr>
+    <tr><td><code>assert</code></td><td>仅 debug 断言。</td></tr>
+    <tr><td><code>try</code> / <code>catch</code> / <code>finally</code> / <code>throw</code> / <code>rethrow</code></td><td>异常。</td></tr>
+    <tr><td><code>on</code></td><td>catch 指定类型；也用于 mixin on。</td></tr>
+  </table>
+
+  <h3>9.4 异步、库与其它</h3>
+  <table class="data">
+    <tr><th>关键词</th><th>功能</th></tr>
+    <tr><td><code>async</code> / <code>await</code></td><td>异步函数 / 等待 Future。</td></tr>
+    <tr><td><code>sync*</code> / <code>async*</code> / <code>yield</code> / <code>yield*</code></td><td>生成器：同步/异步 Iterable 或 Stream。</td></tr>
+    <tr><td><code>import</code> / <code>export</code> / <code>library</code> / <code>part</code> / <code>part of</code></td><td>库系统。</td></tr>
+    <tr><td><code>show</code> / <code>hide</code> / <code>as</code> / <code>deferred</code></td><td>导入过滤、前缀、延迟加载。</td></tr>
+    <tr><td><code>is</code> / <code>as</code></td><td>类型检查 / 类型转换。</td></tr>
+    <tr><td><code>in</code></td><td>for-in；也用于部分声明。</td></tr>
+    <tr><td><code>true</code> / <code>false</code></td><td>布尔字面量。</td></tr>
+    <tr><td><code>external</code></td><td>实现由外部提供（引擎、FFI）。</td></tr>
+  </table>
+</section>
+
+<section class="block" id="annotations">
+  <h2>10. @ 开头的是什么？—— 注解（Annotations）深讲</h2>
+  <div class="plain big">
+    <code>@Something</code> = 给<strong>声明</strong>（类、方法、参数、库…）贴的元数据标签。
+    编译器 / 分析器 / 运行时（少见）会读这些标签做检查或生成代码。
+    可叠多个：
+  </div>
+  <pre>@protected
+@mustCallSuper
+void initState() { ... }</pre>
+
+  <h3>10.1 你在 framework.dart 最常见的（package:meta）</h3>
+  <table class="data">
+    <tr><th>注解</th><th>作用</th><th>违反时</th></tr>
+    <tr>
+      <td><code>@protected</code></td>
+      <td>提示「只应在本类或子类使用」。Dart <strong>没有</strong> 真正的 protected 访问级别，靠分析器约定。</td>
+      <td>分析器 warning：在库外乱调。</td>
+    </tr>
+    <tr>
+      <td><code>@mustCallSuper</code></td>
+      <td>子类 override 时<strong>必须调用</strong> <code>super.xxx()</code>。State.initState / dispose 等标了它。</td>
+      <td>分析器提示未调 super。</td>
+    </tr>
+    <tr>
+      <td><code>@immutable</code></td>
+      <td>类的所有字段应是 final（不可变约定）。Widget 就标了。</td>
+      <td>可变字段会警告。</td>
+    </tr>
+    <tr>
+      <td><code>@override</code></td>
+      <td>标明重写父类/接口成员；写错名字会报错。</td>
+      <td>未真正 override 则 error/warning。</td>
+    </tr>
+    <tr>
+      <td><code>@optionalTypeArgs</code></td>
+      <td>泛型参数可省略（历史/兼容，如一些框架 API）。</td>
+      <td>—</td>
+    </tr>
+    <tr>
+      <td><code>@factory</code></td>
+      <td>方法实际是工厂，返回的实例要当新对象用（不要用 == 缓存假设）。</td>
+      <td>分析器提示。</td>
+    </tr>
+    <tr>
+      <td><code>@nonVirtual</code></td>
+      <td>不允许子类 override。</td>
+      <td>override 会报错。</td>
+    </tr>
+    <tr>
+      <td><code>@mustBeOverridden</code></td>
+      <td>子类必须 override（抽象意图但父类有默认实现时）。</td>
+      <td>未 override 警告。</td>
+    </tr>
+    <tr>
+      <td><code>@visibleForTesting</code></td>
+      <td>本应私有，但对测试可见。</td>
+      <td>生产代码乱用警告。</td>
+    </tr>
+    <tr>
+      <td><code>@visibleForOverriding</code></td>
+      <td>本应不外用，但允许子类 override。</td>
+      <td>分析器提示。</td>
+    </tr>
+    <tr>
+      <td><code>@internal</code></td>
+      <td>仅包内部使用。</td>
+      <td>跨包使用警告。</td>
+    </tr>
+    <tr>
+      <td><code>@experimental</code></td>
+      <td>实验 API，可能变更。</td>
+      <td>提示。</td>
+    </tr>
+    <tr>
+      <td><code>@Deprecated('msg')</code></td>
+      <td>过时 API，给迁移信息。</td>
+      <td>使用处划线警告。</td>
+    </tr>
+    <tr>
+      <td><code>@useResult</code> / <code>@UseResult</code></td>
+      <td>返回值不应被忽略。</td>
+      <td>忽略返回值警告。</td>
+    </tr>
+    <tr>
+      <td><code>@doNotStore</code></td>
+      <td>返回值不该存到字段（可能失效）。</td>
+      <td>警告。</td>
+    </tr>
+  </table>
+
+  <h3>10.2 Flutter / Dart 其它常见注解</h3>
+  <table class="data">
+    <tr><th>注解</th><th>功能</th></tr>
+    <tr><td><code>@required</code></td><td>旧写法；现用语言关键词 <code>required</code>。</td></tr>
+    <tr><td><code>@pragma('vm:…')</code> / <code>@pragma('wasm:…')</code></td><td>给编译器/VM 的指令，如 entry-point、prefer-inline。</td></tr>
+    <tr><td><code>@immutable</code>（foundation）</td><td>与 meta 类似，Widget 体系使用。</td></tr>
+    <tr><td><code>@immutable</code> + 全 final 字段</td><td>保证 Widget 可被安全当成值配置。</td></tr>
+    <tr><td><code>@virtual</code></td><td>少见/历史。</td></tr>
+    <tr><td>json_serializable 的 <code>@JsonKey</code> 等</td><td>代码生成用，不是 framework 核心。</td></tr>
+    <tr><td>Riverpod codegen：<code>@riverpod</code></td><td>生成 provider 代码。</td></tr>
+  </table>
+
+  <h3>10.3 叠多个注解时怎么读</h3>
+  <div class="diagram">@protected          // 访问约定：子类可用
+@mustCallSuper      // 重写契约：必须 super
+void didUpdateWidget(covariant StatefulWidget oldWidget) { ... }
+
+阅读顺序建议：
+1. 这是什么成员？（生命周期？钩子？）
+2. @mustCallSuper？→ 你 override 时先/后调 super（看文档，通常先或按父类要求）
+3. @protected？→ 不要在 State 外面乱调
+4. covariant？→ 子类参数可写得更具体
+</div>
+
+  <pre><span class="c">// 正确 override 示例</span>
+@override
+<span class="k">void</span> initState() {
+  <span class="k">super</span>.initState();  <span class="c">// @mustCallSuper 要求</span>
+  _controller = AnimationController(vsync: <span class="k">this</span>);
+}
+
+@override
+<span class="k">void</span> dispose() {
+  _controller.dispose();
+  <span class="k">super</span>.dispose();    <span class="c">// 同样 mustCallSuper</span>
+}
+</pre>
+
+  <div class="callout">
+    <div class="box"><span class="lvl-tag b">小白</span><code>@</code> 不是神秘语法糖关键字表，而是「贴条」。最常管你的是 <code>@override</code>、<code>@mustCallSuper</code>、<code>@protected</code>、<code>@immutable</code>、<code>@Deprecated</code>。</div>
+    <div class="box"><span class="lvl-tag a">进阶</span>注解默认不改变运行时语义（除非反射/宏/codegen 消费）。Dart 的封装主要靠库私有 <code>_</code>；<code>@protected</code> 是静态检查层的补充。</div>
+  </div>
+</section>
+
+<section class="block" id="faq">
+  <h2>11. 易混点速查</h2>
+  <ol>
+    <li><strong>Widget 不是控件实例</strong>，Element/RenderObject 才是长寿角色。</li>
+    <li><strong>setState ≠ 立刻 paint</strong>，只是标脏等帧。</li>
+    <li><strong>canUpdate</strong> 看 runtimeType + key；引用相等是更快的短路。</li>
+    <li><strong>Inherited / Provider</strong> 靠依赖登记通知；<strong>Riverpod</strong> 靠 container 依赖图。</li>
+    <li><strong>Row/Column</strong> 是 Flex；溢出多半是约束无界或孩子太硬。</li>
+    <li><strong>const</strong> 优化实例稳定性，不是禁止父 build。</li>
+    <li><strong>@protected 等</strong>是注解，不是语言访问级别关键词。</li>
+  </ol>
+  <div class="plain big">终极口诀：说明书（Widget）→ 管家（Element）→ 工人（RenderObject）；记事本（State / Provider / Riverpod）；@条是分析器的合同。</div>
+</section>
+
+<footer class="note">本地深度笔记 · 可离线用浏览器打开 · 右侧悬浮「快速定位」可跳转各知识点</footer>
+</main>
+</div>
+<script>
+(function(){
+  var nav = document.getElementById('sideNav');
+  var btn = document.getElementById('fabToggle');
+  if (btn) {
+    btn.addEventListener('click', function(){
+      nav.classList.toggle('open');
+      btn.textContent = nav.classList.contains('open') ? '关闭' : '目录';
+    });
+  }
+  nav.querySelectorAll('a').forEach(function(a){
+    a.addEventListener('click', function(){
+      if (window.matchMedia('(max-width:1100px)').matches) {
+        nav.classList.remove('open');
+        btn.textContent = '目录';
+      }
+    });
+  });
+})();
+</script>
+</body>
+</html>

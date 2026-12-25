@@ -1,0 +1,167 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>foundation · FlutterTimeline</title><style>
+:root{--bg:#f4f1eb;--card:#fffdf8;--ink:#1c1917;--muted:#57534e;--line:#e4ddd2;--accent:#0f766e;--mono:ui-monospace,Menlo,Consolas,monospace;--sans:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0;font-family:var(--sans);background:var(--bg);color:var(--ink);line-height:1.65}
+.wrap{max-width:980px;margin:0 auto;padding:28px 18px 64px}
+h1{font-size:28px;margin:8px 0}.lead{color:var(--muted)}
+.block{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:18px 0}
+.crumb a{color:var(--accent);text-decoration:none}
+table{width:100%;border-collapse:collapse;font-size:13.5px;background:#fff}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}th{background:#faf6f0}
+pre, .src{background:#1c1917;color:#e7e5e4;border-radius:12px;padding:12px 14px;overflow-x:auto;font-family:var(--mono);font-size:12px;line-height:1.45;white-space:pre}
+.meta{font-size:13px;color:var(--muted)}
+.ann{background:#083344;color:#a5f3fc;padding:8px 12px;border-radius:8px;margin:8px 0;font-size:13.5px}
+code{font-family:var(--mono);background:#f1ebe3;padding:1px 5px;border-radius:4px;font-size:.9em}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}
+.grid a{display:block;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px;text-decoration:none;color:var(--ink);font-size:13px}
+.grid a:hover{border-color:var(--accent);color:var(--accent)}
+.kind{font-size:11px;font-weight:700;color:var(--muted)}
+</style></head><body>
+<div class="wrap">
+<p class="crumb"><a href="index.html">← foundation 类索引</a></p>
+<h1><span class="kind">class</span> FlutterTimeline</h1>
+<p class="lead">性能时间线打点。</p>
+<section class="block">
+<h2>元信息</h2>
+<p class="meta">文件：<code>timeline.dart</code> · 起始行：L24 · 约 133 行<br/>
+SDK：<code>/Users/eric/.puro/envs/default/flutter/packages/flutter/lib/src/foundation/timeline.dart</code></p>
+<div class="ann">阅读建议：先扫「成员表」建立心智模型，再对照源码看实现；与 widgets/rendering 的关系见文内说明。</div>
+</section>
+<section class="block"><h2>成员与用法</h2><table><tr><th>成员</th><th>类型</th><th>用法说明</th></tr><tr><td><code>debugCollectionEnabled</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>ebugCollectionEnabled</code></td><td>setter</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>_createReleaseModeNotSupportedError</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>debugReset</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>StateError</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>startSync</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>finishSync</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>instantSync</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>try</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>function</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>now</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>debugCollect</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>result</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr></table></section>
+<section class="block"><h2>源码（SDK 原文）</h2>
+<div class="src">abstract final class FlutterTimeline {
+  static _BlockBuffer _buffer = _BlockBuffer();
+
+  /// Whether block timings are collected and can be retrieved using the
+  /// [debugCollect] method.
+  ///
+  /// This is always false in release mode.
+  static bool get debugCollectionEnabled =&gt; _collectionEnabled;
+
+  /// Enables metric collection.
+  ///
+  /// Metric collection can only be enabled in non-release modes. It is most
+  /// useful in profile mode where application performance is representative
+  /// of a deployed application.
+  ///
+  /// When disabled, resets collected data by calling [debugReset].
+  ///
+  /// Throws a [StateError] if invoked in release mode.
+  static set debugCollectionEnabled(bool value) {
+    if (kReleaseMode) {
+      throw _createReleaseModeNotSupportedError();
+    }
+    if (value == _collectionEnabled) {
+      return;
+    }
+    _collectionEnabled = value;
+    debugReset();
+  }
+
+  static StateError _createReleaseModeNotSupportedError() {
+    return StateError(&#x27;FlutterTimeline metric collection not supported in release mode.&#x27;);
+  }
+
+  static bool _collectionEnabled = false;
+
+  /// Start a synchronous operation labeled `name`.
+  ///
+  /// Optionally takes a map of `arguments`. This slice may also optionally be
+  /// associated with a [Flow] event. This operation must be finished by calling
+  /// [finishSync] before returning to the event queue.
+  ///
+  /// This is a drop-in replacement for [Timeline.startSync].
+  static void startSync(String name, {Map&lt;String, Object?&gt;? arguments, Flow? flow}) {
+    Timeline.startSync(name, arguments: arguments, flow: flow);
+    if (!kReleaseMode &amp;&amp; _collectionEnabled) {
+      _buffer.startSync(name, arguments: arguments, flow: flow);
+    }
+  }
+
+  /// Finish the last synchronous operation that was started.
+  ///
+  /// This is a drop-in replacement for [Timeline.finishSync].
+  static void finishSync() {
+    Timeline.finishSync();
+    if (!kReleaseMode &amp;&amp; _collectionEnabled) {
+      _buffer.finishSync();
+    }
+  }
+
+  /// Emit an instant event.
+  ///
+  /// This is a drop-in replacement for [Timeline.instantSync].
+  static void instantSync(String name, {Map&lt;String, Object?&gt;? arguments}) {
+    Timeline.instantSync(name, arguments: arguments);
+  }
+
+  /// A utility method to time a synchronous `function`. Internally calls
+  /// `function` bracketed by calls to [startSync] and [finishSync].
+  ///
+  /// This is a drop-in replacement for [Timeline.timeSync].
+  static T timeSync&lt;T&gt;(
+    String name,
+    TimelineSyncFunction&lt;T&gt; function, {
+    Map&lt;String, Object?&gt;? arguments,
+    Flow? flow,
+  }) {
+    startSync(name, arguments: arguments, flow: flow);
+    try {
+      return function();
+    } finally {
+      finishSync();
+    }
+  }
+
+  /// The current time stamp from the clock used by the timeline in
+  /// microseconds.
+  ///
+  /// When run on the Dart VM, uses the same monotonic clock as the embedding
+  /// API&#x27;s `Dart_TimelineGetMicros`.
+  ///
+  /// When run on the web, uses `window.performance.now`.
+  ///
+  /// This is a drop-in replacement for [Timeline.now].
+  static int get now =&gt; impl.performanceTimestamp.toInt();
+
+  /// Returns timings collected since [debugCollectionEnabled] was set to true,
+  /// since the previous [debugCollect], or since the previous [debugReset],
+  /// whichever was last.
+  ///
+  /// Resets the collected timings.
+  ///
+  /// This is only meant to be used in non-release modes, typically in profile
+  /// mode that provides timings close to release mode timings.
+  static AggregatedTimings debugCollect() {
+    if (kReleaseMode) {
+      throw _createReleaseModeNotSupportedError();
+    }
+    if (!_collectionEnabled) {
+      throw StateError(&#x27;Timeline metric collection not enabled.&#x27;);
+    }
+    final AggregatedTimings result = AggregatedTimings(_buffer.computeTimings());
+    debugReset();
+    return result;
+  }
+
+  /// Forgets all previously collected timing data.
+  ///
+  /// Use this method to scope metrics to a frame, a pointer event, or any
+  /// other event. To do that, call [debugReset] at the start of the event, then
+  /// call [debugCollect] at the end of the event.
+  ///
+  /// This is only meant to be used in non-release modes.
+  static void debugReset() {
+    if (kReleaseMode) {
+      throw _createReleaseModeNotSupportedError();
+    }
+    _buffer = _BlockBuffer();
+  }
+}
+
+/// Provides [start], [end], and [duration] of a named block of code, timed by
+/// [FlutterTimeline].
+@immutable</div>
+</section>
+<p class="meta"><a href="index.html">返回索引</a></p>
+</div></body></html>

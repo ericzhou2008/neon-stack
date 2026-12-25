@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Flutter 初级教程（说明 · 完整示例 · 联动）</title><style>
+:root{--bg:#f3f1ec;--card:#fffdf9;--ink:#1c1917;--muted:#57534e;--line:#e5dfd4;--accent:#0f766e;--oc:#c2410c;--sw:#0284c7;--fl:#0540f2;--b:#1d4ed8;--o:#c2410c;--p:#7c3aed;--mono:ui-monospace,Menlo,Consolas,monospace;--sans:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;--nav:220px}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font-family:var(--sans);color:var(--ink);line-height:1.65;background:radial-gradient(circle at 8% 0,#ffedd5,transparent 24%),radial-gradient(circle at 92% 6%,#e0f2fe,transparent 26%),var(--bg)}
+body.fl{background:radial-gradient(circle at 8% 0,#dbeafe,transparent 26%),radial-gradient(circle at 92% 8%,#fce7f3,transparent 24%),var(--bg)}
+.main{max-width:1000px;margin:0 auto;padding:28px 20px 90px;width:calc(100% - var(--nav) - 16px)}
+@media(max-width:1100px){.main{width:100%;padding-right:64px}}
+.tag{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+.tag.oc{color:var(--oc)}.tag.sw{color:var(--sw)}.tag.fl{color:var(--fl)}.tag.b{color:var(--b)}.tag.o{color:var(--o)}.tag.p{color:var(--p)}
+h1{font-size:clamp(24px,4vw,34px);margin:8px 0}
+.lead{color:var(--muted);max-width:50em;font-size:15px}
+.banner{background:#fff7ed;border:1px solid #fed7aa;border-radius:12px;padding:12px 14px;margin:12px 0;font-size:13.5px}
+.banner.fl{background:#eff6ff;border-color:#bfdbfe}
+.navrow{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.navrow a{text-decoration:none;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 11px;font-size:13px}
+.navrow a:hover,.navrow a.on{border-color:var(--accent);color:var(--accent);background:#ecfdf5}
+.block{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin:20px 0;box-shadow:0 10px 28px rgba(28,25,23,.05)}
+.block>h2{margin:0 0 12px;font-size:19px;padding-bottom:8px;border-bottom:2px solid var(--line)}
+.kp{border:1px solid var(--line);border-radius:12px;background:#fff;padding:14px 14px 12px;margin:12px 0;scroll-margin-top:16px}
+.kp:target{outline:2px solid var(--accent);outline-offset:2px;background:#f0fdfa}
+.kp .hd{display:flex;gap:10px;align-items:flex-start}
+.kp .ico{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;background:#f5f5f4}
+.kp h3{margin:0;font-size:15.5px}
+.kp .usage{margin:6px 0 4px;font-size:13.5px;color:var(--muted)}
+.kp .usage strong,.kp .explain strong,.kp .rel strong{color:var(--ink);font-weight:600}
+.kp .explain{margin:6px 0 8px;font-size:13.5px;line-height:1.7;color:#292524}
+.kp .explain p{margin:0 0 6px}
+.kp .tip{font-size:12.5px;color:#9a3412;background:#fff7ed;border-radius:8px;padding:6px 8px;margin:6px 0}
+.kp .rel{margin:10px 0 0;padding-top:8px;border-top:1px dashed var(--line);font-size:12.5px;color:var(--muted)}
+.kp .rel a{display:inline-block;text-decoration:none;color:var(--accent);background:#ecfdf5;border:1px solid #99f6e4;border-radius:999px;padding:2px 8px;margin:2px 4px 2px 0;font-size:12px}
+.kp .rel a:hover{background:#ccfbf1}
+.lab{display:inline-block;font-size:11px;font-weight:700;color:#0f766e;margin:8px 0 2px}
+pre{background:#1c1917;color:#f5f5f4;border-radius:10px;padding:11px 13px;overflow-x:auto;font-family:var(--mono);font-size:12.2px;line-height:1.5;margin:4px 0 0}
+code{font-family:var(--mono);font-size:.9em;background:#f1ebe3;padding:1px 5px;border-radius:4px}
+.diagram{background:#fff;border:1px dashed var(--line);border-radius:12px;padding:12px;margin:10px 0;overflow-x:auto}
+.diagram svg{max-width:100%;height:auto;display:block}
+.side{position:fixed;right:10px;top:50%;transform:translateY(-50%);width:var(--nav);max-height:86vh;overflow:auto;background:rgba(255,253,248,.95);border:1px solid var(--line);border-radius:14px;padding:10px;z-index:40}
+.side .t{font-size:11px;font-weight:800;color:var(--muted);padding:2px 8px 8px;letter-spacing:.06em}
+.side a{display:block;text-decoration:none;color:var(--ink);font-size:12.5px;padding:6px 8px;border-radius:8px}
+.side a:hover{background:#ecfdf5;color:var(--accent)}
+.fab{display:none;position:fixed;right:12px;bottom:16px;z-index:50;width:46px;height:46px;border:none;border-radius:50%;background:var(--accent);color:#fff;font-weight:800}
+@media(max-width:1100px){.side{display:none;top:auto;bottom:70px;transform:none;max-height:55vh}.side.open{display:block}.fab{display:block}}
+.pill{display:inline-block;font-size:11px;font-weight:700;padding:1px 7px;border-radius:999px;background:#ecfdf5;color:#0f766e;margin-left:6px}
+footer{text-align:center;color:var(--muted);font-size:12px;margin-top:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.grid a{display:block;background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;text-decoration:none;color:var(--ink)}
+.grid a:hover{border-color:var(--accent)}
+</style></head>
+<body class="fl">
+<button class="fab" id="fab" type="button">目录</button>
+<nav class="side" id="side"><div class="t">章节</div><a href="#env">1. 工程与入口</a><a href="#dart">2. Dart（服务 Flutter 的部分）</a><a href="#widget">3. Widget、State 与更新</a><a href="#layout">4. 布局与约束</a><a href="#list">5. 列表、导航、表单、网络</a>
+<a href="index.html">首页</a></nav>
+<main class="main"><header>
+<div class="tag fl b">Flutter Learning · Beginner</div>
+<h1>Flutter 初级教程（说明 · 完整示例 · 联动）</h1>
+<p class="lead">每条含「场景 + 说明 + 示例 + 关联知识点」。点关联胶囊可跳到相关卡片。本页知识点卡片约 <strong>26</strong> 条。</p>
+<div class="banner fl">建议按关联链阅读：例如 setState → mounted → Future → http → ListView → Navigator。</div><div class="navrow"><a class="on" href="tutorial-beginner.html">初级教程</a><a class="" href="tutorial-intermediate.html">进阶教程</a><a class="" href="tutorial-advanced.html">高级教程</a><a class="" href="index.html">笔记首页</a></div></header>
+<section class="block" id="env"><h2>1. 工程与入口<span class="pill">3 点</span></h2><article class="kp" id="b-doctor"><div class="hd"><div class="ico">🧰</div><div style="flex:1"><h3>Flutter 工程与 doctor</h3><div class="usage"><strong>用法场景：</strong>装好 SDK 后先体检，再 create/run。</div><div class="explain"><strong>说明：</strong><p>Flutter 同时依赖 Dart SDK、平台工具链（Xcode/Android SDK）和设备。doctor 会标出 Missing 项。</p><p>日常开发循环是：改 lib → 热重载 → 不够再用热重启 → 发版才 build release。</p></div><div class="tip">💡 热重载改不了 main()、全局变量、枚举形状等，那时用 R。</div><div class="lab">示例</div><pre>flutter doctor -v
+flutter create --org com.example demo_app
+cd demo_app
+flutter run
+# 运行中：r 热重载（保 State） / R 热重启（重跑 main）</pre><div class="rel"><strong>关联知识点：</strong><a href="#b-runapp">runApp</a><a href="#b-setstate">setState</a><a href="#b-pubspec">pubspec</a></div></div></div></article><article class="kp" id="b-pubspec"><div class="hd"><div class="ico">📦</div><div style="flex:1"><h3>pubspec 与依赖/资源</h3><div class="usage"><strong>用法场景：</strong>所有第三方包和 assets 都在这里声明，改完 pub get。</div><div class="explain"><strong>说明：</strong><p>dependencies 给运行时；dev_dependencies 给测试/代码生成。版本用 ^ 表示兼容范围。</p><p>assets/fonts 必须登记，否则 Image.asset 运行期找不到（debug 常直接断言失败）。</p></div><div class="lab">示例</div><pre># pubspec.yaml
+name: demo_app
+dependencies:
+  flutter: { sdk: flutter }
+  http: ^1.2.2
+  shared_preferences: ^2.3.0
+dev_dependencies:
+  flutter_test: { sdk: flutter }
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/images/logo.png
+
+# 终端
+flutter pub get
+flutter pub outdated</pre><div class="rel"><strong>关联知识点：</strong><a href="#b-image">Image</a><a href="#b-http">http 请求</a><a href="#b-sp">本地存储</a></div></div></div></article><article class="kp" id="b-runapp"><div class="hd"><div class="ico">🚪</div><div style="flex:1"><h3>main → runApp → MaterialApp</h3><div class="usage"><strong>用法场景：</strong>应用启动三连：绑定、根 Widget、Material 壳。</div><div class="explain"><strong>说明：</strong><p>runApp 把你给的 Widget 挂到根上，开始建 Element/Render 树。</p><p>MaterialApp（或 CupertinoApp/WidgetsApp）提供 Navigator、Theme、Localizations 等祖先 Inherited。</p><p>若用插件在 runApp 前访问通道，要先 WidgetsFlutterBinding.ensureInitialized()。</p></div><div class="diagram"><svg viewBox="0 0 560 130" xmlns="http://www.w3.org/2000/svg">
+<rect x="20" y="40" width="150" height="55" rx="10" fill="#eff6ff" stroke="#2563eb"/>
+<text x="95" y="65" text-anchor="middle" font-size="13" font-weight="700">Widget</text>
+<text x="95" y="82" text-anchor="middle" font-size="11" fill="#57534e">不可变配置</text>
+<path d="M180 67 H220" stroke="#57534e"/>
+<rect x="220" y="40" width="150" height="55" rx="10" fill="#ecfdf5" stroke="#059669"/>
+<text x="295" y="65" text-anchor="middle" font-size="13" font-weight="700">Element</text>
+<text x="295" y="82" text-anchor="middle" font-size="11" fill="#57534e">复用 / 生命周期</text>
+<path d="M380 67 H420" stroke="#57534e"/>
+<rect x="420" y="40" width="120" height="55" rx="10" fill="#fff7ed" stroke="#c2410c"/>
+<text x="480" y="65" text-anchor="middle" font-size="13" font-weight="700">Render</text>
+<text x="480" y="82" text-anchor="middle" font-size="11" fill="#57534e">布局绘制</text>
+</svg></div><div class="lab">示例</div><pre>import 'package:flutter/material.dart';
+
+Future&lt;void&gt; main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  // await 初始化 Firebase / 读本地配置 等
+  runApp(const MyApp());
+}
+
+class MyApp extends StatelessWidget {
+  const MyApp({super.key});
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'Demo',
+      debugShowCheckedModeBanner: false,
+      theme: ThemeData(
+        useMaterial3: true,
+        colorScheme: ColorScheme.fromSeed(seedColor: Colors.teal),
+      ),
+      home: const HomePage(),
+    );
+  }
+}</pre><div class="rel"><strong>关联知识点：</strong><a href="#b-theme">Theme</a><a href="#b-nav-push">Navigator</a><a href="#b-stateless">StatelessWidget</a><a href="tutorial-intermediate.html#i-binding">Binding（进阶/高级）</a></div></div></div></article></section><section class="block" id="dart"><h2>2. Dart（服务 Flutter 的部分）<span class="pill">3 点</span></h2><article class="kp" id="b-nullsafe"><div class="hd"><div class="ico">🔤</div><div style="flex:1"><h3>final / const / 空安全</h3><div class="usage"><strong>用法场景：</strong>能 final 就 final；可空显式 Type?；少用 !。</div><div class="explain"><strong>说明：</strong><p>final：运行时赋一次；对象内部字段仍可变。const：编译期常量，可规范共享实例，对 Widget 树优化很关键。</p><p>空安全迫使你处理 null：?? 默认值、?. 可选链、if (x != null) 提升类型。强制 ! 等于「我保证非空」，空了就炸。</p></div><div class="lab">示例</div><pre>class Profile {
+  Profile(this.name);
+  final String name;          // 引用不可再指向别人
+}
+
+String? token;
+String title = token ?? '游客';
+int len = token?.length ?? 0;
+
+// Widget 里
+const padding = EdgeInsets.all(16); // 编译期常量，利于复用
+final now = DateTime.now();         // 只能 final，不能 const</pre><div class="rel"><strong>关联知识点：</strong><a href="#b-const">const Widget</a><a href="#b-setstate">setState</a><a href="#b-model">模型与 JSON</a></div></div></div></article><article class="kp" id="b-future"><div class="hd"><div class="ico">⏳</div><div style="flex:1"><h3>Future / async-await / 错误</h3><div class="usage"><strong>用法场景：</strong>异步主路径；错误用 try/catch 或 .catchError。</div><div class="explain"><strong>说明：</strong><p>async 函数返回 Future。await 会挂起当前函数，但不阻塞 UI isolate 事件循环。</p><p>UI 层常见坑：在 State 里 await 后忘记判断 mounted；在 build 里直接创建新 Future 导致反复请求。</p></div><div class="tip">💡 多个独立请求用 Future.wait；有依赖就顺序 await。</div><div class="lab">示例</div><pre>Future&lt;String&gt; fetchName() async {
+  await Future.delayed(const Duration(milliseconds: 300));
+  // throw Exception('network'); // 失败示例
+  return 'Ada';
+}
+
+Future&lt;void&gt; demo() async {
+  try {
+    final name = await fetchName().timeout(const Duration(seconds: 5));
+    print(name);
+  } catch (e, st) {
+    print('失败: $e\n$st');
+  }
+}
+
+// 并行
+final results = await Future.wait([fetchName(), fetchName()]);</pre><div class="rel"><strong>关联知识点：</strong><a href="#b-futurebuilder">FutureBuilder</a><a href="#b-mounted">mounted</a><a href="#b-http">http</a><a href="tutorial-intermediate.html#i-cancel">取消请求（进阶）</a></div></div></div></article><article class="kp" id="b-collection"><div class="hd"><div class="ico">📦</div><div style="flex:1"><h3>集合与级联</h3><div class="usage"><strong>用法场景：</strong>List/Map 变换；用 .. 连续配置对象。</div><div class="explain"><strong>说明：</strong><p>Flutter 里 map/where/toList 极常用。级联 .. 返回原对象，适合 Paint、配置型 API。</p></div><div class="lab">示例</div><pre>final titles = todos
+    .where((t) =&gt; t.done)
+    .map((t) =&gt; t.title)
+    .toList(growable: false);
+
+final paint = Paint()
+  ..color = Colors.teal
+  ..style = PaintingStyle.stroke
+  ..strokeWidth = 3;</pre><div class="rel"><strong>关联知识点：</strong><a href="#b-listview">ListView</a><a href="tutorial-advanced.html#a-painter">CustomPainter（高级）</a></div></div></div></article></section><section class="block" id="widget"><h2>3. Widget、State 与更新<span class="pill">7 点</span></h2><div class="diagram"><svg viewBox="0 0 560 130" xmlns="http://www.w3.org/2000/svg">
+<rect x="20" y="40" width="150" height="55" rx="10" fill="#eff6ff" stroke="#2563eb"/>
+<text x="95" y="65" text-anchor="middle" font-size="13" font-weight="700">Widget</text>
+<text x="95" y="82" text-anchor="middle" font-size="11" fill="#57534e">不可变配置</text>
+<path d="M180 67 H220" stroke="#57534e"/>
+<rect x="220" y="40" width="150" height="55" rx="10" fill="#ecfdf5" stroke="#059669"/>
+<text x="295" y="65" text-anchor="middle" font-size="13" font-weight="700">Element</text>
+<text x="295" y="82" text-anchor="middle" font-size="11" fill="#57534e">复用 / 生命周期</text>
+<path d="M380 67 H420" stroke="#57534e"/>
+<rect x="420" y="40" width="120" height="55" rx="10" fill="#fff7ed" stroke="#c2410c"/>
+<text x="480" y="65" text-anchor="middle" font-size="13" font-weight="700">Render</text>
+<text x="480" y="82" text-anchor="middle" font-size="11" fill="#57534e">布局绘制</text>
+</svg></div><article class="kp" id="b-stateless"><div class="hd"><div class="ico">🧩</div><div style="flex:1"><h3>StatelessWidget</h3><div class="usage"><strong>用法场景：</strong>纯展示：所有数据来自构造参数或 Inherited。</div><div class="explain"><strong>说明：</strong><p>自己没有「可变字段」。父 rebuild 时，若类型/key 可变复用 Element，会再调 build。</p><p>适合按钮样式、标题、图标组合等。需要点击改自身数字 → 用 Stateful 或把状态提到父/状态库。</p></div><div class="lab">示例</div><pre>class PriceTag extends StatelessWidget {
+  const PriceTag({super.key, required this.price, this.suffix = '积分'});
+  final int price;
+  final String suffix;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = Theme.of(context).textTheme.titleMedium;
+    return Text('$price $suffix', style: style?.copyWith(color: Colors.teal.shade800));
+  }
+}</pre><div class="rel"><strong>关联知识点：</strong><a href="#b-stateful">StatefulWidget</a><a href="#b-theme">Theme.of</a><a href="#b-const">const</a><a href="tutorial-intermediate.html#i-inherited">Inherited（进阶）</a></div></div></div></article><article class="kp" id="b-stateful"><div class="hd"><div class="ico">🔁</div><div style="flex:1"><h3>StatefulWidget + State</h3><div class="usage"><strong>用法场景：</strong>可变 UI 状态放 State；Widget 本身仍应尽量不可变。</div><div class="explain"><strong>说明：</strong><p>框架通过 createState 创建 State，挂到 StatefulElement。父每次 build 可能 new 一个 StatefulWidget 实例，但 State 常被复用。</p><p>因此：把「会变的数据」放 State 字段；把「外部配置」放 widget.xxx，必要时在 didUpdateWidget 同步。</p></div><div class="lab">示例</div><pre>class LikeButton extends StatefulWidget {
+  const LikeButton({super.key, this.initial = false});
+  final bool initial;
+  @override
+  State&lt;LikeButton&gt; createState() =&gt; _LikeButtonState();
+}
+
+class _LikeButtonState extends State&lt;LikeButton&gt; {
+  late bool liked = widget.initial;
+
+  @override
+  void didUpdateWidget(covariant LikeButton oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // 外部强制重置时才跟着变
+    if (oldWidget.initial != widget.initial) liked = widget.initial;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return IconButton(
+      icon: Icon(liked ? Icons.favorite : Icons.favorite_border,
+          color: liked ? Colors.red : null),
+      onPressed: () =&gt; setState(() =&gt; liked = !liked),
+    );
+  }
+}</pre><div class="rel"><strong>关联知识点：</strong><a href="#b-setstate">setState</a><a href="#b-lifecycle">生命周期</a><a href="#b-key">Key</a><a href="tutorial-intermediate.html#i-trees">三棵树（进阶）</a></div></div></div></article><article class="kp" id="b-setstate"><div class="hd"><div class="ico">➕</div><div style="flex:1"><h3>setState：改状态并调度重建</h3><div class="usage"><strong>用法场景：</strong>在回调里改字段，并通知 Element 变脏。</div><div class="explain"><strong>说明：</strong><p>setState 只做两件事：执行你的闭包；调用 element.markNeedsBuild()。真正 build/layout/paint 在下一帧统一做。</p><p>不要在 build 里 setState（会死循环）。异步结束后必须先 mounted 再 setState。</p></div><div class="tip">💡 同帧多次 setState 通常合并成一次 rebuild。</div><div class="diagram"><svg viewBox="0 0 580 110" xmlns="http://www.w3.org/2000/svg">
+<rect x="10" y="30" width="95" height="50" rx="8" fill="#f5f3ff" stroke="#7c3aed"/><text x="57" y="60" text-anchor="middle" font-size="12">setState</text>
+<path d="M110 55 H140" stroke="#57534e"/>
+<rect x="140" y="30" width="100" height="50" rx="8" fill="#ecfdf5" stroke="#059669"/><text x="190" y="52" text-anchor="middle" font-size="11">markNeeds</text>
+<text x="190" y="68" text-anchor="middle" font-size="11">Build</text>
+<path d="M245 55 H275" stroke="#57534e"/>
+<rect x="275" y="30" width="85" height="50" rx="8" fill="#eff6ff" stroke="#2563eb"/><text x="317" y="60" text-anchor="middle" font-size="12">build()</text>
+<path d="M365 55 H395" stroke="#57534e"/>
+<rect x="395" y="30" width="85" height="50" rx="8" fill="#fef3c7" stroke="#b45309"/><text x="437" y="60" text-anchor="middle" font-size="12">updateChild</text>
+<path d="M485 55 H510" stroke="#57534e"/>
+<rect x="510" y="30" width="60" height="50" rx="8" fill="#ffedd5" stroke="#c2410c"/><text x="540" y="60" text-anchor="middle" font-size="12">paint</text>
+</svg></div><div class="lab">示例</div><pre>class CounterPage extends StatefulWidget {
+  const CounterPage({super.key});
+  @override
+  State&lt;CounterPage&gt; createState() =&gt; _CounterPageState();
+}
+
+class _CounterPageState extends State&lt;CounterPage&gt; {
+  int _n = 0;
+  bool _busy = false;
+
+  Future&lt;void&gt; _incAsync() async {
+    setState(() =&gt; _busy = true);
+    await Future.delayed(const Duration(milliseconds: 400));
+    if (!mounted) return; // 关键：页面可能已 dispose
+    setState(() {
+      _n++;
+      _busy = false;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('计数器')),
+      body: Center(
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          Text('$_n', style: Theme.of(context).textTheme.displayMedium),
+          const SizedBox(height: 12),
+          FilledButton(
+            onPressed: _busy ? null : _incAsync,
+            child: Text(_busy ? '处理中…' : '+1'),
+          ),
+        ]),
+      ),
+    );
+  }
+}</pre><div class="rel"><strong>关联知识点：</strong><a href="#b-mounted">mounted</a><a href="#b-stateful">StatefulWidget</a><a href="#b-const">const</a><a href="tutorial-intermediate.html#i-pipeline">帧流水线（进阶）</a><a href="tutorial-intermediate.html#i-provider">Provider（进阶）</a></div></div></div></article><article class="kp" id="b-lifecycle"><div class="hd"><div class="ico">⏱️</div><div style="flex:1"><h3>生命周期：initState / dispose 等</h3><div class="usage"><strong>用法场景：</strong>资源成对：哪里创建，哪里释放。</div><div class="explain"><strong>说明：</strong><p>常见顺序：createState → initState → didChangeDependencies → build → … → deactivate → dispose。</p><p>AnimationController、TextEditingController、ScrollController、StreamSubscription 都必须在 dispose 丢掉。</p><p>依赖 Inherited（Theme/MediaQuery）的初始化，更稳的是放 didChangeDependencies，不要放 initState。</p></div><div class="lab">示例</div><pre>class SearchPage extends StatefulWidget {
+  const SearchPage({super.key});
+  @override
+  State&lt;SearchPage&gt; createState() =&gt; _SearchPageState();
+}
+
+class _SearchPageState extends State&lt;SearchPage&gt; {
+  final _controller = TextEditingController();
+  final _focus = FocusNode();
+
+  @override
+  void initState() {
+    super.initState();
+    _controller.addListener(() =&gt; setState(() {})); // 输入变化刷新清除按钮
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    _focus.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return TextField(
+      controller: _controller,
+      focusNode: _focus,
+      decoration: InputDecoration(
+        hintText: '搜索',
+        suffixIcon: _controller.text.isEmpty
+            ? null
+            : IconButton(
+                icon: const Icon(Icons.clear),
+                onPressed: () {
+                  _controller.clear();
+                  _focus.requestFocus();
+                },
+              ),
+      ),
+    );
+  }
+}</pre><div class="rel"><strong>关联知识点：</strong><a href="#b-setstate">setState</a><a href="#b-form">表单</a><a href="tutorial-intermediate.html#i-keep">KeepAlive（进阶）</a></div></div></div></article><article class="kp" id="b-mounted"><div class="hd"><div class="ico">✅</div><div style="flex:1"><h3>mounted</h3><div class="usage"><strong>用法场景：</strong>判断 State 是否还挂在树上。</div><div class="explain"><strong>说明：</strong><p>dispose 之后 mounted == false。异步间隙用户可能已经退出页面，继续 setState 会抛错。</p><p>所有 await 之后、涉及 setState / Navigator / ScaffoldMessenger 的代码，先判断 mounted（或 context.mounted）。</p></div><div class="lab">示例</div><pre>Future&lt;void&gt; load() async {
+  final data = await api.fetch();
+  if (!mounted) return;
+  setState(() =&gt; items = data);
+}
+
+// Flutter 3.7+ 也可用：
+if (!context.mounted) return;
+Navigator.of(context).pop();</pre><div class="rel"><strong>关联知识点：</strong><a href="#b-setstate">setState</a><a href="#b-future">Future</a><a href="#b-nav-push">Navigator</a></div></div></div></article><article class="kp" id="b-const"><div class="hd"><div class="ico">🧱</div><div style="flex:1"><h3>const Widget 与重建</h3><div class="usage"><strong>用法场景：</strong>能 const 的子树尽量 const，减少差分成本。</div><div class="explain"><strong>说明：</strong><p>const 构造产生编译期常量实例，父 rebuild 时若仍传入同一常量，updateChild 走「引用相等」快路径。</p><p>动态值不能 const：Text('$n')。可拆成：外层非常量，内层静态部分 const。</p></div><div class="lab">示例</div><pre>class Header extends StatelessWidget {
+  const Header({super.key, required this.title});
+  final String title;
+  @override
+  Widget build(BuildContext context) {
+    return Row(children: [
+      const Icon(Icons.star, color: Colors.amber), // 静态
+      const SizedBox(width: 8),
+      Text(title), // 动态
+      const Spacer(),
+      const Icon(Icons.more_horiz), // 静态
+    ]);
+  }
+}</pre><div class="rel"><strong>关联知识点：</strong><a href="#b-setstate">setState</a><a href="tutorial-intermediate.html#i-canupdate">canUpdate（进阶）</a><a href="#b-stateless">Stateless</a></div></div></div></article><article class="kp" id="b-key"><div class="hd"><div class="ico">🔑</div><div style="flex:1"><h3>Key：让框架认准「是不是同一个」</h3><div class="usage"><strong>用法场景：</strong>列表、同类型切换状态时给身份。</div><div class="explain"><strong>说明：</strong><p>无 key 时，同类型兄弟按位置复用 State，交换两个子组件会导致「状态粘错人」。</p><p>列表项用 ValueKey(业务id)。GlobalKey 能跨树取 State，但贵且耦合，初级少用（表单 GlobalKey&lt;FormState&gt; 除外）。</p></div><div class="lab">示例</div><pre>// 交换颜色块时必须带 key，否则 State 不跟着颜色走
+class Boxes extends StatefulWidget {
+  const Boxes({super.key});
+  @override
+  State&lt;Boxes&gt; createState() =&gt; _BoxesState();
+}
+class _BoxesState extends State&lt;Boxes&gt; {
+  var colors = [Colors.red, Colors.blue];
+  @override
+  Widget build(BuildContext context) {
+    return Column(children: [
+      for (final c in colors)
+        _ColorBox(key: ValueKey(c.value), color: c),
+      TextButton(
+        onPressed: () =&gt; setState(() =&gt; colors = colors.reversed.toList()),
+        child: const Text('交换'),
+      ),
+    ]);
+  }
+}</pre><div class="rel"><strong>关联知识点：</strong><a href="#b-stateful">State 复用</a><a href="#b-listview">ListView</a><a href="tutorial-intermediate.html#i-globalkey">GlobalKey（进阶）</a></div></div></div></article></section><section class="block" id="layout"><h2>4. 布局与约束<span class="pill">4 点</span></h2><div class="diagram"><svg viewBox="0 0 520 150" xmlns="http://www.w3.org/2000/svg">
+<rect x="40" y="15" width="440" height="120" rx="12" fill="#f8fafc" stroke="#94a3b8"/>
+<text x="260" y="38" text-anchor="middle" font-size="12" fill="#64748b">父：给 BoxConstraints（最大/最小宽高）</text>
+<path d="M260 45 V58" stroke="#57534e"/>
+<rect x="90" y="60" width="340" height="32" rx="6" fill="#dbeafe" stroke="#2563eb"/>
+<text x="260" y="81" text-anchor="middle" font-size="12">子：performLayout → 决定自己的 size</text>
+<path d="M260 92 V105" stroke="#57534e"/>
+<text x="260" y="122" text-anchor="middle" font-size="12" fill="#64748b">父：用子 size 摆位置（offset）</text>
+</svg></div><article class="kp" id="b-constraints"><div class="hd"><div class="ico">📐</div><div style="flex:1"><h3>约束模型：父传约束，子定尺寸</h3><div class="usage"><strong>用法场景：</strong>理解溢出和 Expanded 的前提。</div><div class="explain"><strong>说明：</strong><p>每个 RenderBox 收到 BoxConstraints（min/max 宽高），在范围内选 size，再被父放到某个 offset。</p><p>Row/Column 在主轴上「先量固有孩子，再分剩余给 Flexible/Expanded」。横向无界（再套一层 Row）时 Expanded 会失败。</p></div><div class="tip">💡 出现黄黑条溢出：加 Expanded/Flexible、换成滚动视图、或减小固有宽度。</div><div class="lab">示例</div><pre>// 经典：Column 里列表要吃满剩余高度
+Scaffold(
+  appBar: AppBar(title: const Text('收件箱')),
+  body: Column(
+    children: [
+      Material(
+        elevation: 1,
+        child: ListTile(
+          title: const Text('筛选：未读'),
+          trailing: IconButton(onPressed: () {}, icon: const Icon(Icons.filter_list)),
+        ),
+      ),
+      Expanded( // 拿到有界 maxHeight，ListView 才能正确滚动
+        child: ListView.builder(
+          itemCount: 30,
+          itemBuilder: (_, i) =&gt; ListTile(title: Text('邮件 $i')),
+        ),
+      ),
+    ],
+  ),
+);</pre><div class="rel"><strong>关联知识点：</strong><a href="#b-rowcol">Row/Column</a><a href="#b-expanded">Expanded</a><a href="#b-listview">ListView</a><a href="tutorial-advanced.html#a-boxc">BoxConstraints（高级）</a></div></div></div></article><article class="kp" id="b-rowcol"><div class="hd"><div class="ico">➡️</div><div style="flex:1"><h3>Row / Column + Expanded</h3><div class="usage"><strong>用法场景：</strong>线性布局最常用组合。</div><div class="explain"><strong>说明：</strong><p>Row 主轴水平、Column 垂直。主轴对齐 MainAxisAlignment，交叉轴 CrossAxisAlignment。剩余空间用 Expanded/Flexible 分配。</p></div><div class="lab">示例</div><pre>Row(
+  crossAxisAlignment: CrossAxisAlignment.center,
+  children: [
+    const CircleAvatar(child: Text('A')),
+    const SizedBox(width: 12),
+    Expanded(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: const [
+          Text('Ada Lovelace', style: TextStyle(fontWeight: FontWeight.bold)),
+          Text('Flutter Engineer', maxLines: 1, overflow: TextOverflow.ellipsis),
+        ],
+      ),
+    ),
+    IconButton(onPressed: () {}, icon: const Icon(Icons.chevron_right)),
+  ],
+);</pre><div class="rel"><strong>关联知识点：</strong><a href="#b-constraints">约束</a><a href="#b-expanded">Expanded</a><a href="#b-stack">Stack</a><a href="#b-listtile">ListTile</a></div></div></div></article><article class="kp" id="b-stack"><div class="hd"><div class="ico">📚</div><div style="flex:1"><h3>Stack / Positioned</h3><div class="usage"><strong>用法场景：</strong>重叠：封面、角标、浮动按钮叠内容。</div><div class="explain"><strong>说明：</strong><p>后声明的孩子画在上面。未 Positioned 的按 alignment 放置；Positioned 给定边距后子会收到更紧的约束。</p></div><div class="lab">示例</div><pre>ClipRRect(
+  borderRadius: BorderRadius.circular(12),
+  child: SizedBox(
+    height: 160,
+    width: double.infinity,
+    child: Stack(
+      fit: StackFit.expand,
+      children: [
+        Image.network(coverUrl, fit: BoxFit.cover),
+        const DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [Colors.transparent, Colors.black54],
+            ),
+          ),
+        ),
+        const Positioned(
+          left: 12, bottom: 12,
+          child: Text('标题', style: TextStyle(color: Colors.white, fontSize: 18)),
+        ),
+      ],
+    ),
+  ),
+);</pre><div class="rel"><strong>关联知识点：</strong><a href="#b-rowcol">Row/Column</a><a href="#b-image">Image</a><a href="tutorial-intermediate.html#i-parentdata">ParentData（进阶）</a></div></div></div></article><article class="kp" id="b-expanded"><div class="hd"><div class="ico">↔️</div><div style="flex:1"><h3>Expanded / Flexible / Spacer</h3><div class="usage"><strong>用法场景：</strong>在 Flex 父组件里抢剩余空间。</div><div class="explain"><strong>说明：</strong><p>Expanded = Flexible(fit: FlexFit.tight)，强制子吃满分到的空间。</p><p>Flexible(fit: loose) 允许子更小。flex 是权重。Spacer 就是占位 Expanded。</p></div><div class="lab">示例</div><pre>Row(children: [
+  Expanded(flex: 2, child: _pane(Colors.teal.shade100, '主内容')),
+  const SizedBox(width: 8),
+  Expanded(child: _pane(Colors.orange.shade100, '侧栏')),
+]);
+
+Widget _pane(Color c, String t) =&gt; Container(
+  height: 80,
+  color: c,
+  alignment: Alignment.center,
+  child: Text(t),
+);</pre><div class="rel"><strong>关联知识点：</strong><a href="#b-rowcol">Row/Column</a><a href="#b-constraints">约束</a></div></div></div></article></section><section class="block" id="list"><h2>5. 列表、导航、表单、网络<span class="pill">9 点</span></h2><article class="kp" id="b-listview"><div class="hd"><div class="ico">📋</div><div style="flex:1"><h3>ListView.builder 长列表</h3><div class="usage"><strong>用法场景：</strong>只构建视口附近的孩子；短列表才用 children:[]。</div><div class="explain"><strong>说明：</strong><p>builder 是惰性的：滚到才建。千万别 Column(children: huge.map(...).toList()) 塞几千项。</p><p>item 加 ValueKey(业务id)，配合刷新/动画更稳。固定行高可设 itemExtent 提速。</p></div><div class="lab">示例</div><pre>class InboxPage extends StatelessWidget {
+  const InboxPage({super.key, required this.mails});
+  final List&lt;Mail&gt; mails;
+
+  @override
+  Widget build(BuildContext context) {
+    return RefreshIndicator(
+      onRefresh: () async =&gt; /* 重新拉数并 setState/通知状态库 */ null,
+      child: ListView.separated(
+        itemCount: mails.length,
+        separatorBuilder: (_, __) =&gt; const Divider(height: 1),
+        itemBuilder: (context, index) {
+          final m = mails[index];
+          return ListTile(
+            key: ValueKey(m.id),
+            leading: CircleAvatar(child: Text(m.from[0])),
+            title: Text(m.subject, maxLines: 1, overflow: TextOverflow.ellipsis),
+            subtitle: Text(m.preview, maxLines: 2, overflow: TextOverflow.ellipsis),
+            onTap: () =&gt; Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) =&gt; MailDetailPage(id: m.id)),
+            ),
+          );
+        },
+      ),
+    );
+  }
+}</pre><div class="rel"><strong>关联知识点：</strong><a href="#b-key">Key</a><a href="#b-nav-push">Navigator</a><a href="#b-constraints">Expanded+ListView</a><a href="tutorial-intermediate.html#i-diffable">更高效列表（进阶）</a></div></div></div></article><article class="kp" id="b-nav-push"><div class="hd"><div class="ico">🧭</div><div style="flex:1"><h3>Navigator.push / pop 与返回值</h3><div class="usage"><strong>用法场景：</strong>栈式导航；await 拿结果。</div><div class="explain"><strong>说明：</strong><p>MaterialApp 已内置根 Navigator。push 压栈，pop 弹栈。</p><p>编辑页 pop(true) 通知列表刷新，是最经典初级数据回流方式（更大项目用状态库）。</p></div><div class="lab">示例</div><pre>// 列表页
+final changed = await Navigator.of(context).push&lt;bool&gt;(
+  MaterialPageRoute(
+    builder: (_) =&gt; EditProfilePage(name: currentName),
+  ),
+);
+if (changed == true &amp;&amp; context.mounted) {
+  setState(() =&gt; /* 重新加载 */ null);
+}
+
+// 编辑页
+class EditProfilePage extends StatefulWidget {
+  const EditProfilePage({super.key, required this.name});
+  final String name;
+  @override
+  State&lt;EditProfilePage&gt; createState() =&gt; _EditProfilePageState();
+}
+class _EditProfilePageState extends State&lt;EditProfilePage&gt; {
+  late final c = TextEditingController(text: widget.name);
+  @override
+  void dispose() { c.dispose(); super.dispose(); }
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('编辑')),
+      body: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(children: [
+          TextField(controller: c),
+          const SizedBox(height: 16),
+          FilledButton(
+            onPressed: () async {
+              await api.save(c.text);
+              if (context.mounted) Navigator.pop(context, true);
+            },
+            child: const Text('保存'),
+          ),
+        ]),
+      ),
+    );
+  }
+}</pre><div class="rel"><strong>关联知识点：</strong><a href="#b-mounted">mounted</a><a href="#b-form">表单</a><a href="tutorial-intermediate.html#i-gorouter">GoRouter（进阶）</a><a href="#b-setstate">setState</a></div></div></div></article><article class="kp" id="b-form"><div class="hd"><div class="ico">📝</div><div style="flex:1"><h3>Form 校验与提交</h3><div class="usage"><strong>用法场景：</strong>GlobalKey&lt;FormState&gt; + TextFormField。</div><div class="explain"><strong>说明：</strong><p>validate() 调所有字段 validator；通过后 save() 触发 onSaved。</p><p>也可用 onChanged 做实时校验。复杂校验（异步查重）要自己管 loading/错误态。</p></div><div class="lab">示例</div><pre>class LoginForm extends StatefulWidget {
+  const LoginForm({super.key});
+  @override
+  State&lt;LoginForm&gt; createState() =&gt; _LoginFormState();
+}
+class _LoginFormState extends State&lt;LoginForm&gt; {
+  final _key = GlobalKey&lt;FormState&gt;();
+  final _user = TextEditingController();
+  final _pass = TextEditingController();
+  bool _obscure = true;
+
+  @override
+  void dispose() {
+    _user.dispose();
+    _pass.dispose();
+    super.dispose();
+  }
+
+  Future&lt;void&gt; _submit() async {
+    if (!(_key.currentState?.validate() ?? false)) return;
+    try {
+      await api.login(_user.text.trim(), _pass.text);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('登录成功')),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('失败: $e')),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Form(
+      key: _key,
+      child: Column(children: [
+        TextFormField(
+          controller: _user,
+          decoration: const InputDecoration(labelText: '邮箱'),
+          validator: (v) {
+            if (v == null || v.isEmpty) return '必填';
+            if (!v.contains('@')) return '邮箱格式不对';
+            return null;
+          },
+        ),
+        TextFormField(
+          controller: _pass,
+          obscureText: _obscure,
+          decoration: InputDecoration(
+            labelText: '密码',
+            suffixIcon: IconButton(
+              icon: Icon(_obscure ? Icons.visibility : Icons.visibility_off),
+              onPressed: () =&gt; setState(() =&gt; _obscure = !_obscure),
+            ),
+          ),
+          validator: (v) =&gt; (v == null || v.length &lt; 6) ? '至少 6 位' : null,
+        ),
+        const SizedBox(height: 16),
+        FilledButton(onPressed: _submit, child: const Text('登录')),
+      ]),
+    );
+  }
+}</pre><div class="rel"><strong>关联知识点：</strong><a href="#b-lifecycle">Controller dispose</a><a href="#b-nav-push">登录后导航</a><a href="#b-http">api.login</a></div></div></div></article><article class="kp" id="b-http"><div class="hd"><div class="ico">🌐</div><div style="flex:1"><h3>http + JSON + FutureBuilder</h3><div class="usage"><strong>用法场景：</strong>拉数、解码、三态 UI（loading/error/data）。</div><div class="explain"><strong>说明：</strong><p>FutureBuilder 适合「进页拉一次」的简单场景。注意：future 必须放在 State 字段，不能写在 build 里每次 new。</p><p>jsonDecode 得到 Map/List 后，建议尽快变成强类型模型，避免满屏 dynamic。</p></div><div class="lab">示例</div><pre>import 'dart:convert';
+import 'package:http/http.dart' as http;
+
+class Todo {
+  Todo({required this.id, required this.title, required this.done});
+  final int id;
+  final String title;
+  final bool done;
+  factory Todo.fromJson(Map&lt;String, dynamic&gt; j) =&gt; Todo(
+        id: j['id'] as int,
+        title: j['title'] as String,
+        done: j['completed'] as bool,
+      );
+}
+
+Future&lt;List&lt;Todo&gt;&gt; fetchTodos() async {
+  final res = await http.get(
+    Uri.parse('https://jsonplaceholder.typicode.com/todos'),
+  );
+  if (res.statusCode != 200) {
+    throw Exception('HTTP ${res.statusCode}');
+  }
+  final list = jsonDecode(res.body) as List&lt;dynamic&gt;;
+  return list.cast&lt;Map&lt;String, dynamic&gt;&gt;().map(Todo.fromJson).toList();
+}
+
+class TodosPage extends StatefulWidget {
+  const TodosPage({super.key});
+  @override
+  State&lt;TodosPage&gt; createState() =&gt; _TodosPageState();
+}
+class _TodosPageState extends State&lt;TodosPage&gt; {
+  // 关键：放字段，避免 rebuild 重复请求；重试时再赋值
+  late Future&lt;List&lt;Todo&gt;&gt; _future = fetchTodos();
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Todos')),
+      body: FutureBuilder&lt;List&lt;Todo&gt;&gt;(
+        future: _future,
+        builder: (context, snap) {
+          if (snap.connectionState != ConnectionState.done) {
+            return const Center(child: CircularProgressIndicator());
+          }
+          if (snap.hasError) {
+            return Center(
+              child: Column(mainAxisSize: MainAxisSize.min, children: [
+                Text('错误: ${snap.error}'),
+                FilledButton(
+                  onPressed: () =&gt; setState(() =&gt; _future = fetchTodos()),
+                  child: const Text('重试'),
+                ),
+              ]),
+            );
+          }
+          final todos = snap.data!;
+          return ListView.builder(
+            itemCount: todos.length,
+            itemBuilder: (_, i) {
+              final t = todos[i];
+              return CheckboxListTile(
+                value: t.done,
+                title: Text(t.title),
+                onChanged: null, // 只读展示
+              );
+            },
+          );
+        },
+      ),
+    );
+  }
+}</pre><div class="rel"><strong>关联知识点：</strong><a href="#b-future">Future</a><a href="#b-futurebuilder">FutureBuilder</a><a href="#b-model">模型</a><a href="tutorial-intermediate.html#i-provider">状态库（进阶）</a><a href="tutorial-intermediate.html#i-cancel">取消请求（进阶）</a></div></div></div></article><article class="kp" id="b-futurebuilder"><div class="hd"><div class="ico">⏳</div><div style="flex:1"><h3>FutureBuilder 使用要点</h3><div class="usage"><strong>用法场景：</strong>把异步结果映射成 Widget 树。</div><div class="explain"><strong>说明：</strong><p>看 connectionState / hasError / data。</p><p>和 setState 方案对比：FutureBuilder 省事，但刷新/缓存/共享数据很快就会别扭 → 进阶上 Provider/Riverpod。</p></div><div class="lab">示例</div><pre>// 模式小结
+// 1) 进页自动加载：State 持有 future
+// 2) 下拉刷新：new future + setState
+// 3) 多页面共享同一份数据：不要各持各的 FutureBuilder → 用状态库</pre><div class="rel"><strong>关联知识点：</strong><a href="#b-http">http 完整例</a><a href="#b-setstate">setState 加载</a><a href="tutorial-intermediate.html#i-futureprovider">FutureProvider（进阶）</a></div></div></div></article><article class="kp" id="b-sp"><div class="hd"><div class="ico">💾</div><div style="flex:1"><h3>shared_preferences</h3><div class="usage"><strong>用法场景：</strong>小配置持久化（token 开关等）。</div><div class="explain"><strong>说明：</strong><p>适合轻量 KV。敏感大 token 生产环境更建议安全存储插件；结构化数据用 DB。</p></div><div class="lab">示例</div><pre>final sp = await SharedPreferences.getInstance();
+await sp.setString('token', token);
+await sp.setBool('seenGuide', true);
+final token = sp.getString('token');</pre><div class="rel"><strong>关联知识点：</strong><a href="#b-pubspec">加依赖</a><a href="#b-runapp">启动时读取</a></div></div></div></article><article class="kp" id="b-theme"><div class="hd"><div class="ico">🎨</div><div style="flex:1"><h3>Theme 与 TextStyle</h3><div class="usage"><strong>用法场景：</strong>全局设计令牌；组件用 Theme.of 取色/字。</div><div class="explain"><strong>说明：</strong><p>把颜色字号集中到 ThemeData，避免魔法数散落。</p><p>局部可用 Theme(data: Theme.of(context).copyWith(...), child: ...) 覆盖子树。</p></div><div class="lab">示例</div><pre>MaterialApp(
+  theme: ThemeData(
+    useMaterial3: true,
+    colorScheme: ColorScheme.fromSeed(seedColor: Colors.indigo),
+    appBarTheme: const AppBarTheme(centerTitle: true),
+  ),
+);
+// 使用
+final cs = Theme.of(context).colorScheme;
+Text('标题', style: Theme.of(context).textTheme.titleLarge);</pre><div class="rel"><strong>关联知识点：</strong><a href="#b-stateless">在 build 里读 Theme</a><a href="tutorial-intermediate.html#i-themeext">ThemeExtension（进阶）</a></div></div></div></article><article class="kp" id="b-image"><div class="hd"><div class="ico">🖼️</div><div style="flex:1"><h3>Image.asset / network</h3><div class="usage"><strong>用法场景：</strong>本地资源需 pubspec 登记；网络图处理 loading/error。</div><div class="explain"><strong>说明：</strong><p>大图注意缓存宽高，避免解码内存暴涨（进阶再细讲 cacheWidth）。</p></div><div class="lab">示例</div><pre>Image.asset('assets/images/logo.png', width: 96);
+Image.network(
+  url,
+  fit: BoxFit.cover,
+  loadingBuilder: (c, child, progress) {
+    if (progress == null) return child;
+    return const Center(child: CircularProgressIndicator());
+  },
+  errorBuilder: (_, __, ___) =&gt; const Icon(Icons.broken_image),
+);</pre><div class="rel"><strong>关联知识点：</strong><a href="#b-pubspec">assets</a><a href="#b-stack">图上叠字</a><a href="tutorial-intermediate.html#i-imageperf">图片性能（进阶）</a></div></div></div></article><article class="kp" id="b-model"><div class="hd"><div class="ico">🧱</div><div style="flex:1"><h3>模型 fromJson</h3><div class="usage"><strong>用法场景：</strong>把 JSON Map 变成类型安全对象。</div><div class="explain"><strong>说明：</strong><p>初级手写即可；字段多了用 json_serializable。嵌套对象递归 fromJson。</p></div><div class="lab">示例</div><pre>class User {
+  User({required this.id, required this.name, this.avatar});
+  final int id;
+  final String name;
+  final String? avatar;
+  factory User.fromJson(Map&lt;String, dynamic&gt; j) =&gt; User(
+        id: j['id'] as int,
+        name: j['name'] as String,
+        avatar: j['avatar'] as String?,
+      );
+  Map&lt;String, dynamic&gt; toJson() =&gt; {
+        'id': id,
+        'name': name,
+        if (avatar != null) 'avatar': avatar,
+      };
+}</pre><div class="rel"><strong>关联知识点：</strong><a href="#b-http">http+JSON</a><a href="tutorial-intermediate.html#i-jsonser">代码生成（进阶）</a></div></div></div></article></section>
+<footer>Flutter深度笔记 · 初级（联动版）</footer></main>
+<script>
+const side=document.getElementById('side'),fab=document.getElementById('fab');
+if(fab){fab.onclick=()=>{side.classList.toggle('open');fab.textContent=side.classList.contains('open')?'关闭':'目录'};
+side.querySelectorAll('a').forEach(a=>a.onclick=()=>{if(matchMedia('(max-width:1100px)').matches){side.classList.remove('open');fab.textContent='目录'}});}
+</script></body></html>

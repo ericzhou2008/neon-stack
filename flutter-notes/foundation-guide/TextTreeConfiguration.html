@@ -1,0 +1,574 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>foundation · TextTreeConfiguration</title><style>
+:root{--bg:#f4f1eb;--card:#fffdf8;--ink:#1c1917;--muted:#57534e;--line:#e4ddd2;--accent:#0f766e;--mono:ui-monospace,Menlo,Consolas,monospace;--sans:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0;font-family:var(--sans);background:var(--bg);color:var(--ink);line-height:1.65}
+.wrap{max-width:980px;margin:0 auto;padding:28px 18px 64px}
+h1{font-size:28px;margin:8px 0}.lead{color:var(--muted)}
+.block{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:18px 0}
+.crumb a{color:var(--accent);text-decoration:none}
+table{width:100%;border-collapse:collapse;font-size:13.5px;background:#fff}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}th{background:#faf6f0}
+pre, .src{background:#1c1917;color:#e7e5e4;border-radius:12px;padding:12px 14px;overflow-x:auto;font-family:var(--mono);font-size:12px;line-height:1.45;white-space:pre}
+.meta{font-size:13px;color:var(--muted)}
+.ann{background:#083344;color:#a5f3fc;padding:8px 12px;border-radius:8px;margin:8px 0;font-size:13.5px}
+code{font-family:var(--mono);background:#f1ebe3;padding:1px 5px;border-radius:4px;font-size:.9em}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}
+.grid a{display:block;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px;text-decoration:none;color:var(--ink);font-size:13px}
+.grid a:hover{border-color:var(--accent);color:var(--accent)}
+.kind{font-size:11px;font-weight:700;color:var(--muted)}
+</style></head><body>
+<div class="wrap">
+<p class="crumb"><a href="index.html">← foundation 类索引</a></p>
+<h1><span class="kind">class</span> TextTreeConfiguration</h1>
+<p class="lead">class `TextTreeConfiguration`，定义于 `diagnostics.dart`。</p>
+<section class="block">
+<h2>元信息</h2>
+<p class="meta">文件：<code>diagnostics.dart</code> · 起始行：L234 · 约 540 行<br/>
+SDK：<code>/Users/eric/.puro/envs/default/flutter/packages/flutter/lib/src/foundation/diagnostics.dart</code></p>
+<div class="ann">阅读建议：先扫「成员表」建立心智模型，再对照源码看实现；与 widgets/rendering 的关系见文内说明。</div>
+</section>
+<section class="block"><h2>成员与用法</h2><table><tr><th>成员</th><th>类型</th><th>用法说明</th></tr><tr><td><code>extTreeConfiguration</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>prefixLineOne</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>suffixLineOne</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>prefixOtherLines</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>prefixLastChildLineOne</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>prefixOtherLinesRootNode</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>propertyPrefixIfChildren</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>propertyPrefixNoChildren</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>linkCharacter</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>childLinkSpace</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>lineBreak</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>lineBreakProperties</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>beforeName</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>afterName</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>afterDescriptionIfBody</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>afterDescription</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>beforeProperties</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>afterProperties</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>mandatoryAfterProperties</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>propertySeparator</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>bodyIndent</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>showChildren</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>addBlankLineIfNoChildren</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>isNameOnOwnLine</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>footer</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>mandatoryFooter</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>isBlankLineBetweenPropertiesAndChildren</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr></table></section>
+<section class="block"><h2>源码（SDK 原文）</h2>
+<div class="src">class TextTreeConfiguration {
+  /// Create a configuration object describing how to render a tree as text.
+  TextTreeConfiguration({
+    required this.prefixLineOne,
+    required this.prefixOtherLines,
+    required this.prefixLastChildLineOne,
+    required this.prefixOtherLinesRootNode,
+    required this.linkCharacter,
+    required this.propertyPrefixIfChildren,
+    required this.propertyPrefixNoChildren,
+    this.lineBreak = &#x27;\n&#x27;,
+    this.lineBreakProperties = true,
+    this.afterName = &#x27;:&#x27;,
+    this.afterDescriptionIfBody = &#x27;&#x27;,
+    this.afterDescription = &#x27;&#x27;,
+    this.beforeProperties = &#x27;&#x27;,
+    this.afterProperties = &#x27;&#x27;,
+    this.mandatoryAfterProperties = &#x27;&#x27;,
+    this.propertySeparator = &#x27;&#x27;,
+    this.bodyIndent = &#x27;&#x27;,
+    this.footer = &#x27;&#x27;,
+    this.showChildren = true,
+    this.addBlankLineIfNoChildren = true,
+    this.isNameOnOwnLine = false,
+    this.isBlankLineBetweenPropertiesAndChildren = true,
+    this.beforeName = &#x27;&#x27;,
+    this.suffixLineOne = &#x27;&#x27;,
+    this.mandatoryFooter = &#x27;&#x27;,
+  }) : childLinkSpace = &#x27; &#x27; * linkCharacter.length;
+
+  /// Prefix to add to the first line to display a child with this style.
+  final String prefixLineOne;
+
+  /// Suffix to add to end of the first line to make its length match the footer.
+  final String suffixLineOne;
+
+  /// Prefix to add to other lines to display a child with this style.
+  ///
+  /// [prefixOtherLines] should typically be one character shorter than
+  /// [prefixLineOne] is.
+  final String prefixOtherLines;
+
+  /// Prefix to add to the first line to display the last child of a node with
+  /// this style.
+  final String prefixLastChildLineOne;
+
+  /// Additional prefix to add to other lines of a node if this is the root node
+  /// of the tree.
+  final String prefixOtherLinesRootNode;
+
+  /// Prefix to add before each property if the node as children.
+  ///
+  /// Plays a similar role to [linkCharacter] except that some configurations
+  /// intentionally use a different line style than the [linkCharacter].
+  final String propertyPrefixIfChildren;
+
+  /// Prefix to add before each property if the node does not have children.
+  ///
+  /// This string is typically a whitespace string the same length as
+  /// [propertyPrefixIfChildren] but can have a different length.
+  final String propertyPrefixNoChildren;
+
+  /// Character to use to draw line linking parent to child.
+  ///
+  /// The first child does not require a line but all subsequent children do
+  /// with the line drawn immediately before the left edge of the previous
+  /// sibling.
+  final String linkCharacter;
+
+  /// Whitespace to draw instead of the childLink character if this node is the
+  /// last child of its parent so no link line is required.
+  final String childLinkSpace;
+
+  /// Character(s) to use to separate lines.
+  ///
+  /// Typically leave set at the default value of &#x27;\n&#x27; unless this style needs
+  /// to treat lines differently as is the case for
+  /// [singleLineTextConfiguration].
+  final String lineBreak;
+
+  /// Whether to place line breaks between properties or to leave all
+  /// properties on one line.
+  final bool lineBreakProperties;
+
+  /// Text added immediately before the name of the node.
+  ///
+  /// See [errorTextConfiguration] for an example of using this to achieve a
+  /// custom line art style.
+  final String beforeName;
+
+  /// Text added immediately after the name of the node.
+  ///
+  /// See [transitionTextConfiguration] for an example of using a value other
+  /// than &#x27;:&#x27; to achieve a custom line art style.
+  final String afterName;
+
+  /// Text to add immediately after the description line of a node with
+  /// properties and/or children if the node has a body.
+  final String afterDescriptionIfBody;
+
+  /// Text to add immediately after the description line of a node with
+  /// properties and/or children.
+  final String afterDescription;
+
+  /// Optional string to add before the properties of a node.
+  ///
+  /// Only displayed if the node has properties.
+  /// See [singleLineTextConfiguration] for an example of using this field
+  /// to enclose the property list with parenthesis.
+  final String beforeProperties;
+
+  /// Optional string to add after the properties of a node.
+  ///
+  /// See documentation for [beforeProperties].
+  final String afterProperties;
+
+  /// Mandatory string to add after the properties of a node regardless of
+  /// whether the node has any properties.
+  final String mandatoryAfterProperties;
+
+  /// Property separator to add between properties.
+  ///
+  /// See [singleLineTextConfiguration] for an example of using this field
+  /// to render properties as a comma separated list.
+  final String propertySeparator;
+
+  /// Prefix to add to all lines of the body of the tree node.
+  ///
+  /// The body is all content in the node other than the name and description.
+  final String bodyIndent;
+
+  /// Whether the children of a node should be shown.
+  ///
+  /// See [singleLineTextConfiguration] for an example of using this field to
+  /// hide all children of a node.
+  final bool showChildren;
+
+  /// Whether to add a blank line at the end of the output for a node if it has
+  /// no children.
+  ///
+  /// See [denseTextConfiguration] for an example of setting this to false.
+  final bool addBlankLineIfNoChildren;
+
+  /// Whether the name should be displayed on the same line as the description.
+  final bool isNameOnOwnLine;
+
+  /// Footer to add as its own line at the end of a non-root node.
+  ///
+  /// See [transitionTextConfiguration] for an example of using footer to draw a box
+  /// around the node. [footer] is indented the same amount as [prefixOtherLines].
+  final String footer;
+
+  /// Footer to add even for root nodes.
+  final String mandatoryFooter;
+
+  /// Add a blank line between properties and children if both are present.
+  final bool isBlankLineBetweenPropertiesAndChildren;
+}
+
+/// Default text tree configuration.
+///
+/// Example:
+///
+///     &lt;root_name&gt;: &lt;root_description&gt;
+///      │ &lt;property1&gt;
+///      │ &lt;property2&gt;
+///      │ ...
+///      │ &lt;propertyN&gt;
+///      ├─&lt;child_name&gt;: &lt;child_description&gt;
+///      │ │ &lt;property1&gt;
+///      │ │ &lt;property2&gt;
+///      │ │ ...
+///      │ │ &lt;propertyN&gt;
+///      │ │
+///      │ └─&lt;child_name&gt;: &lt;child_description&gt;
+///      │     &lt;property1&gt;
+///      │     &lt;property2&gt;
+///      │     ...
+///      │     &lt;propertyN&gt;
+///      │
+///      └─&lt;child_name&gt;: &lt;child_description&gt;&#x27;
+///        &lt;property1&gt;
+///        &lt;property2&gt;
+///        ...
+///        &lt;propertyN&gt;
+///
+/// See also:
+///
+///  * [DiagnosticsTreeStyle.sparse], uses this style for ASCII art display.
+final TextTreeConfiguration sparseTextConfiguration = TextTreeConfiguration(
+  prefixLineOne: &#x27;├─&#x27;,
+  prefixOtherLines: &#x27; &#x27;,
+  prefixLastChildLineOne: &#x27;└─&#x27;,
+  linkCharacter: &#x27;│&#x27;,
+  propertyPrefixIfChildren: &#x27;│ &#x27;,
+  propertyPrefixNoChildren: &#x27;  &#x27;,
+  prefixOtherLinesRootNode: &#x27; &#x27;,
+);
+
+/// Identical to [sparseTextConfiguration] except that the lines connecting
+/// parent to children are dashed.
+///
+/// Example:
+///
+///     &lt;root_name&gt;: &lt;root_description&gt;
+///      │ &lt;property1&gt;
+///      │ &lt;property2&gt;
+///      │ ...
+///      │ &lt;propertyN&gt;
+///      ├─&lt;normal_child_name&gt;: &lt;child_description&gt;
+///      ╎ │ &lt;property1&gt;
+///      ╎ │ &lt;property2&gt;
+///      ╎ │ ...
+///      ╎ │ &lt;propertyN&gt;
+///      ╎ │
+///      ╎ └─&lt;child_name&gt;: &lt;child_description&gt;
+///      ╎     &lt;property1&gt;
+///      ╎     &lt;property2&gt;
+///      ╎     ...
+///      ╎     &lt;propertyN&gt;
+///      ╎
+///      ╎╌&lt;dashed_child_name&gt;: &lt;child_description&gt;
+///      ╎ │ &lt;property1&gt;
+///      ╎ │ &lt;property2&gt;
+///      ╎ │ ...
+///      ╎ │ &lt;propertyN&gt;
+///      ╎ │
+///      ╎ └─&lt;child_name&gt;: &lt;child_description&gt;
+///      ╎     &lt;property1&gt;
+///      ╎     &lt;property2&gt;
+///      ╎     ...
+///      ╎     &lt;propertyN&gt;
+///      ╎
+///      └╌&lt;dashed_child_name&gt;: &lt;child_description&gt;&#x27;
+///        &lt;property1&gt;
+///        &lt;property2&gt;
+///        ...
+///        &lt;propertyN&gt;
+///
+/// See also:
+///
+///  * [DiagnosticsTreeStyle.offstage], uses this style for ASCII art display.
+final TextTreeConfiguration dashedTextConfiguration = TextTreeConfiguration(
+  prefixLineOne: &#x27;╎╌&#x27;,
+  prefixLastChildLineOne: &#x27;└╌&#x27;,
+  prefixOtherLines: &#x27; &#x27;,
+  linkCharacter: &#x27;╎&#x27;,
+  // Intentionally not set as a dashed line as that would make the properties
+  // look like they were disabled.
+  propertyPrefixIfChildren: &#x27;│ &#x27;,
+  propertyPrefixNoChildren: &#x27;  &#x27;,
+  prefixOtherLinesRootNode: &#x27; &#x27;,
+);
+
+/// Dense text tree configuration that minimizes horizontal whitespace.
+///
+/// Example:
+///
+///     &lt;root_name&gt;: &lt;root_description&gt;(&lt;property1&gt;; &lt;property2&gt; &lt;propertyN&gt;)
+///     ├&lt;child_name&gt;: &lt;child_description&gt;(&lt;property1&gt;, &lt;property2&gt;, &lt;propertyN&gt;)
+///     └&lt;child_name&gt;: &lt;child_description&gt;(&lt;property1&gt;, &lt;property2&gt;, &lt;propertyN&gt;)
+///
+/// See also:
+///
+///  * [DiagnosticsTreeStyle.dense], uses this style for ASCII art display.
+final TextTreeConfiguration denseTextConfiguration = TextTreeConfiguration(
+  propertySeparator: &#x27;, &#x27;,
+  beforeProperties: &#x27;(&#x27;,
+  afterProperties: &#x27;)&#x27;,
+  lineBreakProperties: false,
+  prefixLineOne: &#x27;├&#x27;,
+  prefixOtherLines: &#x27;&#x27;,
+  prefixLastChildLineOne: &#x27;└&#x27;,
+  linkCharacter: &#x27;│&#x27;,
+  propertyPrefixIfChildren: &#x27;│&#x27;,
+  propertyPrefixNoChildren: &#x27; &#x27;,
+  prefixOtherLinesRootNode: &#x27;&#x27;,
+  addBlankLineIfNoChildren: false,
+  isBlankLineBetweenPropertiesAndChildren: false,
+);
+
+/// Configuration that draws a box around a leaf node.
+///
+/// Used by leaf nodes such as [TextSpan] to draw a clear border around the
+/// contents of a node.
+///
+/// Example:
+///
+///     &lt;parent_node&gt;
+///     ╞═╦══ &lt;name&gt; ═══
+///     │ ║  &lt;description&gt;:
+///     │ ║    &lt;body&gt;
+///     │ ║    ...
+///     │ ╚═══════════
+///     ╘═╦══ &lt;name&gt; ═══
+///       ║  &lt;description&gt;:
+///       ║    &lt;body&gt;
+///       ║    ...
+///       ╚═══════════
+///
+/// See also:
+///
+///  * [DiagnosticsTreeStyle.transition], uses this style for ASCII art display.
+final TextTreeConfiguration transitionTextConfiguration = TextTreeConfiguration(
+  prefixLineOne: &#x27;╞═╦══ &#x27;,
+  prefixLastChildLineOne: &#x27;╘═╦══ &#x27;,
+  prefixOtherLines: &#x27; ║ &#x27;,
+  footer: &#x27; ╚═══════════&#x27;,
+  linkCharacter: &#x27;│&#x27;,
+  // Subtree boundaries are clear due to the border around the node so omit the
+  // property prefix.
+  propertyPrefixIfChildren: &#x27;&#x27;,
+  propertyPrefixNoChildren: &#x27;&#x27;,
+  prefixOtherLinesRootNode: &#x27;&#x27;,
+  afterName: &#x27; ═══&#x27;,
+  // Add a colon after the description if the node has a body to make the
+  // connection between the description and the body clearer.
+  afterDescriptionIfBody: &#x27;:&#x27;,
+  // Members are indented an extra two spaces to disambiguate as the description
+  // is placed within the box instead of along side the name as is the case for
+  // other styles.
+  bodyIndent: &#x27;  &#x27;,
+  isNameOnOwnLine: true,
+  // No need to add a blank line as the footer makes the boundary of this
+  // subtree unambiguous.
+  addBlankLineIfNoChildren: false,
+  isBlankLineBetweenPropertiesAndChildren: false,
+);
+
+/// Configuration that draws a box around a node ignoring the connection to the
+/// parents.
+///
+/// If nested in a tree, this node is best displayed in the property box rather
+/// than as a traditional child.
+///
+/// Used to draw a decorative box around detailed descriptions of an exception.
+///
+/// Example:
+///
+///     ══╡ &lt;name&gt;: &lt;description&gt; ╞═════════════════════════════════════
+///     &lt;body&gt;
+///     ...
+///     ├─&lt;normal_child_name&gt;: &lt;child_description&gt;
+///     ╎ │ &lt;property1&gt;
+///     ╎ │ &lt;property2&gt;
+///     ╎ │ ...
+///     ╎ │ &lt;propertyN&gt;
+///     ╎ │
+///     ╎ └─&lt;child_name&gt;: &lt;child_description&gt;
+///     ╎     &lt;property1&gt;
+///     ╎     &lt;property2&gt;
+///     ╎     ...
+///     ╎     &lt;propertyN&gt;
+///     ╎
+///     ╎╌&lt;dashed_child_name&gt;: &lt;child_description&gt;
+///     ╎ │ &lt;property1&gt;
+///     ╎ │ &lt;property2&gt;
+///     ╎ │ ...
+///     ╎ │ &lt;propertyN&gt;
+///     ╎ │
+///     ╎ └─&lt;child_name&gt;: &lt;child_description&gt;
+///     ╎     &lt;property1&gt;
+///     ╎     &lt;property2&gt;
+///     ╎     ...
+///     ╎     &lt;propertyN&gt;
+///     ╎
+///     └╌&lt;dashed_child_name&gt;: &lt;child_description&gt;&#x27;
+///     ════════════════════════════════════════════════════════════════
+///
+/// See also:
+///
+///  * [DiagnosticsTreeStyle.error], uses this style for ASCII art display.
+final TextTreeConfiguration errorTextConfiguration = TextTreeConfiguration(
+  prefixLineOne: &#x27;╞═╦&#x27;,
+  prefixLastChildLineOne: &#x27;╘═╦&#x27;,
+  prefixOtherLines: &#x27; ║ &#x27;,
+  footer: &#x27; ╚═══════════&#x27;,
+  linkCharacter: &#x27;│&#x27;,
+  // Subtree boundaries are clear due to the border around the node so omit the
+  // property prefix.
+  propertyPrefixIfChildren: &#x27;&#x27;,
+  propertyPrefixNoChildren: &#x27;&#x27;,
+  prefixOtherLinesRootNode: &#x27;&#x27;,
+  beforeName: &#x27;══╡ &#x27;,
+  suffixLineOne: &#x27; ╞══&#x27;,
+  mandatoryFooter: &#x27;═════&#x27;,
+  // No need to add a blank line as the footer makes the boundary of this
+  // subtree unambiguous.
+  addBlankLineIfNoChildren: false,
+  isBlankLineBetweenPropertiesAndChildren: false,
+);
+
+/// Whitespace only configuration where children are consistently indented
+/// two spaces.
+///
+/// Use this style for displaying properties with structured values or for
+/// displaying children within a [transitionTextConfiguration] as using a style that
+/// draws line art would be visually distracting for those cases.
+///
+/// Example:
+///
+///     &lt;parent_node&gt;
+///       &lt;name&gt;: &lt;description&gt;:
+///         &lt;properties&gt;
+///         &lt;children&gt;
+///       &lt;name&gt;: &lt;description&gt;:
+///         &lt;properties&gt;
+///         &lt;children&gt;
+///
+/// See also:
+///
+///  * [DiagnosticsTreeStyle.whitespace], uses this style for ASCII art display.
+final TextTreeConfiguration whitespaceTextConfiguration = TextTreeConfiguration(
+  prefixLineOne: &#x27;&#x27;,
+  prefixLastChildLineOne: &#x27;&#x27;,
+  prefixOtherLines: &#x27; &#x27;,
+  prefixOtherLinesRootNode: &#x27;  &#x27;,
+  propertyPrefixIfChildren: &#x27;&#x27;,
+  propertyPrefixNoChildren: &#x27;&#x27;,
+  linkCharacter: &#x27; &#x27;,
+  addBlankLineIfNoChildren: false,
+  // Add a colon after the description and before the properties to link the
+  // properties to the description line.
+  afterDescriptionIfBody: &#x27;:&#x27;,
+  isBlankLineBetweenPropertiesAndChildren: false,
+);
+
+/// Whitespace only configuration where children are not indented.
+///
+/// Use this style when indentation is not needed to disambiguate parents from
+/// children as in the case of a [DiagnosticsStackTrace].
+///
+/// Example:
+///
+///     &lt;parent_node&gt;
+///     &lt;name&gt;: &lt;description&gt;:
+///     &lt;properties&gt;
+///     &lt;children&gt;
+///     &lt;name&gt;: &lt;description&gt;:
+///     &lt;properties&gt;
+///     &lt;children&gt;
+///
+/// See also:
+///
+///  * [DiagnosticsTreeStyle.flat], uses this style for ASCII art display.
+final TextTreeConfiguration flatTextConfiguration = TextTreeConfiguration(
+  prefixLineOne: &#x27;&#x27;,
+  prefixLastChildLineOne: &#x27;&#x27;,
+  prefixOtherLines: &#x27;&#x27;,
+  prefixOtherLinesRootNode: &#x27;&#x27;,
+  propertyPrefixIfChildren: &#x27;&#x27;,
+  propertyPrefixNoChildren: &#x27;&#x27;,
+  linkCharacter: &#x27;&#x27;,
+  addBlankLineIfNoChildren: false,
+  // Add a colon after the description and before the properties to link the
+  // properties to the description line.
+  afterDescriptionIfBody: &#x27;:&#x27;,
+  isBlankLineBetweenPropertiesAndChildren: false,
+);
+
+/// Render a node as a single line omitting children.
+///
+/// Example:
+/// `&lt;name&gt;: &lt;description&gt;(&lt;property1&gt;, &lt;property2&gt;, ..., &lt;propertyN&gt;)`
+///
+/// See also:
+///
+///  * [DiagnosticsTreeStyle.singleLine], uses this style for ASCII art display.
+final TextTreeConfiguration singleLineTextConfiguration = TextTreeConfiguration(
+  propertySeparator: &#x27;, &#x27;,
+  beforeProperties: &#x27;(&#x27;,
+  afterProperties: &#x27;)&#x27;,
+  prefixLineOne: &#x27;&#x27;,
+  prefixOtherLines: &#x27;&#x27;,
+  prefixLastChildLineOne: &#x27;&#x27;,
+  lineBreak: &#x27;&#x27;,
+  lineBreakProperties: false,
+  addBlankLineIfNoChildren: false,
+  showChildren: false,
+  propertyPrefixIfChildren: &#x27;  &#x27;,
+  propertyPrefixNoChildren: &#x27;  &#x27;,
+  linkCharacter: &#x27;&#x27;,
+  prefixOtherLinesRootNode: &#x27;&#x27;,
+);
+
+/// Render the name on a line followed by the body and properties on the next
+/// line omitting the children.
+///
+/// Example:
+///
+///     &lt;name&gt;:
+///       &lt;description&gt;(&lt;property1&gt;, &lt;property2&gt;, ..., &lt;propertyN&gt;)
+///
+/// See also:
+///
+///  * [DiagnosticsTreeStyle.errorProperty], uses this style for ASCII art
+///    display.
+final TextTreeConfiguration errorPropertyTextConfiguration = TextTreeConfiguration(
+  propertySeparator: &#x27;, &#x27;,
+  beforeProperties: &#x27;(&#x27;,
+  afterProperties: &#x27;)&#x27;,
+  prefixLineOne: &#x27;&#x27;,
+  prefixOtherLines: &#x27;&#x27;,
+  prefixLastChildLineOne: &#x27;&#x27;,
+  lineBreakProperties: false,
+  addBlankLineIfNoChildren: false,
+  showChildren: false,
+  propertyPrefixIfChildren: &#x27;  &#x27;,
+  propertyPrefixNoChildren: &#x27;  &#x27;,
+  linkCharacter: &#x27;&#x27;,
+  prefixOtherLinesRootNode: &#x27;&#x27;,
+  isNameOnOwnLine: true,
+);
+
+/// Render a node on multiple lines omitting children.
+///
+/// Example:
+/// `&lt;name&gt;: &lt;description&gt;
+///   &lt;property1&gt;
+///   &lt;property2&gt;
+///   &lt;propertyN&gt;`
+///
+/// See also:
+///
+///  * [DiagnosticsTreeStyle.shallow]
+final TextTreeConfiguration shallowTextConfiguration = TextTreeConfiguration(
+  prefixLineOne: &#x27;&#x27;,
+  prefixLastChildLineOne: &#x27;&#x27;,
+  prefixOtherLines: &#x27; &#x27;,
+  prefixOtherLinesRootNode: &#x27;  &#x27;,
+  propertyPrefixIfChildren: &#x27;&#x27;,
+  propertyPrefixNoChildren: &#x27;&#x27;,
+  linkCharacter: &#x27; &#x27;,
+  addBlankLineIfNoChildren: false,
+  // Add a colon after the description and before the properties to link the
+  // properties to the description line.
+  afterDescriptionIfBody: &#x27;:&#x27;,
+  isBlankLineBetweenPropertiesAndChildren: false,
+  showChildren: false,
+);</div>
+</section>
+<p class="meta"><a href="index.html">返回索引</a></p>
+</div></body></html>

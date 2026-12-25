@@ -1,0 +1,255 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>foundation · FlutterMemoryAllocations</title><style>
+:root{--bg:#f4f1eb;--card:#fffdf8;--ink:#1c1917;--muted:#57534e;--line:#e4ddd2;--accent:#0f766e;--mono:ui-monospace,Menlo,Consolas,monospace;--sans:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0;font-family:var(--sans);background:var(--bg);color:var(--ink);line-height:1.65}
+.wrap{max-width:980px;margin:0 auto;padding:28px 18px 64px}
+h1{font-size:28px;margin:8px 0}.lead{color:var(--muted)}
+.block{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:18px 0}
+.crumb a{color:var(--accent);text-decoration:none}
+table{width:100%;border-collapse:collapse;font-size:13.5px;background:#fff}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}th{background:#faf6f0}
+pre, .src{background:#1c1917;color:#e7e5e4;border-radius:12px;padding:12px 14px;overflow-x:auto;font-family:var(--mono);font-size:12px;line-height:1.45;white-space:pre}
+.meta{font-size:13px;color:var(--muted)}
+.ann{background:#083344;color:#a5f3fc;padding:8px 12px;border-radius:8px;margin:8px 0;font-size:13.5px}
+code{font-family:var(--mono);background:#f1ebe3;padding:1px 5px;border-radius:4px;font-size:.9em}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}
+.grid a{display:block;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px;text-decoration:none;color:var(--ink);font-size:13px}
+.grid a:hover{border-color:var(--accent);color:var(--accent)}
+.kind{font-size:11px;font-weight:700;color:var(--muted)}
+</style></head><body>
+<div class="wrap">
+<p class="crumb"><a href="index.html">← foundation 类索引</a></p>
+<h1><span class="kind">class</span> FlutterMemoryAllocations</h1>
+<p class="lead">对象分配/释放事件（内存工具）。</p>
+<section class="block">
+<h2>元信息</h2>
+<p class="meta">文件：<code>memory_allocations.dart</code> · 起始行：L116 · 约 221 行<br/>
+SDK：<code>/Users/eric/.puro/envs/default/flutter/packages/flutter/lib/src/foundation/memory_allocations.dart</code></p>
+<div class="ann">阅读建议：先扫「成员表」建立心智模型，再对照源码看实现；与 widgets/rendering 的关系见文内说明。</div>
+</section>
+<section class="block"><h2>成员与用法</h2><table><tr><th>成员</th><th>类型</th><th>用法说明</th></tr><tr><td><code>_</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>_listeners</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>addListener</code></td><td>member</td><td>注册监听；ChangeNotifier / Listenable 变化时回调。</td></tr><tr><td><code>_subscribeToSdkObjects</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>removeListener</code></td><td>member</td><td>移除监听，对称 addListener。</td></tr><tr><td><code>removeWhere</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>_checkListenersForEmptiness</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>_tryDefragmentListeners</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>_unSubscribeFromSdkObjects</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>hasListeners</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>false</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>firstWhere</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>dispatchObjectEvent</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>try</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>call</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>reportError</code></td><td>member</td><td>上报 FlutterErrorDetails。</td></tr><tr><td><code>FlutterErrorDetails</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>dispatchObjectCreated</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>dispatchObjectDisposed</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>_imageOnCreate</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>ObjectCreated</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>_pictureOnCreate</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>_imageOnDispose</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>_pictureOnDispose</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr></table></section>
+<section class="block"><h2>源码（SDK 原文）</h2>
+<div class="src">class FlutterMemoryAllocations {
+  FlutterMemoryAllocations._();
+
+  /// The shared instance of [FlutterMemoryAllocations].
+  ///
+  /// Only call this when [kFlutterMemoryAllocationsEnabled] is true.
+  static final FlutterMemoryAllocations instance = FlutterMemoryAllocations._();
+
+  /// List of listeners.
+  ///
+  /// The elements are nullable, because the listeners should be removable
+  /// while iterating through the list.
+  List&lt;ObjectEventListener?&gt;? _listeners;
+
+  /// Register a listener that is called every time an object event is
+  /// dispatched.
+  ///
+  /// Listeners can be removed with [removeListener].
+  ///
+  /// Only call this when [kFlutterMemoryAllocationsEnabled] is true.
+  void addListener(ObjectEventListener listener) {
+    if (!kFlutterMemoryAllocationsEnabled) {
+      return;
+    }
+    if (_listeners == null) {
+      _listeners = &lt;ObjectEventListener?&gt;[];
+      _subscribeToSdkObjects();
+    }
+    _listeners!.add(listener);
+  }
+
+  /// Number of active notification loops.
+  ///
+  /// When equal to zero, we can delete listeners from the list,
+  /// otherwise should null them.
+  int _activeDispatchLoops = 0;
+
+  /// If true, listeners were nulled by [removeListener].
+  bool _listenersContainNulls = false;
+
+  /// Stop calling the given listener every time an object event is
+  /// dispatched.
+  ///
+  /// Listeners can be added with [addListener].
+  ///
+  /// Only call this when [kFlutterMemoryAllocationsEnabled] is true.
+  void removeListener(ObjectEventListener listener) {
+    if (!kFlutterMemoryAllocationsEnabled) {
+      return;
+    }
+    final List&lt;ObjectEventListener?&gt;? listeners = _listeners;
+    if (listeners == null) {
+      return;
+    }
+
+    if (_activeDispatchLoops &gt; 0) {
+      // If there are active dispatch loops, listeners.remove
+      // should not be invoked, as it will
+      // break the dispatch loops correctness.
+      for (int i = 0; i &lt; listeners.length; i++) {
+        if (listeners[i] == listener) {
+          listeners[i] = null;
+          _listenersContainNulls = true;
+        }
+      }
+    } else {
+      listeners.removeWhere((ObjectEventListener? l) =&gt; l == listener);
+      _checkListenersForEmptiness();
+    }
+  }
+
+  void _tryDefragmentListeners() {
+    if (_activeDispatchLoops &gt; 0 || !_listenersContainNulls) {
+      return;
+    }
+    _listeners?.removeWhere((ObjectEventListener? e) =&gt; e == null);
+    _listenersContainNulls = false;
+    _checkListenersForEmptiness();
+  }
+
+  void _checkListenersForEmptiness() {
+    if (_listeners?.isEmpty ?? false) {
+      _listeners = null;
+      _unSubscribeFromSdkObjects();
+    }
+  }
+
+  /// Return true if there are listeners.
+  ///
+  /// If there is no listeners, the app can save on creating the event object.
+  ///
+  /// Only call this when [kFlutterMemoryAllocationsEnabled] is true.
+  bool get hasListeners {
+    if (!kFlutterMemoryAllocationsEnabled) {
+      return false;
+    }
+    if (_listenersContainNulls) {
+      return _listeners?.firstWhere((ObjectEventListener? l) =&gt; l != null) != null;
+    }
+    return _listeners?.isNotEmpty ?? false;
+  }
+
+  /// Dispatch a new object event to listeners.
+  ///
+  /// Exceptions thrown by listeners will be caught and reported using
+  /// [FlutterError.reportError].
+  ///
+  /// Listeners added during an event dispatching, will start being invoked
+  /// for next events, but will be skipped for this event.
+  ///
+  /// Listeners, removed during an event dispatching, will not be invoked
+  /// after the removal.
+  ///
+  /// Only call this when [kFlutterMemoryAllocationsEnabled] is true.
+  void dispatchObjectEvent(ObjectEvent event) {
+    if (!kFlutterMemoryAllocationsEnabled) {
+      return;
+    }
+    final List&lt;ObjectEventListener?&gt;? listeners = _listeners;
+    if (listeners == null || listeners.isEmpty) {
+      return;
+    }
+
+    _activeDispatchLoops++;
+    final int end = listeners.length;
+    for (int i = 0; i &lt; end; i++) {
+      try {
+        listeners[i]?.call(event);
+      } catch (exception, stack) {
+        final String type = event.object.runtimeType.toString();
+        FlutterError.reportError(
+          FlutterErrorDetails(
+            exception: exception,
+            stack: stack,
+            library: &#x27;foundation library&#x27;,
+            context: ErrorDescription(
+              &#x27;MemoryAllocations while &#x27;
+              &#x27;dispatching notifications for $type&#x27;,
+            ),
+            informationCollector:
+                () =&gt; &lt;DiagnosticsNode&gt;[
+                  DiagnosticsProperty&lt;Object&gt;(
+                    &#x27;The $type sending notification was&#x27;,
+                    event.object,
+                    style: DiagnosticsTreeStyle.errorProperty,
+                  ),
+                ],
+          ),
+        );
+      }
+    }
+    _activeDispatchLoops--;
+    _tryDefragmentListeners();
+  }
+
+  /// Create [ObjectCreated] and invoke [dispatchObjectEvent] if there are listeners.
+  ///
+  /// This method is more efficient than [dispatchObjectEvent] if the event object is not created yet.
+  void dispatchObjectCreated({
+    required String library,
+    required String className,
+    required Object object,
+  }) {
+    if (!hasListeners) {
+      return;
+    }
+    dispatchObjectEvent(ObjectCreated(library: library, className: className, object: object));
+  }
+
+  /// Create [ObjectDisposed] and invoke [dispatchObjectEvent] if there are listeners.
+  ///
+  /// This method is more efficient than [dispatchObjectEvent] if the event object is not created yet.
+  void dispatchObjectDisposed({required Object object}) {
+    if (!hasListeners) {
+      return;
+    }
+    dispatchObjectEvent(ObjectDisposed(object: object));
+  }
+
+  void _subscribeToSdkObjects() {
+    assert(ui.Image.onCreate == null);
+    assert(ui.Image.onDispose == null);
+    assert(ui.Picture.onCreate == null);
+    assert(ui.Picture.onDispose == null);
+    ui.Image.onCreate = _imageOnCreate;
+    ui.Image.onDispose = _imageOnDispose;
+    ui.Picture.onCreate = _pictureOnCreate;
+    ui.Picture.onDispose = _pictureOnDispose;
+  }
+
+  void _unSubscribeFromSdkObjects() {
+    assert(ui.Image.onCreate == _imageOnCreate);
+    assert(ui.Image.onDispose == _imageOnDispose);
+    assert(ui.Picture.onCreate == _pictureOnCreate);
+    assert(ui.Picture.onDispose == _pictureOnDispose);
+    ui.Image.onCreate = null;
+    ui.Image.onDispose = null;
+    ui.Picture.onCreate = null;
+    ui.Picture.onDispose = null;
+  }
+
+  void _imageOnCreate(ui.Image image) {
+    dispatchObjectEvent(
+      ObjectCreated(library: _dartUiLibrary, className: &#x27;${ui.Image}&#x27;, object: image),
+    );
+  }
+
+  void _pictureOnCreate(ui.Picture picture) {
+    dispatchObjectEvent(
+      ObjectCreated(library: _dartUiLibrary, className: &#x27;${ui.Picture}&#x27;, object: picture),
+    );
+  }
+
+  void _imageOnDispose(ui.Image image) {
+    dispatchObjectEvent(ObjectDisposed(object: image));
+  }
+
+  void _pictureOnDispose(ui.Picture picture) {
+    dispatchObjectEvent(ObjectDisposed(object: picture));
+  }
+}</div>
+</section>
+<p class="meta"><a href="index.html">返回索引</a></p>
+</div></body></html>

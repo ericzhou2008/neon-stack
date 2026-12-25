@@ -1,0 +1,492 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>foundation · DiagnosticsNode</title><style>
+:root{--bg:#f4f1eb;--card:#fffdf8;--ink:#1c1917;--muted:#57534e;--line:#e4ddd2;--accent:#0f766e;--mono:ui-monospace,Menlo,Consolas,monospace;--sans:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0;font-family:var(--sans);background:var(--bg);color:var(--ink);line-height:1.65}
+.wrap{max-width:980px;margin:0 auto;padding:28px 18px 64px}
+h1{font-size:28px;margin:8px 0}.lead{color:var(--muted)}
+.block{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:18px 0}
+.crumb a{color:var(--accent);text-decoration:none}
+table{width:100%;border-collapse:collapse;font-size:13.5px;background:#fff}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}th{background:#faf6f0}
+pre, .src{background:#1c1917;color:#e7e5e4;border-radius:12px;padding:12px 14px;overflow-x:auto;font-family:var(--mono);font-size:12px;line-height:1.45;white-space:pre}
+.meta{font-size:13px;color:var(--muted)}
+.ann{background:#083344;color:#a5f3fc;padding:8px 12px;border-radius:8px;margin:8px 0;font-size:13.5px}
+code{font-family:var(--mono);background:#f1ebe3;padding:1px 5px;border-radius:4px;font-size:.9em}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}
+.grid a{display:block;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px;text-decoration:none;color:var(--ink);font-size:13px}
+.grid a:hover{border-color:var(--accent);color:var(--accent)}
+.kind{font-size:11px;font-weight:700;color:var(--muted)}
+</style></head><body>
+<div class="wrap">
+<p class="crumb"><a href="index.html">← foundation 类索引</a></p>
+<h1><span class="kind">class</span> DiagnosticsNode</h1>
+<p class="lead">诊断树节点抽象。</p>
+<section class="block">
+<h2>元信息</h2>
+<p class="meta">文件：<code>diagnostics.dart</code> · 起始行：L1465 · 约 458 行<br/>
+SDK：<code>/Users/eric/.puro/envs/default/flutter/packages/flutter/lib/src/foundation/diagnostics.dart</code></p>
+<div class="ann">阅读建议：先扫「成员表」建立心智模型，再对照源码看实现；与 widgets/rendering 的关系见文内说明。</div>
+</section>
+<section class="block"><h2>成员与用法</h2><table><tr><th>成员</th><th>类型</th><th>用法说明</th></tr><tr><td><code>iagnosticsNode</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>message</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>name</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>toDescription</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>showSeparator</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>isFiltered</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>level</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>showName</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>linePrefix</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>emptyBodyDescription</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>value</code></td><td>member</td><td>当前值；ValueNotifier 赋值会 notify。</td></tr><tr><td><code>style</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>allowWrap</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>allowNameWrap</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>allowTruncate</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>getProperties</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>getChildren</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>_separator</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>toTimelineArguments</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>FlutterError</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>result</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>null</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>toJsonMap</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>additionalNodeProperties</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>filterProperties</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>true</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>toJsonMapIterative</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>_jsonifyNextNodesInStack</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>toJsonList</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>[]</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>add</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>json</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>toString</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>contains</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>textTreeConfiguration</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>none</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>dense</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>sparse</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>offstage</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>whitespace</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>transition</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>singleLine</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>errorProperty</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>shallow</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>error</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>flat</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>truncateChildren</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>toStringDeep</code></td><td>member</td><td>递归诊断字符串。</td></tr><tr><td><code>removeFirst</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>callback</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>_toJson</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr></table></section>
+<section class="block"><h2>源码（SDK 原文）</h2>
+<div class="src">abstract class DiagnosticsNode {
+  /// Initializes the object.
+  ///
+  /// The [style], [showName], and [showSeparator] arguments must not
+  /// be null.
+  DiagnosticsNode({
+    required this.name,
+    this.style,
+    this.showName = true,
+    this.showSeparator = true,
+    this.linePrefix,
+  }) : assert(
+         // A name ending with &#x27;:&#x27; indicates that the user forgot that the &#x27;:&#x27; will
+         // be automatically added for them when generating descriptions of the
+         // property.
+         name == null || !name.endsWith(&#x27;:&#x27;),
+         &#x27;Names of diagnostic nodes must not end with colons.\n&#x27;
+         &#x27;name:\n&#x27;
+         &#x27;  &quot;$name&quot;&#x27;,
+       );
+
+  /// Diagnostics containing just a string `message` and not a concrete name or
+  /// value.
+  ///
+  /// See also:
+  ///
+  ///  * [MessageProperty], which is better suited to messages that are to be
+  ///    formatted like a property with a separate name and message.
+  factory DiagnosticsNode.message(
+    String message, {
+    DiagnosticsTreeStyle style = DiagnosticsTreeStyle.singleLine,
+    DiagnosticLevel level = DiagnosticLevel.info,
+    bool allowWrap = true,
+  }) {
+    return DiagnosticsProperty&lt;void&gt;(
+      &#x27;&#x27;,
+      null,
+      description: message,
+      style: style,
+      showName: false,
+      allowWrap: allowWrap,
+      level: level,
+    );
+  }
+
+  /// Label describing the [DiagnosticsNode], typically shown before a separator
+  /// (see [showSeparator]).
+  ///
+  /// The name will be omitted if the [showName] property is false.
+  final String? name;
+
+  /// Returns a description with a short summary of the node itself not
+  /// including children or properties.
+  ///
+  /// `parentConfiguration` specifies how the parent is rendered as text art.
+  /// For example, if the parent does not line break between properties, the
+  /// description of a property should also be a single line if possible.
+  String toDescription({TextTreeConfiguration? parentConfiguration});
+
+  /// Whether to show a separator between [name] and description.
+  ///
+  /// If false, name and description should be shown with no separation.
+  /// `:` is typically used as a separator when displaying as text.
+  final bool showSeparator;
+
+  /// Whether the diagnostic should be filtered due to its [level] being lower
+  /// than `minLevel`.
+  ///
+  /// If `minLevel` is [DiagnosticLevel.hidden] no diagnostics will be filtered.
+  /// If `minLevel` is [DiagnosticLevel.off] all diagnostics will be filtered.
+  bool isFiltered(DiagnosticLevel minLevel) =&gt; kReleaseMode || level.index &lt; minLevel.index;
+
+  /// Priority level of the diagnostic used to control which diagnostics should
+  /// be shown and filtered.
+  ///
+  /// Typically this only makes sense to set to a different value than
+  /// [DiagnosticLevel.info] for diagnostics representing properties. Some
+  /// subclasses have a [level] argument to their constructor which influences
+  /// the value returned here but other factors also influence it. For example,
+  /// whether an exception is thrown computing a property value
+  /// [DiagnosticLevel.error] is returned.
+  DiagnosticLevel get level =&gt; kReleaseMode ? DiagnosticLevel.hidden : DiagnosticLevel.info;
+
+  /// Whether the name of the property should be shown when showing the default
+  /// view of the tree.
+  ///
+  /// This could be set to false (hiding the name) if the value&#x27;s description
+  /// will make the name self-evident.
+  final bool showName;
+
+  /// Prefix to include at the start of each line.
+  final String? linePrefix;
+
+  /// Description to show if the node has no displayed properties or children.
+  String? get emptyBodyDescription =&gt; null;
+
+  /// The actual object this is diagnostics data for.
+  Object? get value;
+
+  /// Hint for how the node should be displayed.
+  final DiagnosticsTreeStyle? style;
+
+  /// Whether to wrap text on onto multiple lines or not.
+  bool get allowWrap =&gt; false;
+
+  /// Whether to wrap the name onto multiple lines or not.
+  bool get allowNameWrap =&gt; false;
+
+  /// Whether to allow truncation when displaying the node and its children.
+  bool get allowTruncate =&gt; false;
+
+  /// Properties of this [DiagnosticsNode].
+  ///
+  /// Properties and children are kept distinct even though they are both
+  /// [List&lt;DiagnosticsNode&gt;] because they should be grouped differently.
+  List&lt;DiagnosticsNode&gt; getProperties();
+
+  /// Children of this [DiagnosticsNode].
+  ///
+  /// See also:
+  ///
+  ///  * [getProperties], which returns the properties of the [DiagnosticsNode]
+  ///    object.
+  List&lt;DiagnosticsNode&gt; getChildren();
+
+  String get _separator =&gt; showSeparator ? &#x27;:&#x27; : &#x27;&#x27;;
+
+  /// Converts the properties ([getProperties]) of this node to a form useful
+  /// for [Timeline] event arguments (as in [Timeline.startSync]).
+  ///
+  /// Children ([getChildren]) are omitted.
+  ///
+  /// This method is only valid in debug builds. In profile builds, this method
+  /// throws an exception. In release builds it returns null.
+  ///
+  /// See also:
+  ///
+  ///  * [toJsonMap], which converts this node to a structured form intended for
+  ///    data exchange (e.g. with an IDE).
+  Map&lt;String, String&gt;? toTimelineArguments() {
+    if (!kReleaseMode) {
+      // We don&#x27;t throw in release builds, to avoid hurting users. We also don&#x27;t do anything useful.
+      if (kProfileMode) {
+        throw FlutterError(
+          // Parts of this string are searched for verbatim by a test in dev/bots/test.dart.
+          &#x27;$DiagnosticsNode.toTimelineArguments used in non-debug build.\n&#x27;
+          &#x27;The $DiagnosticsNode.toTimelineArguments API is expensive and causes timeline traces &#x27;
+          &#x27;to be non-representative. As such, it should not be used in profile builds. However, &#x27;
+          &#x27;this application is compiled in profile mode and yet still invoked the method.&#x27;,
+        );
+      }
+      final Map&lt;String, String&gt; result = &lt;String, String&gt;{};
+      for (final DiagnosticsNode property in getProperties()) {
+        if (property.name != null) {
+          result[property.name!] = property.toDescription(
+            parentConfiguration: singleLineTextConfiguration,
+          );
+        }
+      }
+      return result;
+    }
+    return null;
+  }
+
+  /// Serialize the node to a JSON map according to the configuration provided
+  /// in the [DiagnosticsSerializationDelegate].
+  ///
+  /// Subclasses should override if they have additional properties that are
+  /// useful for the GUI tools that consume this JSON.
+  ///
+  /// See also:
+  ///
+  ///  * [WidgetInspectorService], which forms the bridge between JSON returned
+  ///    by this method and interactive tree views in the Flutter IntelliJ
+  ///    plugin.
+  @mustCallSuper
+  Map&lt;String, Object?&gt; toJsonMap(DiagnosticsSerializationDelegate delegate) {
+    Map&lt;String, Object?&gt; result = &lt;String, Object?&gt;{};
+    assert(() {
+      final bool hasChildren = getChildren().isNotEmpty;
+      result = &lt;String, Object?&gt;{
+        &#x27;description&#x27;: toDescription(),
+        &#x27;type&#x27;: runtimeType.toString(),
+        if (name != null) &#x27;name&#x27;: name,
+        if (!showSeparator) &#x27;showSeparator&#x27;: showSeparator,
+        if (level != DiagnosticLevel.info) &#x27;level&#x27;: level.name,
+        if (!showName) &#x27;showName&#x27;: showName,
+        if (emptyBodyDescription != null) &#x27;emptyBodyDescription&#x27;: emptyBodyDescription,
+        if (style != DiagnosticsTreeStyle.sparse) &#x27;style&#x27;: style!.name,
+        if (allowTruncate) &#x27;allowTruncate&#x27;: allowTruncate,
+        if (hasChildren) &#x27;hasChildren&#x27;: hasChildren,
+        if (linePrefix?.isNotEmpty ?? false) &#x27;linePrefix&#x27;: linePrefix,
+        if (!allowWrap) &#x27;allowWrap&#x27;: allowWrap,
+        if (allowNameWrap) &#x27;allowNameWrap&#x27;: allowNameWrap,
+        ...delegate.additionalNodeProperties(this),
+        if (delegate.includeProperties)
+          &#x27;properties&#x27;: toJsonList(
+            delegate.filterProperties(getProperties(), this),
+            this,
+            delegate,
+          ),
+        if (delegate.subtreeDepth &gt; 0)
+          &#x27;children&#x27;: toJsonList(delegate.filterChildren(getChildren(), this), this, delegate),
+      };
+      return true;
+    }());
+    return result;
+  }
+
+  /// Iteratively serialize the node to a JSON map according to the
+  /// configuration provided in the [DiagnosticsSerializationDelegate].
+  ///
+  /// This is only used when [WidgetInspectorServiceExtensions.getRootWidgetTree]
+  /// is called with fullDetails=false. To get the full widget details, including
+  /// any details provided by subclasses, [toJsonMap] should be used instead.
+  ///
+  /// See https://github.com/flutter/devtools/issues/8553 for details about this
+  /// iterative approach.
+  Map&lt;String, Object?&gt; toJsonMapIterative(DiagnosticsSerializationDelegate delegate) {
+    final _NodesToJsonifyStack childrenToJsonify =
+        ListQueue&lt;(DiagnosticsNode, void Function(_JsonDiagnosticsNode))&gt;();
+    _JsonDiagnosticsNode result = &lt;String, Object?&gt;{};
+    assert(() {
+      result = _toJson(delegate, childrenToJsonify: childrenToJsonify);
+      _jsonifyNextNodesInStack(childrenToJsonify, delegate: delegate);
+      return true;
+    }());
+    return result;
+  }
+
+  /// Serializes a [List] of [DiagnosticsNode]s to a JSON list according to
+  /// the configuration provided by the [DiagnosticsSerializationDelegate].
+  ///
+  /// The provided `nodes` may be properties or children of the `parent`
+  /// [DiagnosticsNode].
+  static List&lt;Map&lt;String, Object?&gt;&gt; toJsonList(
+    List&lt;DiagnosticsNode&gt;? nodes,
+    DiagnosticsNode? parent,
+    DiagnosticsSerializationDelegate delegate,
+  ) {
+    bool truncated = false;
+    if (nodes == null) {
+      return const &lt;Map&lt;String, Object?&gt;&gt;[];
+    }
+    final int originalNodeCount = nodes.length;
+    nodes = delegate.truncateNodesList(nodes, parent);
+    if (nodes.length != originalNodeCount) {
+      nodes.add(DiagnosticsNode.message(&#x27;...&#x27;));
+      truncated = true;
+    }
+    final List&lt;_JsonDiagnosticsNode&gt; json =
+        nodes.map&lt;_JsonDiagnosticsNode&gt;((DiagnosticsNode node) {
+          return node.toJsonMap(delegate.delegateForNode(node));
+        }).toList();
+    if (truncated) {
+      json.last[&#x27;truncated&#x27;] = true;
+    }
+    return json;
+  }
+
+  /// Returns a string representation of this diagnostic that is compatible with
+  /// the style of the parent if the node is not the root.
+  ///
+  /// `parentConfiguration` specifies how the parent is rendered as text art.
+  /// For example, if the parent places all properties on one line, the
+  /// [toString] for each property should avoid line breaks if possible.
+  ///
+  /// `minLevel` specifies the minimum [DiagnosticLevel] for properties included
+  /// in the output.
+  ///
+  /// In release mode, far less information is retained and some information may
+  /// not print at all.
+  @override
+  String toString({
+    TextTreeConfiguration? parentConfiguration,
+    DiagnosticLevel minLevel = DiagnosticLevel.info,
+  }) {
+    String result = super.toString();
+    assert(style != null);
+    assert(() {
+      if (_isSingleLine(style)) {
+        result = toStringDeep(parentConfiguration: parentConfiguration, minLevel: minLevel);
+      } else {
+        final String description = toDescription(parentConfiguration: parentConfiguration);
+
+        if (name == null || name!.isEmpty || !showName) {
+          result = description;
+        } else {
+          result =
+              description.contains(&#x27;\n&#x27;)
+                  ? &#x27;$name$_separator\n$description&#x27;
+                  : &#x27;$name$_separator $description&#x27;;
+        }
+      }
+      return true;
+    }());
+    return result;
+  }
+
+  /// Returns a configuration specifying how this object should be rendered
+  /// as text art.
+  @protected
+  TextTreeConfiguration? get textTreeConfiguration {
+    assert(style != null);
+    return switch (style!) {
+      DiagnosticsTreeStyle.none =&gt; null,
+      DiagnosticsTreeStyle.dense =&gt; denseTextConfiguration,
+      DiagnosticsTreeStyle.sparse =&gt; sparseTextConfiguration,
+      DiagnosticsTreeStyle.offstage =&gt; dashedTextConfiguration,
+      DiagnosticsTreeStyle.whitespace =&gt; whitespaceTextConfiguration,
+      DiagnosticsTreeStyle.transition =&gt; transitionTextConfiguration,
+      DiagnosticsTreeStyle.singleLine =&gt; singleLineTextConfiguration,
+      DiagnosticsTreeStyle.errorProperty =&gt; errorPropertyTextConfiguration,
+      DiagnosticsTreeStyle.shallow =&gt; shallowTextConfiguration,
+      DiagnosticsTreeStyle.error =&gt; errorTextConfiguration,
+      DiagnosticsTreeStyle.flat =&gt; flatTextConfiguration,
+
+      // Truncate children doesn&#x27;t really need its own text style as the
+      // rendering is quite custom.
+      DiagnosticsTreeStyle.truncateChildren =&gt; whitespaceTextConfiguration,
+    };
+  }
+
+  /// Returns a string representation of this node and its descendants.
+  ///
+  /// `prefixLineOne` will be added to the front of the first line of the
+  /// output. `prefixOtherLines` will be added to the front of each other line.
+  /// If `prefixOtherLines` is null, the `prefixLineOne` is used for every line.
+  /// By default, there is no prefix.
+  ///
+  /// `minLevel` specifies the minimum [DiagnosticLevel] for properties included
+  /// in the output.
+  ///
+  /// `wrapWidth` specifies the column number where word wrapping will be
+  /// applied.
+  ///
+  /// The [toStringDeep] method takes other arguments, but those are intended
+  /// for internal use when recursing to the descendants, and so can be ignored.
+  ///
+  /// In release mode, far less information is retained and some information may
+  /// not print at all.
+  ///
+  /// See also:
+  ///
+  ///  * [toString], for a brief description of the [value] but not its
+  ///    children.
+  String toStringDeep({
+    String prefixLineOne = &#x27;&#x27;,
+    String? prefixOtherLines,
+    TextTreeConfiguration? parentConfiguration,
+    DiagnosticLevel minLevel = DiagnosticLevel.debug,
+    int wrapWidth = 65,
+  }) {
+    String result = &#x27;&#x27;;
+    assert(() {
+      result = TextTreeRenderer(minLevel: minLevel, wrapWidth: wrapWidth).render(
+        this,
+        prefixLineOne: prefixLineOne,
+        prefixOtherLines: prefixOtherLines,
+        parentConfiguration: parentConfiguration,
+      );
+      return true;
+    }());
+    return result;
+  }
+
+  void _jsonifyNextNodesInStack(
+    _NodesToJsonifyStack toJsonify, {
+    required DiagnosticsSerializationDelegate delegate,
+  }) {
+    while (toJsonify.isNotEmpty) {
+      final (DiagnosticsNode nextNode, void Function(_JsonDiagnosticsNode) callback) =
+          toJsonify.removeFirst();
+      final _JsonDiagnosticsNode nodeAsJson = nextNode._toJson(
+        delegate,
+        childrenToJsonify: toJsonify,
+      );
+      callback(nodeAsJson);
+    }
+  }
+
+  Map&lt;String, Object?&gt; _toJson(
+    DiagnosticsSerializationDelegate delegate, {
+    required _NodesToJsonifyStack childrenToJsonify,
+  }) {
+    final List&lt;_JsonDiagnosticsNode&gt; childrenJsonList = &lt;_JsonDiagnosticsNode&gt;[];
+    final bool includeChildren = getChildren().isNotEmpty &amp;&amp; delegate.subtreeDepth &gt; 0;
+
+    // Collect the children nodes to convert to JSON later.
+    bool truncated = false;
+    if (includeChildren) {
+      List&lt;DiagnosticsNode&gt; childrenNodes = delegate.filterChildren(getChildren(), this);
+      final int originalNodeCount = childrenNodes.length;
+      childrenNodes = delegate.truncateNodesList(childrenNodes, this);
+      if (childrenNodes.length != originalNodeCount) {
+        childrenNodes.add(DiagnosticsNode.message(&#x27;...&#x27;));
+        truncated = true;
+      }
+      for (final DiagnosticsNode child in childrenNodes) {
+        childrenToJsonify.add((
+          child,
+          (_JsonDiagnosticsNode jsonChild) {
+            childrenJsonList.add(jsonChild);
+          },
+        ));
+      }
+    }
+
+    final String description = toDescription();
+    final String widgetRuntimeType =
+        description == &#x27;[root]&#x27; ? &#x27;RootWidget&#x27; : description.split(&#x27;-&#x27;).first;
+    final bool shouldIndent =
+        style != DiagnosticsTreeStyle.flat &amp;&amp; style != DiagnosticsTreeStyle.error;
+
+    return &lt;String, Object?&gt;{
+      &#x27;description&#x27;: description,
+      &#x27;shouldIndent&#x27;: shouldIndent,
+      // TODO(elliette): This can be removed to reduce the JSON response even
+      // further once DevTools computes the widget runtime type from the
+      // description instead, see:
+      // https://github.com/flutter/devtools/issues/8556
+      &#x27;widgetRuntimeType&#x27;: widgetRuntimeType,
+      if (truncated) &#x27;truncated&#x27;: truncated,
+      ...delegate.additionalNodeProperties(this, fullDetails: false),
+      if (includeChildren) &#x27;children&#x27;: childrenJsonList,
+    };
+  }
+}
+
+/// Debugging message displayed like a property.
+///
+/// {@tool snippet}
+///
+/// The following two properties are better expressed using this
+/// [MessageProperty] class, rather than [StringProperty], as the intent is to
+/// show a message with property style display rather than to describe the value
+/// of an actual property of the object:
+///
+/// ```dart
+/// MessageProperty table = MessageProperty(&#x27;table size&#x27;, &#x27;$columns\u00D7$rows&#x27;);
+/// MessageProperty usefulness = MessageProperty(&#x27;usefulness ratio&#x27;, &#x27;no metrics collected yet (never painted)&#x27;);
+/// ```
+/// {@end-tool}
+/// {@tool snippet}
+///
+/// On the other hand, [StringProperty] is better suited when the property has a
+/// concrete value that is a string:
+///
+/// ```dart
+/// StringProperty name = StringProperty(&#x27;name&#x27;, _name);
+/// ```
+/// {@end-tool}
+///
+/// See also:
+///
+///  * [DiagnosticsNode.message], which serves the same role for messages
+///    without a clear property name.
+///  * [StringProperty], which is a better fit for properties with string values.</div>
+</section>
+<p class="meta"><a href="index.html">返回索引</a></p>
+</div></body></html>

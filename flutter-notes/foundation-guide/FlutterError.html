@@ -1,0 +1,518 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>foundation · FlutterError</title><style>
+:root{--bg:#f4f1eb;--card:#fffdf8;--ink:#1c1917;--muted:#57534e;--line:#e4ddd2;--accent:#0f766e;--mono:ui-monospace,Menlo,Consolas,monospace;--sans:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0;font-family:var(--sans);background:var(--bg);color:var(--ink);line-height:1.65}
+.wrap{max-width:980px;margin:0 auto;padding:28px 18px 64px}
+h1{font-size:28px;margin:8px 0}.lead{color:var(--muted)}
+.block{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:18px 0}
+.crumb a{color:var(--accent);text-decoration:none}
+table{width:100%;border-collapse:collapse;font-size:13.5px;background:#fff}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}th{background:#faf6f0}
+pre, .src{background:#1c1917;color:#e7e5e4;border-radius:12px;padding:12px 14px;overflow-x:auto;font-family:var(--mono);font-size:12px;line-height:1.45;white-space:pre}
+.meta{font-size:13px;color:var(--muted)}
+.ann{background:#083344;color:#a5f3fc;padding:8px 12px;border-radius:8px;margin:8px 0;font-size:13.5px}
+code{font-family:var(--mono);background:#f1ebe3;padding:1px 5px;border-radius:4px;font-size:.9em}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}
+.grid a{display:block;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px;text-decoration:none;color:var(--ink);font-size:13px}
+.grid a:hover{border-color:var(--accent);color:var(--accent)}
+.kind{font-size:11px;font-weight:700;color:var(--muted)}
+</style></head><body>
+<div class="wrap">
+<p class="crumb"><a href="index.html">← foundation 类索引</a></p>
+<h1><span class="kind">class</span> FlutterError</h1>
+<p class="lead">框架错误类型；FlutterError.reportError 统一入口。</p>
+<section class="block">
+<h2>元信息</h2>
+<p class="meta">文件：<code>assertions.dart</code> · 起始行：L763 · 约 484 行<br/>
+SDK：<code>/Users/eric/.puro/envs/default/flutter/packages/flutter/lib/src/foundation/assertions.dart</code></p>
+<div class="ann">阅读建议：先扫「成员表」建立心智模型，再对照源码看实现；与 widgets/rendering 的关系见文内说明。</div>
+</section>
+<section class="block"><h2>成员与用法</h2><table><tr><th>成员</th><th>类型</th><th>用法说明</th></tr><tr><td><code>lutterError</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>fromParts</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>ErrorSummary</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>skip</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>ErrorDescription</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>add</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>true</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>diagnostics</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>message</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>_defaultStackTraceDemangler</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>resetErrorCount</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>dumpErrorToConsole</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>debugPrint</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>TextTreeRenderer</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>debugPrintStack</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>addDefaultStackFilter</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>defaultStackFilter</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>update</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>removeAt</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>filter</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>sort</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>result</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>debugFillProperties</code></td><td>member</td><td>填充诊断属性。</td></tr><tr><td><code>forEach</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>toStringShort</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>toString</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>valueToString</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>map</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>reportError</code></td><td>member</td><td>上报 FlutterErrorDetails。</td></tr><tr><td><code>call</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>f</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>contains</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>ebugPrint</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr></table></section>
+<section class="block"><h2>源码（SDK 原文）</h2>
+<div class="src">class FlutterError extends Error with DiagnosticableTreeMixin implements AssertionError {
+  /// Create an error message from a string.
+  ///
+  /// The message may have newlines in it. The first line should be a terse
+  /// description of the error, e.g. &quot;Incorrect GlobalKey usage&quot; or &quot;setState()
+  /// or markNeedsBuild() called during build&quot;. Subsequent lines should contain
+  /// substantial additional information, ideally sufficient to develop a
+  /// correct solution to the problem.
+  ///
+  /// In some cases, when a [FlutterError] is reported to the user, only the first
+  /// line is included. For example, Flutter will typically only fully report
+  /// the first exception at runtime, displaying only the first line of
+  /// subsequent errors.
+  ///
+  /// All sentences in the error should be correctly punctuated (i.e.,
+  /// do end the error message with a period).
+  ///
+  /// This constructor defers to the [FlutterError.fromParts] constructor.
+  /// The first line is wrapped in an implied [ErrorSummary], and subsequent
+  /// lines are wrapped in implied [ErrorDescription]s. Consider using the
+  /// [FlutterError.fromParts] constructor to provide more detail, e.g.
+  /// using [ErrorHint]s or other [DiagnosticsNode]s.
+  factory FlutterError(String message) {
+    final List&lt;String&gt; lines = message.split(&#x27;\n&#x27;);
+    return FlutterError.fromParts(&lt;DiagnosticsNode&gt;[
+      ErrorSummary(lines.first),
+      ...lines.skip(1).map&lt;DiagnosticsNode&gt;((String line) =&gt; ErrorDescription(line)),
+    ]);
+  }
+
+  /// Create an error message from a list of [DiagnosticsNode]s.
+  ///
+  /// By convention, there should be exactly one [ErrorSummary] in the list,
+  /// and it should be the first entry.
+  ///
+  /// Other entries are typically [ErrorDescription]s (for material that is
+  /// always applicable for this error) and [ErrorHint]s (for material that may
+  /// be sometimes useful, but may not always apply). Other [DiagnosticsNode]
+  /// subclasses, such as [DiagnosticsStackTrace], may
+  /// also be used.
+  ///
+  /// When using an [ErrorSummary], [ErrorDescription]s, and [ErrorHint]s, in
+  /// debug builds, values interpolated into the `message` arguments of those
+  /// classes&#x27; constructors are expanded and placed into the
+  /// [DiagnosticsProperty.value] property of those objects (which is of type
+  /// [List&lt;Object&gt;]). This allows IDEs to examine values interpolated into
+  /// error messages.
+  ///
+  /// Alternatively, to include a specific [Diagnosticable] object into the
+  /// error message and have the object describe itself in detail (see
+  /// [DiagnosticsNode.toStringDeep]), consider calling
+  /// [Diagnosticable.toDiagnosticsNode] on that object and using that as one of
+  /// the values passed to this constructor.
+  ///
+  /// {@tool snippet}
+  /// In this example, an error is thrown in debug mode if certain conditions
+  /// are not met. The error message includes a description of an object that
+  /// implements the [Diagnosticable] interface, `draconis`.
+  ///
+  /// ```dart
+  /// void controlDraconis() {
+  ///   assert(() {
+  ///     if (!draconisAlive || !draconisAmulet) {
+  ///       throw FlutterError.fromParts(&lt;DiagnosticsNode&gt;[
+  ///         ErrorSummary(&#x27;Cannot control Draconis in current state.&#x27;),
+  ///         ErrorDescription(&#x27;Draconis can only be controlled while alive and while the amulet is wielded.&#x27;),
+  ///         if (!draconisAlive)
+  ///           ErrorHint(&#x27;Draconis is currently not alive.&#x27;),
+  ///         if (!draconisAmulet)
+  ///           ErrorHint(&#x27;The Amulet of Draconis is currently not wielded.&#x27;),
+  ///         draconis.toDiagnosticsNode(name: &#x27;Draconis&#x27;),
+  ///       ]);
+  ///     }
+  ///     return true;
+  ///   }());
+  ///   // ...
+  /// }
+  /// ```
+  /// {@end-tool}
+  FlutterError.fromParts(this.diagnostics)
+    : assert(
+        diagnostics.isNotEmpty,
+        FlutterError.fromParts(&lt;DiagnosticsNode&gt;[ErrorSummary(&#x27;Empty FlutterError&#x27;)]),
+      ) {
+    assert(
+      diagnostics.first.level == DiagnosticLevel.summary,
+      FlutterError.fromParts(&lt;DiagnosticsNode&gt;[
+        ErrorSummary(&#x27;FlutterError is missing a summary.&#x27;),
+        ErrorDescription(
+          &#x27;All FlutterError objects should start with a short (one line) &#x27;
+          &#x27;summary description of the problem that was detected.&#x27;,
+        ),
+        DiagnosticsProperty&lt;FlutterError&gt;(
+          &#x27;Malformed&#x27;,
+          this,
+          expandableValue: true,
+          showSeparator: false,
+          style: DiagnosticsTreeStyle.whitespace,
+        ),
+        ErrorDescription(
+          &#x27;\nThis error should still help you solve your problem, &#x27;
+          &#x27;however please also report this malformed error in the &#x27;
+          &#x27;framework by filing a bug on GitHub:\n&#x27;
+          &#x27;  https://github.com/flutter/flutter/issues/new?template=02_bug.yml&#x27;,
+        ),
+      ]),
+    );
+    assert(() {
+      final Iterable&lt;DiagnosticsNode&gt; summaries = diagnostics.where(
+        (DiagnosticsNode node) =&gt; node.level == DiagnosticLevel.summary,
+      );
+      if (summaries.length &gt; 1) {
+        final List&lt;DiagnosticsNode&gt; message = &lt;DiagnosticsNode&gt;[
+          ErrorSummary(&#x27;FlutterError contained multiple error summaries.&#x27;),
+          ErrorDescription(
+            &#x27;All FlutterError objects should have only a single short &#x27;
+            &#x27;(one line) summary description of the problem that was &#x27;
+            &#x27;detected.&#x27;,
+          ),
+          DiagnosticsProperty&lt;FlutterError&gt;(
+            &#x27;Malformed&#x27;,
+            this,
+            expandableValue: true,
+            showSeparator: false,
+            style: DiagnosticsTreeStyle.whitespace,
+          ),
+          ErrorDescription(&#x27;\nThe malformed error has ${summaries.length} summaries.&#x27;),
+        ];
+        int i = 1;
+        for (final DiagnosticsNode summary in summaries) {
+          message.add(
+            DiagnosticsProperty&lt;DiagnosticsNode&gt;(&#x27;Summary $i&#x27;, summary, expandableValue: true),
+          );
+          i += 1;
+        }
+        message.add(
+          ErrorDescription(
+            &#x27;\nThis error should still help you solve your problem, &#x27;
+            &#x27;however please also report this malformed error in the &#x27;
+            &#x27;framework by filing a bug on GitHub:\n&#x27;
+            &#x27;  https://github.com/flutter/flutter/issues/new?template=02_bug.yml&#x27;,
+          ),
+        );
+        throw FlutterError.fromParts(message);
+      }
+      return true;
+    }());
+  }
+
+  /// The information associated with this error, in structured form.
+  ///
+  /// The first node is typically an [ErrorSummary] giving a short description
+  /// of the problem, suitable for an index of errors, a log, etc.
+  ///
+  /// Subsequent nodes should give information specific to this error. Typically
+  /// these will be [ErrorDescription]s or [ErrorHint]s, but they could be other
+  /// objects also. For instance, an error relating to a timer could include a
+  /// stack trace of when the timer was scheduled using the
+  /// [DiagnosticsStackTrace] class.
+  final List&lt;DiagnosticsNode&gt; diagnostics;
+
+  /// The message associated with this error.
+  ///
+  /// This is generated by serializing the [diagnostics].
+  @override
+  String get message =&gt; toString();
+
+  /// Called whenever the Flutter framework catches an error.
+  ///
+  /// The default behavior is to call [presentError].
+  ///
+  /// You can set this to your own function to override this default behavior.
+  /// For example, you could report all errors to your server. Consider calling
+  /// [presentError] from your custom error handler in order to see the logs in
+  /// the console as well.
+  ///
+  /// If the error handler throws an exception, it will not be caught by the
+  /// Flutter framework.
+  ///
+  /// Set this to null to silently catch and ignore errors. This is not
+  /// recommended.
+  ///
+  /// Do not call [onError] directly, instead, call [reportError], which
+  /// forwards to [onError] if it is not null.
+  ///
+  /// See also:
+  ///
+  ///  * &lt;https://docs.flutter.dev/testing/errors&gt;, more information about error
+  ///    handling in Flutter.
+  static FlutterExceptionHandler? onError = presentError;
+
+  /// Called by the Flutter framework before attempting to parse a [StackTrace].
+  ///
+  /// Some [StackTrace] implementations have a different [toString] format from
+  /// what the framework expects, like ones from `package:stack_trace`. To make
+  /// sure we can still parse and filter mangled [StackTrace]s, the framework
+  /// first calls this function to demangle them.
+  ///
+  /// This should be set in any environment that could propagate an unusual
+  /// stack trace to the framework. Otherwise, the default behavior is to assume
+  /// all stack traces are in a format usually generated by Dart.
+  ///
+  /// The following example demangles `package:stack_trace` traces by converting
+  /// them into VM traces, which the framework is able to parse:
+  ///
+  /// ```dart
+  /// FlutterError.demangleStackTrace = (StackTrace stack) {
+  ///   // Trace and Chain are classes in package:stack_trace
+  ///   if (stack is Trace) {
+  ///     return stack.vmTrace;
+  ///   }
+  ///   if (stack is Chain) {
+  ///     return stack.toTrace().vmTrace;
+  ///   }
+  ///   return stack;
+  /// };
+  /// ```
+  static StackTraceDemangler demangleStackTrace = _defaultStackTraceDemangler;
+
+  static StackTrace _defaultStackTraceDemangler(StackTrace stackTrace) =&gt; stackTrace;
+
+  /// Called whenever the Flutter framework wants to present an error to the
+  /// users.
+  ///
+  /// The default behavior is to call [dumpErrorToConsole].
+  ///
+  /// Plugins can override how an error is to be presented to the user. For
+  /// example, the structured errors service extension sets its own method when
+  /// the extension is enabled. If you want to change how Flutter responds to an
+  /// error, use [onError] instead.
+  static FlutterExceptionHandler presentError = dumpErrorToConsole;
+
+  static int _errorCount = 0;
+
+  /// Resets the count of errors used by [dumpErrorToConsole] to decide whether
+  /// to show a complete error message or an abbreviated one.
+  ///
+  /// After this is called, the next error message will be shown in full.
+  static void resetErrorCount() {
+    _errorCount = 0;
+  }
+
+  /// The width to which [dumpErrorToConsole] will wrap lines.
+  ///
+  /// This can be used to ensure strings will not exceed the length at which
+  /// they will wrap, e.g. when placing ASCII art diagrams in messages.
+  static const int wrapWidth = 100;
+
+  /// Prints the given exception details to the console.
+  ///
+  /// The first time this is called, it dumps a very verbose message to the
+  /// console using [debugPrint].
+  ///
+  /// Subsequent calls only dump the first line of the exception, unless
+  /// `forceReport` is set to true (in which case it dumps the verbose message).
+  ///
+  /// Call [resetErrorCount] to cause this method to go back to acting as if it
+  /// had not been called before (so the next message is verbose again).
+  ///
+  /// The default behavior for the [onError] handler is to call this function.
+  static void dumpErrorToConsole(FlutterErrorDetails details, {bool forceReport = false}) {
+    bool isInDebugMode = false;
+    assert(() {
+      // In debug mode, we ignore the &quot;silent&quot; flag.
+      isInDebugMode = true;
+      return true;
+    }());
+    final bool reportError = isInDebugMode || !details.silent;
+    if (!reportError &amp;&amp; !forceReport) {
+      return;
+    }
+    if (_errorCount == 0 || forceReport) {
+      // Diagnostics is only available in debug mode. In profile and release modes fallback to plain print.
+      if (isInDebugMode) {
+        debugPrint(
+          TextTreeRenderer(
+            wrapWidthProperties: wrapWidth,
+            maxDescendentsTruncatableNode: 5,
+          ).render(details.toDiagnosticsNode(style: DiagnosticsTreeStyle.error)).trimRight(),
+        );
+      } else {
+        debugPrintStack(
+          stackTrace: details.stack,
+          label: details.exception.toString(),
+          maxFrames: 100,
+        );
+      }
+    } else {
+      debugPrint(&#x27;Another exception was thrown: ${details.summary}&#x27;);
+    }
+    _errorCount += 1;
+  }
+
+  static final List&lt;StackFilter&gt; _stackFilters = &lt;StackFilter&gt;[];
+
+  /// Adds a stack filtering function to [defaultStackFilter].
+  ///
+  /// For example, the framework adds common patterns of element building to
+  /// elide tree-walking patterns in the stack trace.
+  ///
+  /// Added filters are checked in order of addition. The first matching filter
+  /// wins, and subsequent filters will not be checked.
+  static void addDefaultStackFilter(StackFilter filter) {
+    _stackFilters.add(filter);
+  }
+
+  /// Converts a stack to a string that is more readable by omitting stack
+  /// frames that correspond to Dart internals.
+  ///
+  /// This is the default filter used by [dumpErrorToConsole] if the
+  /// [FlutterErrorDetails] object has no [FlutterErrorDetails.stackFilter]
+  /// callback.
+  ///
+  /// This function expects its input to be in the format used by
+  /// [StackTrace.toString()]. The output of this function is similar to that
+  /// format but the frame numbers will not be consecutive (frames are elided)
+  /// and the final line may be prose rather than a stack frame.
+  static Iterable&lt;String&gt; defaultStackFilter(Iterable&lt;String&gt; frames) {
+    final Map&lt;String, int&gt; removedPackagesAndClasses = &lt;String, int&gt;{
+      &#x27;dart:async-patch&#x27;: 0,
+      &#x27;dart:async&#x27;: 0,
+      &#x27;package:stack_trace&#x27;: 0,
+      &#x27;class _AssertionError&#x27;: 0,
+      &#x27;class _FakeAsync&#x27;: 0,
+      &#x27;class _FrameCallbackEntry&#x27;: 0,
+      &#x27;class _Timer&#x27;: 0,
+      &#x27;class _RawReceivePortImpl&#x27;: 0,
+    };
+    int skipped = 0;
+
+    final List&lt;StackFrame&gt; parsedFrames = StackFrame.fromStackString(frames.join(&#x27;\n&#x27;));
+
+    for (int index = 0; index &lt; parsedFrames.length; index += 1) {
+      final StackFrame frame = parsedFrames[index];
+      final String className = &#x27;class ${frame.className}&#x27;;
+      final String package = &#x27;${frame.packageScheme}:${frame.package}&#x27;;
+      if (removedPackagesAndClasses.containsKey(className)) {
+        skipped += 1;
+        removedPackagesAndClasses.update(className, (int value) =&gt; value + 1);
+        parsedFrames.removeAt(index);
+        index -= 1;
+      } else if (removedPackagesAndClasses.containsKey(package)) {
+        skipped += 1;
+        removedPackagesAndClasses.update(package, (int value) =&gt; value + 1);
+        parsedFrames.removeAt(index);
+        index -= 1;
+      }
+    }
+    final List&lt;String?&gt; reasons = List&lt;String?&gt;.filled(parsedFrames.length, null);
+    for (final StackFilter filter in _stackFilters) {
+      filter.filter(parsedFrames, reasons);
+    }
+
+    final List&lt;String&gt; result = &lt;String&gt;[];
+
+    // Collapse duplicated reasons.
+    for (int index = 0; index &lt; parsedFrames.length; index += 1) {
+      final int start = index;
+      while (index &lt; reasons.length - 1 &amp;&amp;
+          reasons[index] != null &amp;&amp;
+          reasons[index + 1] == reasons[index]) {
+        index++;
+      }
+      String suffix = &#x27;&#x27;;
+      if (reasons[index] != null) {
+        if (index != start) {
+          suffix = &#x27; (${index - start + 2} frames)&#x27;;
+        } else {
+          suffix = &#x27; (1 frame)&#x27;;
+        }
+      }
+      final String resultLine = &#x27;${reasons[index] ?? parsedFrames[index].source}$suffix&#x27;;
+      result.add(resultLine);
+    }
+
+    // Only include packages we actually elided from.
+    final List&lt;String&gt; where = &lt;String&gt;[
+      for (final MapEntry&lt;String, int&gt; entry in removedPackagesAndClasses.entries)
+        if (entry.value &gt; 0) entry.key,
+    ]..sort();
+    if (skipped == 1) {
+      result.add(&#x27;(elided one frame from ${where.single})&#x27;);
+    } else if (skipped &gt; 1) {
+      if (where.length &gt; 1) {
+        where[where.length - 1] = &#x27;and ${where.last}&#x27;;
+      }
+      if (where.length &gt; 2) {
+        result.add(&#x27;(elided $skipped frames from ${where.join(&quot;, &quot;)})&#x27;);
+      } else {
+        result.add(&#x27;(elided $skipped frames from ${where.join(&quot; &quot;)})&#x27;);
+      }
+    }
+    return result;
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    diagnostics.forEach(properties.add);
+  }
+
+  @override
+  String toStringShort() =&gt; &#x27;FlutterError&#x27;;
+
+  @override
+  String toString({DiagnosticLevel minLevel = DiagnosticLevel.info}) {
+    if (kReleaseMode) {
+      final Iterable&lt;_ErrorDiagnostic&gt; errors = diagnostics.whereType&lt;_ErrorDiagnostic&gt;();
+      return errors.isNotEmpty ? errors.first.valueToString() : toStringShort();
+    }
+    // Avoid wrapping lines.
+    final TextTreeRenderer renderer = TextTreeRenderer(wrapWidth: 4000000000);
+    return diagnostics.map((DiagnosticsNode node) =&gt; renderer.render(node).trimRight()).join(&#x27;\n&#x27;);
+  }
+
+  /// Calls [onError] with the given details, unless it is null.
+  ///
+  /// {@tool snippet}
+  /// When calling this from a `catch` block consider annotating the method
+  /// containing the `catch` block with
+  /// `@pragma(&#x27;vm:notify-debugger-on-exception&#x27;)` to allow an attached debugger
+  /// to treat the exception as unhandled. This means instead of executing the
+  /// `catch` block, the debugger can break at the original source location from
+  /// which the exception was thrown.
+  ///
+  /// ```dart
+  /// @pragma(&#x27;vm:notify-debugger-on-exception&#x27;)
+  /// void doSomething() {
+  ///   try {
+  ///     methodThatMayThrow();
+  ///   } catch (exception, stack) {
+  ///     FlutterError.reportError(FlutterErrorDetails(
+  ///       exception: exception,
+  ///       stack: stack,
+  ///       library: &#x27;example library&#x27;,
+  ///       context: ErrorDescription(&#x27;while doing something&#x27;),
+  ///     ));
+  ///   }
+  /// }
+  /// ```
+  /// {@end-tool}
+  static void reportError(FlutterErrorDetails details) {
+    onError?.call(details);
+  }
+}
+
+/// Dump the stack to the console using [debugPrint] and
+/// [FlutterError.defaultStackFilter].
+///
+/// If the `stackTrace` parameter is null, the [StackTrace.current] is used to
+/// obtain the stack.
+///
+/// The `maxFrames` argument can be given to limit the stack to the given number
+/// of lines before filtering is applied. By default, all stack lines are
+/// included.
+///
+/// The `label` argument, if present, will be printed before the stack.
+void debugPrintStack({StackTrace? stackTrace, String? label, int? maxFrames}) {
+  if (label != null) {
+    debugPrint(label);
+  }
+  if (stackTrace == null) {
+    stackTrace = StackTrace.current;
+  } else {
+    stackTrace = FlutterError.demangleStackTrace(stackTrace);
+  }
+  Iterable&lt;String&gt; lines = stackTrace.toString().trimRight().split(&#x27;\n&#x27;);
+  if (kIsWeb &amp;&amp; lines.isNotEmpty) {
+    // Remove extra call to StackTrace.current for web platform.
+    // TODO(ferhat): remove when https://github.com/flutter/flutter/issues/37635
+    // is addressed.
+    lines = lines.skipWhile((String line) {
+      return line.contains(&#x27;StackTrace.current&#x27;) ||
+          line.contains(&#x27;dart-sdk/lib/_internal&#x27;) ||
+          line.contains(&#x27;dart:sdk_internal&#x27;);
+    });
+  }
+  if (maxFrames != null) {
+    lines = lines.take(maxFrames);
+  }
+  debugPrint(FlutterError.defaultStackFilter(lines).join(&#x27;\n&#x27;));
+}
+
+/// Diagnostic with a [StackTrace] [value] suitable for displaying stack traces
+/// as part of a [FlutterError] object.</div>
+</section>
+<p class="meta"><a href="index.html">返回索引</a></p>
+</div></body></html>

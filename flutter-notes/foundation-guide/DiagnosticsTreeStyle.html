@@ -1,0 +1,133 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>foundation · DiagnosticsTreeStyle</title><style>
+:root{--bg:#f4f1eb;--card:#fffdf8;--ink:#1c1917;--muted:#57534e;--line:#e4ddd2;--accent:#0f766e;--mono:ui-monospace,Menlo,Consolas,monospace;--sans:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0;font-family:var(--sans);background:var(--bg);color:var(--ink);line-height:1.65}
+.wrap{max-width:980px;margin:0 auto;padding:28px 18px 64px}
+h1{font-size:28px;margin:8px 0}.lead{color:var(--muted)}
+.block{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:18px 0}
+.crumb a{color:var(--accent);text-decoration:none}
+table{width:100%;border-collapse:collapse;font-size:13.5px;background:#fff}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}th{background:#faf6f0}
+pre, .src{background:#1c1917;color:#e7e5e4;border-radius:12px;padding:12px 14px;overflow-x:auto;font-family:var(--mono);font-size:12px;line-height:1.45;white-space:pre}
+.meta{font-size:13px;color:var(--muted)}
+.ann{background:#083344;color:#a5f3fc;padding:8px 12px;border-radius:8px;margin:8px 0;font-size:13.5px}
+code{font-family:var(--mono);background:#f1ebe3;padding:1px 5px;border-radius:4px;font-size:.9em}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}
+.grid a{display:block;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px;text-decoration:none;color:var(--ink);font-size:13px}
+.grid a:hover{border-color:var(--accent);color:var(--accent)}
+.kind{font-size:11px;font-weight:700;color:var(--muted)}
+</style></head><body>
+<div class="wrap">
+<p class="crumb"><a href="index.html">← foundation 类索引</a></p>
+<h1><span class="kind">enum</span> DiagnosticsTreeStyle</h1>
+<p class="lead">enum `DiagnosticsTreeStyle`，定义于 `diagnostics.dart`。</p>
+<section class="block">
+<h2>元信息</h2>
+<p class="meta">文件：<code>diagnostics.dart</code> · 起始行：L135 · 约 99 行<br/>
+SDK：<code>/Users/eric/.puro/envs/default/flutter/packages/flutter/lib/src/foundation/diagnostics.dart</code></p>
+<div class="ann">阅读建议：先扫「成员表」建立心智模型，再对照源码看实现；与 widgets/rendering 的关系见文内说明。</div>
+</section>
+<section class="block"><h2>成员与用法</h2><p class="meta">（typedef/枚举或成员较少，直接看源码）</p></section>
+<section class="block"><h2>源码（SDK 原文）</h2>
+<div class="src">enum DiagnosticsTreeStyle {
+  /// A style that does not display the tree, for release mode.
+  none,
+
+  /// Sparse style for displaying trees.
+  ///
+  /// See also:
+  ///
+  ///  * [RenderObject], which uses this style.
+  sparse,
+
+  /// Connects a node to its parent with a dashed line.
+  ///
+  /// See also:
+  ///
+  ///  * [RenderSliverMultiBoxAdaptor], which uses this style to distinguish
+  ///    offstage children from onstage children.
+  offstage,
+
+  /// Slightly more compact version of the [sparse] style.
+  ///
+  /// See also:
+  ///
+  ///  * [Element], which uses this style.
+  dense,
+
+  /// Style that enables transitioning from nodes of one style to children of
+  /// another.
+  ///
+  /// See also:
+  ///
+  ///  * [RenderParagraph], which uses this style to display a [TextSpan] child
+  ///    in a way that is compatible with the [DiagnosticsTreeStyle.sparse]
+  ///    style of the [RenderObject] tree.
+  transition,
+
+  /// Style for displaying content describing an error.
+  ///
+  /// See also:
+  ///
+  ///  * [FlutterError], which uses this style for the root node in a tree
+  ///    describing an error.
+  error,
+
+  /// Render the tree just using whitespace without connecting parents to
+  /// children using lines.
+  ///
+  /// See also:
+  ///
+  ///  * [SliverGeometry], which uses this style.
+  whitespace,
+
+  /// Render the tree without indenting children at all.
+  ///
+  /// See also:
+  ///
+  ///  * [DiagnosticsStackTrace], which uses this style.
+  flat,
+
+  /// Render the tree on a single line without showing children.
+  singleLine,
+
+  /// Render the tree using a style appropriate for properties that are part
+  /// of an error message.
+  ///
+  /// The name is placed on one line with the value and properties placed on
+  /// the following line.
+  ///
+  /// See also:
+  ///
+  ///  * [singleLine], which displays the same information but keeps the
+  ///    property and value on the same line.
+  errorProperty,
+
+  /// Render only the immediate properties of a node instead of the full tree.
+  ///
+  /// See also:
+  ///
+  ///  * [DebugOverflowIndicatorMixin], which uses this style to display just
+  ///    the immediate children of a node.
+  shallow,
+
+  /// Render only the children of a node truncating before the tree becomes too
+  /// large.
+  truncateChildren,
+}
+
+/// Configuration specifying how a particular [DiagnosticsTreeStyle] should be
+/// rendered as text art.
+///
+/// In release mode, these configurations may be ignored, as diagnostics are
+/// compacted or truncated to save on binary size.
+///
+/// See also:
+///
+///  * [sparseTextConfiguration], which is a typical style.
+///  * [transitionTextConfiguration], which is an example of a complex tree style.
+///  * [DiagnosticsNode.toStringDeep], for code using [TextTreeConfiguration]
+///    to render text art for arbitrary trees of [DiagnosticsNode] objects.</div>
+</section>
+<p class="meta"><a href="index.html">返回索引</a></p>
+</div></body></html>

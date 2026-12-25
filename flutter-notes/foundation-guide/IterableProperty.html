@@ -1,0 +1,122 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>foundation · IterableProperty</title><style>
+:root{--bg:#f4f1eb;--card:#fffdf8;--ink:#1c1917;--muted:#57534e;--line:#e4ddd2;--accent:#0f766e;--mono:ui-monospace,Menlo,Consolas,monospace;--sans:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0;font-family:var(--sans);background:var(--bg);color:var(--ink);line-height:1.65}
+.wrap{max-width:980px;margin:0 auto;padding:28px 18px 64px}
+h1{font-size:28px;margin:8px 0}.lead{color:var(--muted)}
+.block{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:18px 0}
+.crumb a{color:var(--accent);text-decoration:none}
+table{width:100%;border-collapse:collapse;font-size:13.5px;background:#fff}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}th{background:#faf6f0}
+pre, .src{background:#1c1917;color:#e7e5e4;border-radius:12px;padding:12px 14px;overflow-x:auto;font-family:var(--mono);font-size:12px;line-height:1.45;white-space:pre}
+.meta{font-size:13px;color:var(--muted)}
+.ann{background:#083344;color:#a5f3fc;padding:8px 12px;border-radius:8px;margin:8px 0;font-size:13.5px}
+code{font-family:var(--mono);background:#f1ebe3;padding:1px 5px;border-radius:4px;font-size:.9em}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}
+.grid a{display:block;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px;text-decoration:none;color:var(--ink);font-size:13px}
+.grid a:hover{border-color:var(--accent);color:var(--accent)}
+.kind{font-size:11px;font-weight:700;color:var(--muted)}
+</style></head><body>
+<div class="wrap">
+<p class="crumb"><a href="index.html">← foundation 类索引</a></p>
+<h1><span class="kind">class</span> IterableProperty</h1>
+<p class="lead">class `IterableProperty`，定义于 `diagnostics.dart`。</p>
+<section class="block">
+<h2>元信息</h2>
+<p class="meta">文件：<code>diagnostics.dart</code> · 起始行：L2255 · 约 88 行<br/>
+SDK：<code>/Users/eric/.puro/envs/default/flutter/packages/flutter/lib/src/foundation/diagnostics.dart</code></p>
+<div class="ann">阅读建议：先扫「成员表」建立心智模型，再对照源码看实现；与 widgets/rendering 的关系见文内说明。</div>
+</section>
+<section class="block"><h2>成员与用法</h2><table><tr><th>成员</th><th>类型</th><th>用法说明</th></tr><tr><td><code>terableProperty</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>valueToString</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>toString</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>debugFormatDouble</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>join</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>level</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>fine</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>toJsonMap</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>json</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr></table></section>
+<section class="block"><h2>源码（SDK 原文）</h2>
+<div class="src">class IterableProperty&lt;T&gt; extends DiagnosticsProperty&lt;Iterable&lt;T&gt;&gt; {
+  /// Create a diagnostics property for iterables (e.g. lists).
+  ///
+  /// The [ifEmpty] argument is used to indicate how an iterable [value] with 0
+  /// elements is displayed. If [ifEmpty] equals null that indicates that an
+  /// empty iterable [value] is not interesting to display similar to how
+  /// [defaultValue] is used to indicate that a specific concrete value is not
+  /// interesting to display.
+  IterableProperty(
+    String super.name,
+    super.value, {
+    super.defaultValue,
+    super.ifNull,
+    super.ifEmpty = &#x27;[]&#x27;,
+    super.style,
+    super.showName,
+    super.showSeparator,
+    super.level,
+  });
+
+  @override
+  String valueToString({TextTreeConfiguration? parentConfiguration}) {
+    if (value == null) {
+      return value.toString();
+    }
+
+    if (value!.isEmpty) {
+      return ifEmpty ?? &#x27;[]&#x27;;
+    }
+
+    final Iterable&lt;String&gt; formattedValues = value!.map((T v) {
+      if (T == double &amp;&amp; v is double) {
+        return debugFormatDouble(v);
+      } else {
+        return v.toString();
+      }
+    });
+
+    if (parentConfiguration != null &amp;&amp; !parentConfiguration.lineBreakProperties) {
+      // Always display the value as a single line and enclose the iterable
+      // value in brackets to avoid ambiguity.
+      return &#x27;[${formattedValues.join(&#x27;, &#x27;)}]&#x27;;
+    }
+
+    return formattedValues.join(_isSingleLine(style) ? &#x27;, &#x27; : &#x27;\n&#x27;);
+  }
+
+  /// Priority level of the diagnostic used to control which diagnostics should
+  /// be shown and filtered.
+  ///
+  /// If [ifEmpty] is null and the [value] is an empty [Iterable] then level
+  /// [DiagnosticLevel.fine] is returned in a similar way to how an
+  /// [ObjectFlagProperty] handles when [ifNull] is null and the [value] is
+  /// null.
+  @override
+  DiagnosticLevel get level {
+    if (ifEmpty == null &amp;&amp;
+        value != null &amp;&amp;
+        value!.isEmpty &amp;&amp;
+        super.level != DiagnosticLevel.hidden) {
+      return DiagnosticLevel.fine;
+    }
+    return super.level;
+  }
+
+  @override
+  Map&lt;String, Object?&gt; toJsonMap(DiagnosticsSerializationDelegate delegate) {
+    final Map&lt;String, Object?&gt; json = super.toJsonMap(delegate);
+    if (value != null) {
+      json[&#x27;values&#x27;] = value!.map&lt;String&gt;((T value) =&gt; value.toString()).toList();
+    }
+    return json;
+  }
+}
+
+/// [DiagnosticsProperty] that has an [Enum] as value.
+///
+/// The enum value is displayed with the enum name stripped. For example:
+/// [HitTestBehavior.deferToChild] is shown as `deferToChild`.
+///
+/// This class can be used with enums and returns the enum&#x27;s name getter. It
+/// can also be used with nullable properties; the null value is represented as
+/// `null`.
+///
+/// See also:
+///
+///  * [DiagnosticsProperty] which documents named parameters common to all
+///    [DiagnosticsProperty].</div>
+</section>
+<p class="meta"><a href="index.html">返回索引</a></p>
+</div></body></html>

@@ -1,0 +1,296 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>foundation · Diagnosticable</title><style>
+:root{--bg:#f4f1eb;--card:#fffdf8;--ink:#1c1917;--muted:#57534e;--line:#e4ddd2;--accent:#0f766e;--mono:ui-monospace,Menlo,Consolas,monospace;--sans:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0;font-family:var(--sans);background:var(--bg);color:var(--ink);line-height:1.65}
+.wrap{max-width:980px;margin:0 auto;padding:28px 18px 64px}
+h1{font-size:28px;margin:8px 0}.lead{color:var(--muted)}
+.block{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:18px 0}
+.crumb a{color:var(--accent);text-decoration:none}
+table{width:100%;border-collapse:collapse;font-size:13.5px;background:#fff}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}th{background:#faf6f0}
+pre, .src{background:#1c1917;color:#e7e5e4;border-radius:12px;padding:12px 14px;overflow-x:auto;font-family:var(--mono);font-size:12px;line-height:1.45;white-space:pre}
+.meta{font-size:13px;color:var(--muted)}
+.ann{background:#083344;color:#a5f3fc;padding:8px 12px;border-radius:8px;margin:8px 0;font-size:13.5px}
+code{font-family:var(--mono);background:#f1ebe3;padding:1px 5px;border-radius:4px;font-size:.9em}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}
+.grid a{display:block;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px;text-decoration:none;color:var(--ink);font-size:13px}
+.grid a:hover{border-color:var(--accent);color:var(--accent)}
+.kind{font-size:11px;font-weight:700;color:var(--muted)}
+</style></head><body>
+<div class="wrap">
+<p class="crumb"><a href="index.html">← foundation 类索引</a></p>
+<h1><span class="kind">mixin</span> Diagnosticable</h1>
+<p class="lead">让对象可被 DevTools / toStringDeep 诊断输出。</p>
+<section class="block">
+<h2>元信息</h2>
+<p class="meta">文件：<code>diagnostics.dart</code> · 起始行：L3088 · 约 262 行<br/>
+SDK：<code>/Users/eric/.puro/envs/default/flutter/packages/flutter/lib/src/foundation/diagnostics.dart</code></p>
+<div class="ann">阅读建议：先扫「成员表」建立心智模型，再对照源码看实现；与 widgets/rendering 的关系见文内说明。</div>
+</section>
+<section class="block"><h2>成员与用法</h2><table><tr><th>成员</th><th>类型</th><th>用法说明</th></tr><tr><td><code>toStringShort</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>toString</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>fullString</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>true</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>toDiagnosticsNode</code></td><td>member</td><td>生成 DiagnosticsNode。</td></tr><tr><td><code>debugFillProperties</code></td><td>member</td><td>填充诊断属性。</td></tr></table></section>
+<section class="block"><h2>源码（SDK 原文）</h2>
+<div class="src">mixin Diagnosticable {
+  /// A brief description of this object, usually just the [runtimeType] and the
+  /// [hashCode].
+  ///
+  /// See also:
+  ///
+  ///  * [toString], for a detailed description of the object.
+  String toStringShort() =&gt; describeIdentity(this);
+
+  @override
+  String toString({DiagnosticLevel minLevel = DiagnosticLevel.info}) {
+    String? fullString;
+    assert(() {
+      fullString = toDiagnosticsNode(
+        style: DiagnosticsTreeStyle.singleLine,
+      ).toString(minLevel: minLevel);
+      return true;
+    }());
+    return fullString ?? toStringShort();
+  }
+
+  /// Returns a debug representation of the object that is used by debugging
+  /// tools and by [DiagnosticsNode.toStringDeep].
+  ///
+  /// Leave [name] as null if there is not a meaningful description of the
+  /// relationship between the this node and its parent.
+  ///
+  /// Typically the [style] argument is only specified to indicate an atypical
+  /// relationship between the parent and the node. For example, pass
+  /// [DiagnosticsTreeStyle.offstage] to indicate that a node is offstage.
+  DiagnosticsNode toDiagnosticsNode({String? name, DiagnosticsTreeStyle? style}) {
+    return DiagnosticableNode&lt;Diagnosticable&gt;(name: name, value: this, style: style);
+  }
+
+  /// Add additional properties associated with the node.
+  ///
+  /// {@youtube 560 315 https://www.youtube.com/watch?v=DnC7eT-vh1k}
+  ///
+  /// Use the most specific [DiagnosticsProperty] existing subclass to describe
+  /// each property instead of the [DiagnosticsProperty] base class. There are
+  /// only a small number of [DiagnosticsProperty] subclasses each covering a
+  /// common use case. Consider what values a property is relevant for users
+  /// debugging as users debugging large trees are overloaded with information.
+  /// Common named parameters in [DiagnosticsNode] subclasses help filter when
+  /// and how properties are displayed.
+  ///
+  /// `defaultValue`, `showName`, `showSeparator`, and `level` keep string
+  /// representations of diagnostics terse and hide properties when they are not
+  /// very useful.
+  ///
+  ///  * Use `defaultValue` any time the default value of a property is
+  ///    uninteresting. For example, specify a default value of null any time
+  ///    a property being null does not indicate an error.
+  ///  * Avoid specifying the `level` parameter unless the result you want
+  ///    cannot be achieved by using the `defaultValue` parameter or using
+  ///    the [ObjectFlagProperty] class to conditionally display the property
+  ///    as a flag.
+  ///  * Specify `showName` and `showSeparator` in rare cases where the string
+  ///    output would look clumsy if they were not set.
+  ///    ```dart
+  ///    DiagnosticsProperty&lt;Object&gt;(&#x27;child(3, 4)&#x27;, null, ifNull: &#x27;is null&#x27;, showSeparator: false).toString()
+  ///    ```
+  ///    Shows using `showSeparator` to get output `child(3, 4) is null` which
+  ///    is more polished than `child(3, 4): is null`.
+  ///    ```dart
+  ///    DiagnosticsProperty&lt;IconData&gt;(&#x27;icon&#x27;, icon, ifNull: &#x27;&lt;empty&gt;&#x27;, showName: false).toString()
+  ///    ```
+  ///    Shows using `showName` to omit the property name as in this context the
+  ///    property name does not add useful information.
+  ///
+  /// `ifNull`, `ifEmpty`, `unit`, and `tooltip` make property
+  /// descriptions clearer. The examples in the code sample below illustrate
+  /// good uses of all of these parameters.
+  ///
+  /// ## DiagnosticsProperty subclasses for primitive types
+  ///
+  ///  * [StringProperty], which supports automatically enclosing a [String]
+  ///    value in quotes.
+  ///  * [DoubleProperty], which supports specifying a unit of measurement for
+  ///    a [double] value.
+  ///  * [PercentProperty], which clamps a [double] to between 0 and 1 and
+  ///    formats it as a percentage.
+  ///  * [IntProperty], which supports specifying a unit of measurement for an
+  ///    [int] value.
+  ///  * [FlagProperty], which formats a [bool] value as one or more flags.
+  ///    Depending on the use case it is better to format a bool as
+  ///    `DiagnosticsProperty&lt;bool&gt;` instead of using [FlagProperty] as the
+  ///    output is more verbose but unambiguous.
+  ///
+  /// ## Other important [DiagnosticsProperty] variants
+  ///
+  ///  * [EnumProperty], which provides terse descriptions of enum values
+  ///    working around limitations of the `toString` implementation for Dart
+  ///    enum types.
+  ///  * [IterableProperty], which handles iterable values with display
+  ///    customizable depending on the [DiagnosticsTreeStyle] used.
+  ///  * [ObjectFlagProperty], which provides terse descriptions of whether a
+  ///    property value is present or not. For example, whether an `onClick`
+  ///    callback is specified or an animation is in progress.
+  ///  * [ColorProperty], which must be used if the property value is
+  ///    a [Color] or one of its subclasses.
+  ///  * [IconDataProperty], which must be used if the property value
+  ///    is of type [IconData].
+  ///
+  /// If none of these subclasses apply, use the [DiagnosticsProperty]
+  /// constructor or in rare cases create your own [DiagnosticsProperty]
+  /// subclass as in the case for [TransformProperty] which handles [Matrix4]
+  /// that represent transforms. Generally any property value with a good
+  /// `toString` method implementation works fine using [DiagnosticsProperty]
+  /// directly.
+  ///
+  /// {@tool snippet}
+  ///
+  /// This example shows best practices for implementing [debugFillProperties]
+  /// illustrating use of all common [DiagnosticsProperty] subclasses and all
+  /// common [DiagnosticsProperty] parameters.
+  ///
+  /// ```dart
+  /// class ExampleObject extends ExampleSuperclass {
+  ///
+  ///   // ...various members and properties...
+  ///
+  ///   @override
+  ///   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+  ///     // Always add properties from the base class first.
+  ///     super.debugFillProperties(properties);
+  ///
+  ///     // Omit the property name &#x27;message&#x27; when displaying this String property
+  ///     // as it would just add visual noise.
+  ///     properties.add(StringProperty(&#x27;message&#x27;, message, showName: false));
+  ///
+  ///     properties.add(DoubleProperty(&#x27;stepWidth&#x27;, stepWidth));
+  ///
+  ///     // A scale of 1.0 does nothing so should be hidden.
+  ///     properties.add(DoubleProperty(&#x27;scale&#x27;, scale, defaultValue: 1.0));
+  ///
+  ///     // If the hitTestExtent matches the paintExtent, it is just set to its
+  ///     // default value so is not relevant.
+  ///     properties.add(DoubleProperty(&#x27;hitTestExtent&#x27;, hitTestExtent, defaultValue: paintExtent));
+  ///
+  ///     // maxWidth of double.infinity indicates the width is unconstrained and
+  ///     // so maxWidth has no impact.
+  ///     properties.add(DoubleProperty(&#x27;maxWidth&#x27;, maxWidth, defaultValue: double.infinity));
+  ///
+  ///     // Progress is a value between 0 and 1 or null. Showing it as a
+  ///     // percentage makes the meaning clear enough that the name can be
+  ///     // hidden.
+  ///     properties.add(PercentProperty(
+  ///       &#x27;progress&#x27;,
+  ///       progress,
+  ///       showName: false,
+  ///       ifNull: &#x27;&lt;indeterminate&gt;&#x27;,
+  ///     ));
+  ///
+  ///     // Most text fields have maxLines set to 1.
+  ///     properties.add(IntProperty(&#x27;maxLines&#x27;, maxLines, defaultValue: 1));
+  ///
+  ///     // Specify the unit as otherwise it would be unclear that time is in
+  ///     // milliseconds.
+  ///     properties.add(IntProperty(&#x27;duration&#x27;, duration.inMilliseconds, unit: &#x27;ms&#x27;));
+  ///
+  ///     // Tooltip is used instead of unit for this case as a unit should be a
+  ///     // terse description appropriate to display directly after a number
+  ///     // without a space.
+  ///     properties.add(DoubleProperty(
+  ///       &#x27;device pixel ratio&#x27;,
+  ///       devicePixelRatio,
+  ///       tooltip: &#x27;physical pixels per logical pixel&#x27;,
+  ///     ));
+  ///
+  ///     // Displaying the depth value would be distracting. Instead only display
+  ///     // if the depth value is missing.
+  ///     properties.add(ObjectFlagProperty&lt;int&gt;(&#x27;depth&#x27;, depth, ifNull: &#x27;no depth&#x27;));
+  ///
+  ///     // bool flag that is only shown when the value is true.
+  ///     properties.add(FlagProperty(&#x27;using primary controller&#x27;, value: primary));
+  ///
+  ///     properties.add(FlagProperty(
+  ///       &#x27;isCurrent&#x27;,
+  ///       value: isCurrent,
+  ///       ifTrue: &#x27;active&#x27;,
+  ///       ifFalse: &#x27;inactive&#x27;,
+  ///     ));
+  ///
+  ///     properties.add(DiagnosticsProperty&lt;bool&gt;(&#x27;keepAlive&#x27;, keepAlive));
+  ///
+  ///     // FlagProperty could have also been used in this case.
+  ///     // This option results in the text &quot;obscureText: true&quot; instead
+  ///     // of &quot;obscureText&quot; which is a bit more verbose but a bit clearer.
+  ///     properties.add(DiagnosticsProperty&lt;bool&gt;(&#x27;obscureText&#x27;, obscureText, defaultValue: false));
+  ///
+  ///     properties.add(EnumProperty&lt;TextAlign&gt;(&#x27;textAlign&#x27;, textAlign, defaultValue: null));
+  ///     properties.add(EnumProperty&lt;ImageRepeat&gt;(&#x27;repeat&#x27;, repeat, defaultValue: ImageRepeat.noRepeat));
+  ///
+  ///     // Warn users when the widget is missing but do not show the value.
+  ///     properties.add(ObjectFlagProperty&lt;Widget&gt;(&#x27;widget&#x27;, widget, ifNull: &#x27;no widget&#x27;));
+  ///
+  ///     properties.add(IterableProperty&lt;BoxShadow&gt;(
+  ///       &#x27;boxShadow&#x27;,
+  ///       boxShadow,
+  ///       defaultValue: null,
+  ///       style: style,
+  ///     ));
+  ///
+  ///     // Getting the value of size throws an exception unless hasSize is true.
+  ///     properties.add(DiagnosticsProperty&lt;Size&gt;.lazy(
+  ///       &#x27;size&#x27;,
+  ///       () =&gt; size,
+  ///       description: &#x27;${ hasSize ? size : &quot;MISSING&quot; }&#x27;,
+  ///     ));
+  ///
+  ///     // If the `toString` method for the property value does not provide a
+  ///     // good terse description, write a DiagnosticsProperty subclass as in
+  ///     // the case of TransformProperty which displays a nice debugging view
+  ///     // of a Matrix4 that represents a transform.
+  ///     properties.add(TransformProperty(&#x27;transform&#x27;, transform));
+  ///
+  ///     // If the value class has a good `toString` method, use
+  ///     // DiagnosticsProperty&lt;YourValueType&gt;. Specifying the value type ensures
+  ///     // that debugging tools always know the type of the field and so can
+  ///     // provide the right UI affordances. For example, in this case even
+  ///     // if color is null, a debugging tool still knows the value is a Color
+  ///     // and can display relevant color related UI.
+  ///     properties.add(DiagnosticsProperty&lt;Color&gt;(&#x27;color&#x27;, color));
+  ///
+  ///     // Use a custom description to generate a more terse summary than the
+  ///     // `toString` method on the map class.
+  ///     properties.add(DiagnosticsProperty&lt;Map&lt;Listenable, VoidCallback&gt;&gt;(
+  ///       &#x27;handles&#x27;,
+  ///       handles,
+  ///       description: handles != null
+  ///         ? &#x27;${handles!.length} active client${ handles!.length == 1 ? &quot;&quot; : &quot;s&quot; }&#x27;
+  ///         : null,
+  ///       ifNull: &#x27;no notifications ever received&#x27;,
+  ///       showName: false,
+  ///     ));
+  ///   }
+  /// }
+  /// ```
+  /// {@end-tool}
+  ///
+  /// Used by [toDiagnosticsNode] and [toString].
+  ///
+  /// Do not add values that have lifetime shorter than the object.
+  @protected
+  @mustCallSuper
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {}
+}
+
+/// A base class for providing string and [DiagnosticsNode] debug
+/// representations describing the properties and children of an object.
+///
+/// The string debug representation is generated from the intermediate
+/// [DiagnosticsNode] representation. The [DiagnosticsNode] representation is
+/// also used by debugging tools displaying interactive trees of objects and
+/// properties.
+///
+/// See also:
+///
+///  * [DiagnosticableTreeMixin], a mixin that implements this class.
+///  * [Diagnosticable], which should be used instead of this class to
+///    provide diagnostics for objects without children.</div>
+</section>
+<p class="meta"><a href="index.html">返回索引</a></p>
+</div></body></html>

@@ -1,0 +1,110 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>foundation · FlagsSummary</title><style>
+:root{--bg:#f4f1eb;--card:#fffdf8;--ink:#1c1917;--muted:#57534e;--line:#e4ddd2;--accent:#0f766e;--mono:ui-monospace,Menlo,Consolas,monospace;--sans:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0;font-family:var(--sans);background:var(--bg);color:var(--ink);line-height:1.65}
+.wrap{max-width:980px;margin:0 auto;padding:28px 18px 64px}
+h1{font-size:28px;margin:8px 0}.lead{color:var(--muted)}
+.block{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:18px 0}
+.crumb a{color:var(--accent);text-decoration:none}
+table{width:100%;border-collapse:collapse;font-size:13.5px;background:#fff}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}th{background:#faf6f0}
+pre, .src{background:#1c1917;color:#e7e5e4;border-radius:12px;padding:12px 14px;overflow-x:auto;font-family:var(--mono);font-size:12px;line-height:1.45;white-space:pre}
+.meta{font-size:13px;color:var(--muted)}
+.ann{background:#083344;color:#a5f3fc;padding:8px 12px;border-radius:8px;margin:8px 0;font-size:13.5px}
+code{font-family:var(--mono);background:#f1ebe3;padding:1px 5px;border-radius:4px;font-size:.9em}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}
+.grid a{display:block;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px;text-decoration:none;color:var(--ink);font-size:13px}
+.grid a:hover{border-color:var(--accent);color:var(--accent)}
+.kind{font-size:11px;font-weight:700;color:var(--muted)}
+</style></head><body>
+<div class="wrap">
+<p class="crumb"><a href="index.html">← foundation 类索引</a></p>
+<h1><span class="kind">class</span> FlagsSummary</h1>
+<p class="lead">class `FlagsSummary`，定义于 `diagnostics.dart`。</p>
+<section class="block">
+<h2>元信息</h2>
+<p class="meta">文件：<code>diagnostics.dart</code> · 起始行：L2479 · 约 76 行<br/>
+SDK：<code>/Users/eric/.puro/envs/default/flutter/packages/flutter/lib/src/foundation/diagnostics.dart</code></p>
+<div class="ann">阅读建议：先扫「成员表」建立心智模型，再对照源码看实现；与 widgets/rendering 的关系见文内说明。</div>
+</section>
+<section class="block"><h2>成员与用法</h2><table><tr><th>成员</th><th>类型</th><th>用法说明</th></tr><tr><td><code>lagsSummary</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>value</code></td><td>member</td><td>当前值；ValueNotifier 赋值会 notify。</td></tr><tr><td><code>valueToString</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>join</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>level</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>hidden</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>toJsonMap</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>json</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>_hasNonNullEntry</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>_formattedValues</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>where</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>map</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr></table></section>
+<section class="block"><h2>源码（SDK 原文）</h2>
+<div class="src">class FlagsSummary&lt;T&gt; extends DiagnosticsProperty&lt;Map&lt;String, T?&gt;&gt; {
+  /// Create a summary for multiple properties, indicating whether each of them
+  /// is present (non-null) or absent (null).
+  ///
+  /// The [value], [showName], [showSeparator] and [level] arguments must not be
+  /// null.
+  FlagsSummary(
+    String super.name,
+    Map&lt;String, T?&gt; super.value, {
+    super.ifEmpty,
+    super.showName,
+    super.showSeparator,
+    super.level,
+  });
+
+  @override
+  Map&lt;String, T?&gt; get value =&gt; super.value!;
+
+  @override
+  String valueToString({TextTreeConfiguration? parentConfiguration}) {
+    if (!_hasNonNullEntry() &amp;&amp; ifEmpty != null) {
+      return ifEmpty!;
+    }
+
+    final Iterable&lt;String&gt; formattedValues = _formattedValues();
+    if (parentConfiguration != null &amp;&amp; !parentConfiguration.lineBreakProperties) {
+      // Always display the value as a single line and enclose the iterable
+      // value in brackets to avoid ambiguity.
+      return &#x27;[${formattedValues.join(&#x27;, &#x27;)}]&#x27;;
+    }
+
+    return formattedValues.join(_isSingleLine(style) ? &#x27;, &#x27; : &#x27;\n&#x27;);
+  }
+
+  /// Priority level of the diagnostic used to control which diagnostics should
+  /// be shown and filtered.
+  ///
+  /// If [ifEmpty] is null and the [value] contains no non-null entries, then
+  /// level [DiagnosticLevel.hidden] is returned.
+  @override
+  DiagnosticLevel get level {
+    if (!_hasNonNullEntry() &amp;&amp; ifEmpty == null) {
+      return DiagnosticLevel.hidden;
+    }
+    return super.level;
+  }
+
+  @override
+  Map&lt;String, Object?&gt; toJsonMap(DiagnosticsSerializationDelegate delegate) {
+    final Map&lt;String, Object?&gt; json = super.toJsonMap(delegate);
+    if (value.isNotEmpty) {
+      json[&#x27;values&#x27;] = _formattedValues().toList();
+    }
+    return json;
+  }
+
+  bool _hasNonNullEntry() =&gt; value.values.any((T? o) =&gt; o != null);
+
+  // An iterable of each entry&#x27;s description in [value].
+  //
+  // For a non-null value, its description is its key.
+  //
+  // For a null value, it is omitted unless `includeEmpty` is true and
+  // [ifEntryNull] contains a corresponding description.
+  Iterable&lt;String&gt; _formattedValues() {
+    return value.entries
+        .where((MapEntry&lt;String, T?&gt; entry) =&gt; entry.value != null)
+        .map((MapEntry&lt;String, T?&gt; entry) =&gt; entry.key);
+  }
+}
+
+/// Signature for computing the value of a property.
+///
+/// May throw exception if accessing the property would throw an exception
+/// and callers must handle that case gracefully. For example, accessing a
+/// property may trigger an assert that layout constraints were violated.</div>
+</section>
+<p class="meta"><a href="index.html">返回索引</a></p>
+</div></body></html>

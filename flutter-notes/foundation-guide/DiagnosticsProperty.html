@@ -1,0 +1,374 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>foundation · DiagnosticsProperty</title><style>
+:root{--bg:#f4f1eb;--card:#fffdf8;--ink:#1c1917;--muted:#57534e;--line:#e4ddd2;--accent:#0f766e;--mono:ui-monospace,Menlo,Consolas,monospace;--sans:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0;font-family:var(--sans);background:var(--bg);color:var(--ink);line-height:1.65}
+.wrap{max-width:980px;margin:0 auto;padding:28px 18px 64px}
+h1{font-size:28px;margin:8px 0}.lead{color:var(--muted)}
+.block{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:18px 0}
+.crumb a{color:var(--accent);text-decoration:none}
+table{width:100%;border-collapse:collapse;font-size:13.5px;background:#fff}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}th{background:#faf6f0}
+pre, .src{background:#1c1917;color:#e7e5e4;border-radius:12px;padding:12px 14px;overflow-x:auto;font-family:var(--mono);font-size:12px;line-height:1.45;white-space:pre}
+.meta{font-size:13px;color:var(--muted)}
+.ann{background:#083344;color:#a5f3fc;padding:8px 12px;border-radius:8px;margin:8px 0;font-size:13.5px}
+code{font-family:var(--mono);background:#f1ebe3;padding:1px 5px;border-radius:4px;font-size:.9em}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}
+.grid a{display:block;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px;text-decoration:none;color:var(--ink);font-size:13px}
+.grid a:hover{border-color:var(--accent);color:var(--accent)}
+.kind{font-size:11px;font-weight:700;color:var(--muted)}
+</style></head><body>
+<div class="wrap">
+<p class="crumb"><a href="index.html">← foundation 类索引</a></p>
+<h1><span class="kind">class</span> DiagnosticsProperty</h1>
+<p class="lead">class `DiagnosticsProperty`，定义于 `diagnostics.dart`。</p>
+<section class="block">
+<h2>元信息</h2>
+<p class="meta">文件：<code>diagnostics.dart</code> · 起始行：L2564 · 约 340 行<br/>
+SDK：<code>/Users/eric/.puro/envs/default/flutter/packages/flutter/lib/src/foundation/diagnostics.dart</code></p>
+<div class="ann">阅读建议：先扫「成员表」建立心智模型，再对照源码看实现；与 widgets/rendering 的关系见文内说明。</div>
+</section>
+<section class="block"><h2>成员与用法</h2><table><tr><th>成员</th><th>类型</th><th>用法说明</th></tr><tr><td><code>iagnosticsProperty</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>super</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>lazy</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>_description</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>expandableValue</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>allowWrap</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>allowNameWrap</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>toJsonMap</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>properties</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>getProperties</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>filterProperties</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>json</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>valueToString</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>toStringShort</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>toDescription</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>_addTooltip</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>ifNull</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>ifEmpty</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>tooltip</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>missingIfNull</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>propertyType</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>value</code></td><td>member</td><td>当前值；ValueNotifier 赋值会 notify。</td></tr><tr><td><code>_maybeCacheValue</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>_value</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>_valueComputed</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>_exception</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>exception</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>try</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>defaultValue</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>isInteresting</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>_defaultLevel</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>level</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>error</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>warning</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>fine</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>_computeValue</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>toDiagnosticsNode</code></td><td>member</td><td>生成 DiagnosticsNode。</td></tr><tr><td><code>[]</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>getChildren</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr></table></section>
+<section class="block"><h2>源码（SDK 原文）</h2>
+<div class="src">class DiagnosticsProperty&lt;T&gt; extends DiagnosticsNode {
+  /// Create a diagnostics property.
+  ///
+  /// The [level] argument is just a suggestion and can be overridden if
+  /// something else about the property causes it to have a lower or higher
+  /// level. For example, if the property value is null and [missingIfNull] is
+  /// true, [level] is raised to [DiagnosticLevel.warning].
+  DiagnosticsProperty(
+    String? name,
+    T? value, {
+    String? description,
+    String? ifNull,
+    this.ifEmpty,
+    super.showName,
+    super.showSeparator,
+    this.defaultValue = kNoDefaultValue,
+    this.tooltip,
+    this.missingIfNull = false,
+    super.linePrefix,
+    this.expandableValue = false,
+    this.allowWrap = true,
+    this.allowNameWrap = true,
+    DiagnosticsTreeStyle super.style = DiagnosticsTreeStyle.singleLine,
+    DiagnosticLevel level = DiagnosticLevel.info,
+  }) : _description = description,
+       _valueComputed = true,
+       _value = value,
+       _computeValue = null,
+       ifNull = ifNull ?? (missingIfNull ? &#x27;MISSING&#x27; : null),
+       _defaultLevel = level,
+       super(name: name);
+
+  /// Property with a [value] that is computed only when needed.
+  ///
+  /// Use if computing the property [value] may throw an exception or is
+  /// expensive.
+  ///
+  /// The [level] argument is just a suggestion and can be overridden
+  /// if something else about the property causes it to have a lower or higher
+  /// level. For example, if calling `computeValue` throws an exception, [level]
+  /// will always return [DiagnosticLevel.error].
+  DiagnosticsProperty.lazy(
+    String? name,
+    ComputePropertyValueCallback&lt;T&gt; computeValue, {
+    String? description,
+    String? ifNull,
+    this.ifEmpty,
+    super.showName,
+    super.showSeparator,
+    this.defaultValue = kNoDefaultValue,
+    this.tooltip,
+    this.missingIfNull = false,
+    this.expandableValue = false,
+    this.allowWrap = true,
+    this.allowNameWrap = true,
+    DiagnosticsTreeStyle super.style = DiagnosticsTreeStyle.singleLine,
+    DiagnosticLevel level = DiagnosticLevel.info,
+  }) : assert(defaultValue == kNoDefaultValue || defaultValue is T?),
+       _description = description,
+       _valueComputed = false,
+       _value = null,
+       _computeValue = computeValue,
+       _defaultLevel = level,
+       ifNull = ifNull ?? (missingIfNull ? &#x27;MISSING&#x27; : null),
+       super(name: name);
+
+  final String? _description;
+
+  /// Whether to expose properties and children of the value as properties and
+  /// children.
+  final bool expandableValue;
+
+  @override
+  final bool allowWrap;
+
+  @override
+  final bool allowNameWrap;
+
+  @override
+  Map&lt;String, Object?&gt; toJsonMap(DiagnosticsSerializationDelegate delegate) {
+    final T? v = value;
+    List&lt;Map&lt;String, Object?&gt;&gt;? properties;
+    if (delegate.expandPropertyValues &amp;&amp;
+        delegate.includeProperties &amp;&amp;
+        v is Diagnosticable &amp;&amp;
+        getProperties().isEmpty) {
+      // Exclude children for expanded nodes to avoid cycles.
+      delegate = delegate.copyWith(subtreeDepth: 0, includeProperties: false);
+      properties = DiagnosticsNode.toJsonList(
+        delegate.filterProperties(v.toDiagnosticsNode().getProperties(), this),
+        this,
+        delegate,
+      );
+    }
+    final Map&lt;String, Object?&gt; json = super.toJsonMap(delegate);
+    if (properties != null) {
+      json[&#x27;properties&#x27;] = properties;
+    }
+    if (defaultValue != kNoDefaultValue) {
+      json[&#x27;defaultValue&#x27;] = defaultValue.toString();
+    }
+    if (ifEmpty != null) {
+      json[&#x27;ifEmpty&#x27;] = ifEmpty;
+    }
+    if (ifNull != null) {
+      json[&#x27;ifNull&#x27;] = ifNull;
+    }
+    if (tooltip != null) {
+      json[&#x27;tooltip&#x27;] = tooltip;
+    }
+    json[&#x27;missingIfNull&#x27;] = missingIfNull;
+    if (exception != null) {
+      json[&#x27;exception&#x27;] = exception.toString();
+    }
+    json[&#x27;propertyType&#x27;] = propertyType.toString();
+    json[&#x27;defaultLevel&#x27;] = _defaultLevel.name;
+    if (value is Diagnosticable || value is DiagnosticsNode) {
+      json[&#x27;isDiagnosticableValue&#x27;] = true;
+    }
+    if (v is num) {
+      // TODO(jacob314): Workaround, since JSON.stringify replaces infinity and NaN with null,
+      // https://github.com/flutter/flutter/issues/39937#issuecomment-529558033)
+      json[&#x27;value&#x27;] = v.isFinite ? v : v.toString();
+    }
+    if (value is String || value is bool || value == null) {
+      json[&#x27;value&#x27;] = value;
+    }
+    return json;
+  }
+
+  /// Returns a string representation of the property value.
+  ///
+  /// Subclasses should override this method instead of [toDescription] to
+  /// customize how property values are converted to strings.
+  ///
+  /// Overriding this method ensures that behavior controlling how property
+  /// values are decorated to generate a nice [toDescription] are consistent
+  /// across all implementations. Debugging tools may also choose to use
+  /// [valueToString] directly instead of [toDescription].
+  ///
+  /// `parentConfiguration` specifies how the parent is rendered as text art.
+  /// For example, if the parent places all properties on one line, the value
+  /// of the property should be displayed without line breaks if possible.
+  String valueToString({TextTreeConfiguration? parentConfiguration}) {
+    final T? v = value;
+    // DiagnosticableTree values are shown using the shorter toStringShort()
+    // instead of the longer toString() because the toString() for a
+    // DiagnosticableTree value is likely too large to be useful.
+    return v is DiagnosticableTree ? v.toStringShort() : v.toString();
+  }
+
+  @override
+  String toDescription({TextTreeConfiguration? parentConfiguration}) {
+    if (_description != null) {
+      return _addTooltip(_description);
+    }
+
+    if (exception != null) {
+      return &#x27;EXCEPTION (${exception.runtimeType})&#x27;;
+    }
+
+    if (ifNull != null &amp;&amp; value == null) {
+      return _addTooltip(ifNull!);
+    }
+
+    String result = valueToString(parentConfiguration: parentConfiguration);
+    if (result.isEmpty &amp;&amp; ifEmpty != null) {
+      result = ifEmpty!;
+    }
+    return _addTooltip(result);
+  }
+
+  /// If a [tooltip] is specified, add the tooltip it to the end of `text`
+  /// enclosing it parenthesis to disambiguate the tooltip from the rest of
+  /// the text.
+  String _addTooltip(String text) {
+    return tooltip == null ? text : &#x27;$text ($tooltip)&#x27;;
+  }
+
+  /// Description if the property [value] is null.
+  final String? ifNull;
+
+  /// Description if the property description would otherwise be empty.
+  final String? ifEmpty;
+
+  /// Optional tooltip typically describing the property.
+  ///
+  /// Example tooltip: &#x27;physical pixels per logical pixel&#x27;
+  ///
+  /// If present, the tooltip is added in parenthesis after the raw value when
+  /// generating the string description.
+  final String? tooltip;
+
+  /// Whether a [value] of null causes the property to have [level]
+  /// [DiagnosticLevel.warning] warning that the property is missing a [value].
+  final bool missingIfNull;
+
+  /// The type of the property [value].
+  ///
+  /// This is determined from the type argument `T` used to instantiate the
+  /// [DiagnosticsProperty] class. This means that the type is available even if
+  /// [value] is null, but it also means that the [propertyType] is only as
+  /// accurate as the type provided when invoking the constructor.
+  ///
+  /// Generally, this is only useful for diagnostic tools that should display
+  /// null values in a manner consistent with the property type. For example, a
+  /// tool might display a null [Color] value as an empty rectangle instead of
+  /// the word &quot;null&quot;.
+  Type get propertyType =&gt; T;
+
+  /// Returns the value of the property either from cache or by invoking a
+  /// [ComputePropertyValueCallback].
+  ///
+  /// If an exception is thrown invoking the [ComputePropertyValueCallback],
+  /// [value] returns null and the exception thrown can be found via the
+  /// [exception] property.
+  ///
+  /// See also:
+  ///
+  ///  * [valueToString], which converts the property value to a string.
+  @override
+  T? get value {
+    _maybeCacheValue();
+    return _value;
+  }
+
+  T? _value;
+
+  bool _valueComputed;
+
+  Object? _exception;
+
+  /// Exception thrown if accessing the property [value] threw an exception.
+  ///
+  /// Returns null if computing the property value did not throw an exception.
+  Object? get exception {
+    _maybeCacheValue();
+    return _exception;
+  }
+
+  void _maybeCacheValue() {
+    if (_valueComputed) {
+      return;
+    }
+
+    _valueComputed = true;
+    assert(_computeValue != null);
+    try {
+      _value = _computeValue!();
+    } catch (exception) {
+      // The error is reported to inspector; rethrowing would destroy the
+      // debugging experience.
+      _exception = exception;
+      _value = null;
+    }
+  }
+
+  /// The default value of this property, when it has not been set to a specific
+  /// value.
+  ///
+  /// For most [DiagnosticsProperty] classes, if the [value] of the property
+  /// equals [defaultValue], then the priority [level] of the property is
+  /// downgraded to [DiagnosticLevel.fine] on the basis that the property value
+  /// is uninteresting. This is implemented by [isInteresting].
+  ///
+  /// The [defaultValue] is [kNoDefaultValue] by default. Otherwise it must be of
+  /// type `T?`.
+  final Object? defaultValue;
+
+  /// Whether to consider the property&#x27;s value interesting. When a property is
+  /// uninteresting, its [level] is downgraded to [DiagnosticLevel.fine]
+  /// regardless of the value provided as the constructor&#x27;s `level` argument.
+  bool get isInteresting =&gt; defaultValue == kNoDefaultValue || value != defaultValue;
+
+  final DiagnosticLevel _defaultLevel;
+
+  /// Priority level of the diagnostic used to control which diagnostics should
+  /// be shown and filtered.
+  ///
+  /// The property level defaults to the value specified by the [level]
+  /// constructor argument. The level is raised to [DiagnosticLevel.error] if
+  /// an [exception] was thrown getting the property [value]. The level is
+  /// raised to [DiagnosticLevel.warning] if the property [value] is null and
+  /// the property is not allowed to be null due to [missingIfNull]. The
+  /// priority level is lowered to [DiagnosticLevel.fine] if the property
+  /// [value] equals [defaultValue].
+  @override
+  DiagnosticLevel get level {
+    if (_defaultLevel == DiagnosticLevel.hidden) {
+      return _defaultLevel;
+    }
+
+    if (exception != null) {
+      return DiagnosticLevel.error;
+    }
+
+    if (value == null &amp;&amp; missingIfNull) {
+      return DiagnosticLevel.warning;
+    }
+
+    if (!isInteresting) {
+      return DiagnosticLevel.fine;
+    }
+
+    return _defaultLevel;
+  }
+
+  final ComputePropertyValueCallback&lt;T&gt;? _computeValue;
+
+  @override
+  List&lt;DiagnosticsNode&gt; getProperties() {
+    if (expandableValue) {
+      final T? object = value;
+      if (object is DiagnosticsNode) {
+        return object.getProperties();
+      }
+      if (object is Diagnosticable) {
+        return object.toDiagnosticsNode(style: style).getProperties();
+      }
+    }
+    return const &lt;DiagnosticsNode&gt;[];
+  }
+
+  @override
+  List&lt;DiagnosticsNode&gt; getChildren() {
+    if (expandableValue) {
+      final T? object = value;
+      if (object is DiagnosticsNode) {
+        return object.getChildren();
+      }
+      if (object is Diagnosticable) {
+        return object.toDiagnosticsNode(style: style).getChildren();
+      }
+    }
+    return const &lt;DiagnosticsNode&gt;[];
+  }
+}
+
+/// [DiagnosticsNode] that lazily calls the associated [Diagnosticable] [value]
+/// to implement [getChildren] and [getProperties].</div>
+</section>
+<p class="meta"><a href="index.html">返回索引</a></p>
+</div></body></html>

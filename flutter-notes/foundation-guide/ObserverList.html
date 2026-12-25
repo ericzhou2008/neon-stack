@@ -1,0 +1,115 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>foundation · ObserverList</title><style>
+:root{--bg:#f4f1eb;--card:#fffdf8;--ink:#1c1917;--muted:#57534e;--line:#e4ddd2;--accent:#0f766e;--mono:ui-monospace,Menlo,Consolas,monospace;--sans:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0;font-family:var(--sans);background:var(--bg);color:var(--ink);line-height:1.65}
+.wrap{max-width:980px;margin:0 auto;padding:28px 18px 64px}
+h1{font-size:28px;margin:8px 0}.lead{color:var(--muted)}
+.block{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:18px 0}
+.crumb a{color:var(--accent);text-decoration:none}
+table{width:100%;border-collapse:collapse;font-size:13.5px;background:#fff}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}th{background:#faf6f0}
+pre, .src{background:#1c1917;color:#e7e5e4;border-radius:12px;padding:12px 14px;overflow-x:auto;font-family:var(--mono);font-size:12px;line-height:1.45;white-space:pre}
+.meta{font-size:13px;color:var(--muted)}
+.ann{background:#083344;color:#a5f3fc;padding:8px 12px;border-radius:8px;margin:8px 0;font-size:13.5px}
+code{font-family:var(--mono);background:#f1ebe3;padding:1px 5px;border-radius:4px;font-size:.9em}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}
+.grid a{display:block;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px;text-decoration:none;color:var(--ink);font-size:13px}
+.grid a:hover{border-color:var(--accent);color:var(--accent)}
+.kind{font-size:11px;font-weight:700;color:var(--muted)}
+</style></head><body>
+<div class="wrap">
+<p class="crumb"><a href="index.html">← foundation 类索引</a></p>
+<h1><span class="kind">class</span> ObserverList</h1>
+<p class="lead">适合频繁 add/remove 的监听列表（ChangeNotifier 内部用）。</p>
+<section class="block">
+<h2>元信息</h2>
+<p class="meta">文件：<code>observer_list.dart</code> · 起始行：L27 · 约 81 行<br/>
+SDK：<code>/Users/eric/.puro/envs/default/flutter/packages/flutter/lib/src/foundation/observer_list.dart</code></p>
+<div class="ann">阅读建议：先扫「成员表」建立心智模型，再对照源码看实现；与 widgets/rendering 的关系见文内说明。</div>
+</section>
+<section class="block"><h2>成员与用法</h2><table><tr><th>成员</th><th>类型</th><th>用法说明</th></tr><tr><td><code>add</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>remove</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>clear</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>removed</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>contains</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>addAll</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>iterator</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>isEmpty</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>isNotEmpty</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>toList</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr></table></section>
+<section class="block"><h2>源码（SDK 原文）</h2>
+<div class="src">class ObserverList&lt;T&gt; extends Iterable&lt;T&gt; {
+  final List&lt;T&gt; _list = &lt;T&gt;[];
+  bool _isDirty = false;
+  late final HashSet&lt;T&gt; _set = HashSet&lt;T&gt;();
+
+  /// Adds an item to the end of this list.
+  ///
+  /// This operation has constant time complexity.
+  void add(T item) {
+    _isDirty = true;
+    _list.add(item);
+  }
+
+  /// Removes an item from the list.
+  ///
+  /// This is O(N) in the number of items in the list.
+  ///
+  /// Returns whether the item was present in the list.
+  bool remove(T item) {
+    final bool removed = _list.remove(item);
+    if (removed) {
+      _isDirty = true;
+      _set.clear(); // Clear the set so that we don&#x27;t leak items.
+    }
+    return removed;
+  }
+
+  /// Removes all items from the [ObserverList].
+  void clear() {
+    _isDirty = false;
+    _list.clear();
+    _set.clear();
+  }
+
+  @override
+  bool contains(Object? element) {
+    if (_list.length &lt; 3) {
+      return _list.contains(element);
+    }
+
+    if (_isDirty) {
+      _set.addAll(_list);
+      _isDirty = false;
+    }
+
+    return _set.contains(element);
+  }
+
+  @override
+  Iterator&lt;T&gt; get iterator =&gt; _list.iterator;
+
+  @override
+  bool get isEmpty =&gt; _list.isEmpty;
+
+  @override
+  bool get isNotEmpty =&gt; _list.isNotEmpty;
+
+  /// Creates a List containing the elements of the [ObserverList].
+  ///
+  /// Overrides the default implementation of the [Iterable] to reduce number
+  /// of allocations.
+  @override
+  List&lt;T&gt; toList({bool growable = true}) {
+    return _list.toList(growable: growable);
+  }
+}
+
+/// A list optimized for the observer pattern, but for larger numbers of observers.
+///
+/// For small numbers of observers (e.g. less than 10), use [ObserverList] instead.
+///
+/// The iteration semantics of the this class are slightly different from
+/// [ObserverList]. This class will only return an item once in the [iterator],
+/// no matter how many times it was added, although it does require that an item
+/// be removed as many times as it was added for it to stop appearing in the
+/// [iterator]. It will return them in the order the first instance of an item
+/// was originally added.
+///
+/// See also:
+///
+///  * [ObserverList] for a list that is fast for small numbers of observers.</div>
+</section>
+<p class="meta"><a href="index.html">返回索引</a></p>
+</div></body></html>

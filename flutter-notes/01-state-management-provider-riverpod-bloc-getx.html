@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Flutter 状态管理对比：Provider · Riverpod · Bloc · GetX</title>
+<style>
+:root{--bg:#f4f1eb;--card:#fffdf8;--ink:#1c1917;--muted:#57534e;--line:#e4ddd2;--p:#0e7490;--r:#be185d;--b:#1d4ed8;--g:#b45309;--accent:#0f766e;--shadow:0 12px 32px rgba(28,25,23,.07);--mono:ui-monospace,Menlo,Consolas,monospace;--sans:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;--nav:230px}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font-family:var(--sans);color:var(--ink);line-height:1.7;background:radial-gradient(circle at 10% 0,#cffafe,transparent 30%),radial-gradient(circle at 90% 5%,#fce7f3,transparent 28%),var(--bg)}
+.main{max-width:1000px;margin:0 auto;padding:36px 24px 100px;width:calc(100% - var(--nav) - 20px)}
+@media(max-width:1100px){.main{width:100%;padding-right:72px}}
+h1{font-size:clamp(26px,4vw,38px);margin:8px 0 12px;letter-spacing:-.02em}
+h2{font-size:22px;margin:0 0 12px;padding-bottom:8px;border-bottom:2px solid var(--line)}
+h3{font-size:17px;margin:22px 0 10px}h4{margin:14px 0 8px;font-size:15px}
+.tag{font-size:12px;font-weight:800;letter-spacing:.08em;color:var(--accent);text-transform:uppercase}
+.lead{color:var(--muted);font-size:16px;max-width:48em}
+.block{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px 20px;margin:28px 0;box-shadow:var(--shadow)}
+table{width:100%;border-collapse:collapse;font-size:13.5px;background:#fff;margin:10px 0}
+th,td{border:1px solid var(--line);padding:8px 10px;vertical-align:top;text-align:left}
+th{background:#faf6f0}
+code{font-family:var(--mono);font-size:.9em;background:#f1ebe3;padding:1px 5px;border-radius:5px}
+pre{background:#1c1917;color:#f5f5f4;border-radius:12px;padding:14px 16px;overflow-x:auto;font-family:var(--mono);font-size:12.5px;line-height:1.55}
+.chip{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;color:#fff;margin-right:4px}
+.chip.p{background:var(--p)}.chip.r{background:var(--r)}.chip.b{background:var(--b)}.chip.g{background:var(--g)}
+.side{position:fixed;right:12px;top:50%;transform:translateY(-50%);width:var(--nav);max-height:86vh;overflow:auto;background:rgba(255,253,248,.94);backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:16px;padding:12px 10px;box-shadow:var(--shadow);z-index:40}
+.side .t{font-size:11px;font-weight:800;color:var(--muted);letter-spacing:.06em;padding:2px 8px 8px;text-transform:uppercase}
+.side a{display:block;text-decoration:none;color:var(--ink);font-size:12.5px;padding:7px 10px;border-radius:10px;border-left:3px solid transparent;margin:2px 0}
+.side a:hover{background:#ecfeff;color:var(--p);border-left-color:var(--p)}
+.side a.sub{padding-left:16px;font-size:12px;color:var(--muted)}
+.fab{display:none;position:fixed;right:14px;bottom:18px;z-index:50;width:48px;height:48px;border:none;border-radius:50%;background:var(--accent);color:#fff;font-weight:800;box-shadow:var(--shadow)}
+@media(max-width:1100px){.side{display:none;top:auto;bottom:76px;transform:none;right:10px;width:min(260px,calc(100vw - 24px));max-height:60vh}.side.open{display:block}.fab{display:block}}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+@media(max-width:900px){.grid4{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.grid4{grid-template-columns:1fr}}
+.card{border:1px solid var(--line);border-radius:12px;padding:12px;background:#fff;font-size:13.5px}
+.plain{background:#fff;border-left:4px solid var(--accent);padding:12px 14px;border-radius:0 12px 12px 0;margin:12px 0}
+.diagram{overflow-x:auto;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;font-family:var(--mono);font-size:12px;white-space:pre;line-height:1.45;margin:10px 0}
+footer{text-align:center;color:var(--muted);font-size:12px;margin-top:16px}
+</style></head><body>
+<button class="fab" id="fab" type="button">目录</button>
+<nav class="side" id="side">
+<div class="t">快速定位</div>
+<a href="#overview">总对比</a>
+<a href="#when">怎么选</a>
+<a href="#provider">Provider</a>
+<a class="sub" href="#p-api">常用 API 与示例</a>
+<a href="#riverpod">Riverpod</a>
+<a class="sub" href="#r-api">常用 API 与示例</a>
+<a href="#bloc">Bloc / Cubit</a>
+<a class="sub" href="#b-api">常用 API 与示例</a>
+<a href="#getx">GetX</a>
+<a class="sub" href="#g-api">常用 API 与示例</a>
+<a href="#same">同一需求四写法</a>
+<a href="#pitfalls">坑点对照</a>
+</nav>
+<main class="main">
+<header>
+<div class="navrow" style="display:flex;flex-wrap:wrap;gap:8px;margin:12px 0">
+<a href="tutorial-beginner.html" style="text-decoration:none;color:#1c1917;background:#fff;border:1px solid #e4ddd2;border-radius:999px;padding:7px 12px;font-size:13px">初级教程</a>
+<a href="tutorial-intermediate.html" style="text-decoration:none;color:#1c1917;background:#fff;border:1px solid #e4ddd2;border-radius:999px;padding:7px 12px;font-size:13px">进阶教程</a>
+<a href="tutorial-advanced.html" style="text-decoration:none;color:#1c1917;background:#fff;border:1px solid #e4ddd2;border-radius:999px;padding:7px 12px;font-size:13px">高级教程</a>
+<a href="index.html" style="text-decoration:none;color:#0f766e;background:#ecfdf5;border:1px solid #99f6e4;border-radius:999px;padding:7px 12px;font-size:13px">笔记首页</a>
+</div>
+
+<div class="tag">State Management · 本地速查手册</div>
+<h1>Provider · Riverpod · Bloc · GetX 深度对比</h1>
+<p class="lead">把四个主流库的原理、取数/更新路径、常用 API 与可复制示例放在一页。右侧可快速跳转。</p>
+</header>
+
+<section class="block" id="overview">
+<h2>1. 一图看懂差异</h2>
+<div class="grid4">
+<div class="card"><span class="chip p">Provider</span><br/><strong>InheritedWidget 语法糖</strong><br/>靠 BuildContext 向上找；ChangeNotifier 通知重建。</div>
+<div class="card"><span class="chip r">Riverpod</span><br/><strong>编译期友好的依赖图</strong><br/>ProviderScope + ref；不绑死 context 查找。</div>
+<div class="card"><span class="chip b">Bloc</span><br/><strong>事件驱动 / 可预测流</strong><br/>Event→Bloc→State；Cubit 是简化版。</div>
+<div class="card"><span class="chip g">GetX</span><br/><strong>响应式 + 路由 + DI 全家桶</strong><br/>.obs / Obx / Get.put；侵入式但快。</div>
+</div>
+<table>
+<tr><th>维度</th><th>Provider</th><th>Riverpod</th><th>Bloc</th><th>GetX</th></tr>
+<tr><td>学习曲线</td><td>低</td><td>中</td><td>中高</td><td>低～中（概念多）</td></tr>
+<tr><td>与 Flutter 贴合</td><td>最贴（官方推荐路径之一）</td><td>很贴（同一作者演进）</td><td>贴（显式流）</td><td>自建体系，偏离原生多</td></tr>
+<tr><td>取数</td><td>context.watch/read</td><td>ref.watch/read</td><td>context.watch&lt;Bloc&gt; / BlocBuilder</td><td>Get.find / controller.obs</td></tr>
+<tr><td>更新</td><td>notifyListeners / 换 value</td><td>改 notifier.state / invalidate</td><td>add(Event) / emit</td><td>改 .value / update()</td></tr>
+<tr><td>测试</td><td>中</td><td>强（Container）</td><td>很强（bloc_test）</td><td>中（耦合多时变难）</td></tr>
+<tr><td>样板代码</td><td>少</td><td>中（Notifier 后更清晰）</td><td>偏多</td><td>少</td></tr>
+<tr><td>副作用/导航</td><td>需自管</td><td>ref.listen</td><td>BlocListener / Cubit 监听</td><td>内置 Snackbar/路由</td></tr>
+<tr><td>适合</td><td>中小应用、渐进引入</td><td>中大型、要可测依赖图</td><td>复杂业务流、团队规范</td><td>要快出活、全栈一体</td></tr>
+</table>
+</section>
+
+<section class="block" id="when">
+<h2>2. 怎么选（实用建议）</h2>
+<ul>
+<li>只要「 Inherited + ChangeNotifier」且团队熟 Flutter：优先 <strong>Provider</strong> 或直接上 <strong>Riverpod</strong>。</li>
+<li>要强测试、跨页面依赖、异步链路清晰：<strong>Riverpod</strong>。</li>
+<li>事件溯源、复杂状态机、多人协作统一事件命名：<strong>Bloc</strong>。</li>
+<li>个人项目追求速度、接受 GetX 约定：<strong>GetX</strong>（大团队需评估可维护性）。</li>
+</ul>
+<div class="diagram">数据流对比（简化）
+
+Provider:   UI --watch--&gt; ChangeNotifier --notifyListeners--&gt; UI rebuild
+Riverpod:   UI --ref.watch--&gt; ProviderState --notify--&gt; UI；依赖自动链式重算
+Bloc:       UI --add(Event)--&gt; Bloc.mapEventToState/on&lt;E&gt; --emit(State)--&gt; UI
+GetX:       UI --Obx--&gt; Rx 变量；赋值 .value 触发 Obx 重建
+</div>
+</section>
+
+<section class="block" id="provider">
+<h2>3. <span class="chip p">Provider</span> 原理与常用方法</h2>
+<p><strong>原理：</strong>在树上插入 InheritedProvider；后代通过 context 依赖它。Listenable（如 ChangeNotifier）一 <code>notifyListeners</code>，依赖的 Element 被标脏重建。</p>
+<div class="diagram">MultiProvider / ChangeNotifierProvider
+        └─ InheritedProvider&lt;T&gt;（内部 InheritedWidget）
+              ├─ create / update / dispose
+              └─ 监听 Listenable → markNeedsBuild 依赖者
+</div>
+<h3 id="p-api">3.1 API 表 + 示例</h3>
+<table>
+<tr><th>API</th><th>用途</th><th>示例</th></tr>
+<tr><td><code>Provider&lt;T&gt;(create:)</code></td><td>提供普通对象</td><td><pre>Provider(create: (_) =&gt; Api())</pre></td></tr>
+<tr><td><code>ChangeNotifierProvider</code></td><td>提供 CN 并自动 listen/dispose</td><td><pre>ChangeNotifierProvider(create: (_) =&gt; Cart())</pre></td></tr>
+<tr><td><code>ValueListenableProvider</code></td><td>听 ValueNotifier</td><td><pre>ValueListenableProvider&lt;int&gt;.value(value: vn)</pre></td></tr>
+<tr><td><code>FutureProvider</code></td><td>一次性 Future</td><td><pre>FutureProvider(create: (_) =&gt; fetch())</pre></td></tr>
+<tr><td><code>StreamProvider</code></td><td>暴露 Stream 快照</td><td><pre>StreamProvider(create: (_) =&gt; ticks())</pre></td></tr>
+<tr><td><code>ListenableProvider</code></td><td>任意 Listenable</td><td><pre>ListenableProvider(create: (_) =&gt; anim)</pre></td></tr>
+<tr><td><code>MultiProvider</code></td><td>合并避免嵌套</td><td><pre>MultiProvider(providers:[...], child:App())</pre></td></tr>
+<tr><td><code>ProxyProvider</code></td><td>依赖其它 T 创建 R</td><td><pre>ProxyProvider&lt;Api,Repo&gt;(update:(_,api,__)=>Repo(api))</pre></td></tr>
+<tr><td><code>context.watch&lt;T&gt;()</code></td><td>build 内订阅</td><td><pre>final c = context.watch&lt;Cart&gt;();</pre></td></tr>
+<tr><td><code>context.read&lt;T&gt;()</code></td><td>不订阅，回调里用</td><td><pre>onPressed: () =&gt; context.read&lt;Cart&gt;().add()</pre></td></tr>
+<tr><td><code>context.select&lt;T,R&gt;(f)</code></td><td>细粒度订阅</td><td><pre>context.select&lt;Cart,int&gt;((c)=&gt;c.count)</pre></td></tr>
+<tr><td><code>Provider.of&lt;T&gt;(context, listen:)</code></td><td>老 API</td><td><pre>Provider.of&lt;Cart&gt;(context, listen:false)</pre></td></tr>
+<tr><td><code>Consumer&lt;T&gt;</code></td><td>局部重建</td><td><pre>Consumer&lt;Cart&gt;(builder:(ctx,c,_) =&gt; Text('${c.n}'))</pre></td></tr>
+<tr><td><code>Consumer2/3/…</code></td><td>同时听多个</td><td><pre>Consumer2&lt;A,B&gt;(builder:(c,a,b,_) =&gt; …)</pre></td></tr>
+<tr><td><code>Selector&lt;T,R&gt;</code></td><td>selector + ==</td><td><pre>Selector&lt;Cart,int&gt;(selector:(_,c)=&gt;c.n, builder:…)</pre></td></tr>
+<tr><td><code>builder: / child:</code></td><td>child 不随值重建</td><td><pre>Consumer(builder:…, child: const Logo())</pre></td></tr>
+<tr><td><code>dispose:</code> / <code>lazy:</code></td><td>销毁 / 惰性创建</td><td><pre>ChangeNotifierProvider(create:…, lazy:false)</pre></td></tr>
+</table>
+<pre>class Cart extends ChangeNotifier {
+  int n = 0;
+  void add() { n++; notifyListeners(); }
+}
+
+void main() =&gt; runApp(
+  ChangeNotifierProvider(create: (_) =&gt; Cart(), child: MyApp()),
+);
+
+// 获取
+final n = context.watch&lt;Cart&gt;().n;
+// 更新
+context.read&lt;Cart&gt;().add();
+</pre>
+</section>
+
+<section class="block" id="riverpod">
+<h2>4. <span class="chip r">Riverpod</span> 原理与常用方法</h2>
+<p><strong>原理：</strong><code>ProviderScope</code> 持有 <code>ProviderContainer</code>。每个 provider 是依赖图上的节点；<code>ref.watch</code> 建边，上游变更则下游失效重算并通知监听 UI。</p>
+<h3 id="r-api">4.1 API 表 + 示例</h3>
+<table>
+<tr><th>API</th><th>用途</th><th>示例</th></tr>
+<tr><td><code>ProviderScope</code></td><td>App 根必须包</td><td><pre>runApp(ProviderScope(child: App()))</pre></td></tr>
+<tr><td><code>Provider</code></td><td>只读 / 服务</td><td><pre>final apiProvider = Provider((ref)=&gt;Api());</pre></td></tr>
+<tr><td><code>StateProvider</code></td><td>简单可写状态</td><td><pre>final nProvider = StateProvider((ref)=&gt;0);</pre></td></tr>
+<tr><td><code>NotifierProvider</code></td><td>推荐：Notifier 类</td><td><pre>NotifierProvider&lt;C,int&gt;(C.new)</pre></td></tr>
+<tr><td><code>AsyncNotifierProvider</code></td><td>异步 Notifier</td><td><pre>AsyncNotifierProvider(UserN.new)</pre></td></tr>
+<tr><td><code>FutureProvider</code></td><td>缓存 Future</td><td><pre>FutureProvider((ref) async =&gt; fetch())</pre></td></tr>
+<tr><td><code>StreamProvider</code></td><td>缓存 Stream</td><td><pre>StreamProvider((ref)=&gt; ticks())</pre></td></tr>
+<tr><td><code>StateNotifierProvider</code></td><td>旧 API，仍常见</td><td><pre>StateNotifierProvider((ref)=&gt;Ctrl())</pre></td></tr>
+<tr><td><code>ChangeNotifierProvider</code></td><td>兼容 CN</td><td><pre>ChangeNotifierProvider((ref)=&gt;Cart())</pre></td></tr>
+<tr><td><code>.family</code></td><td>参数化</td><td><pre>final u = FutureProvider.family&lt;User,String&gt;((ref,id)=&gt;…)</pre></td></tr>
+<tr><td><code>.autoDispose</code></td><td>无人听销毁</td><td><pre>FutureProvider.autoDispose(…)</pre></td></tr>
+<tr><td><code>ref.watch</code></td><td>订阅</td><td><pre>final n = ref.watch(nProvider);</pre></td></tr>
+<tr><td><code>ref.watch(p.select(…))</code></td><td>细粒度</td><td><pre>ref.watch(cartProvider.select((c)=&gt;c.n))</pre></td></tr>
+<tr><td><code>ref.read</code></td><td>不订阅</td><td><pre>ref.read(nProvider.notifier).state++</pre></td></tr>
+<tr><td><code>ref.listen</code></td><td>副作用</td><td><pre>ref.listen(p,(prev,next){…})</pre></td></tr>
+<tr><td><code>ref.invalidate</code></td><td>丢弃重建</td><td><pre>ref.invalidate(userProvider)</pre></td></tr>
+<tr><td><code>ref.refresh</code></td><td>立刻刷新</td><td><pre>ref.refresh(userProvider)</pre></td></tr>
+<tr><td><code>ref.onDispose</code></td><td>清理</td><td><pre>ref.onDispose(sub.cancel)</pre></td></tr>
+<tr><td><code>ref.keepAlive</code></td><td>保活 autoDispose</td><td><pre>ref.keepAlive()</pre></td></tr>
+<tr><td><code>ConsumerWidget</code></td><td>带 WidgetRef</td><td><pre>class A extends ConsumerWidget {…}</pre></td></tr>
+<tr><td><code>Consumer</code></td><td>局部</td><td><pre>Consumer(builder:(c,ref,_){…})</pre></td></tr>
+<tr><td><code>ConsumerStatefulWidget</code></td><td>有 State + ref</td><td><pre>class S extends ConsumerStatefulWidget</pre></td></tr>
+<tr><td><code>ProviderContainer</code></td><td>测试/非 UI 读</td><td><pre>final c=ProviderContainer(); c.read(p);</pre></td></tr>
+<tr><td><code>overrideWith</code></td><td>测试替换</td><td><pre>ProviderScope(overrides:[p.overrideWith(…)])</pre></td></tr>
+</table>
+<pre>final counterProvider = NotifierProvider&lt;Counter, int&gt;(Counter.new);
+class Counter extends Notifier&lt;int&gt; {
+  @override int build() =&gt; 0;
+  void inc() =&gt; state++;
+}
+class Page extends ConsumerWidget {
+  @override
+  Widget build(context, ref) {
+    final n = ref.watch(counterProvider);
+    return TextButton(
+      onPressed: () =&gt; ref.read(counterProvider.notifier).inc(),
+      child: Text('$n'),
+    );
+  }
+}
+</pre>
+</section>
+
+<section class="block" id="bloc">
+<h2>5. <span class="chip b">Bloc / Cubit</span> 原理与常用方法</h2>
+<p><strong>原理：</strong>UI 派发 <code>Event</code>（或 Cubit 直接调方法），业务在 Bloc 内纯转换，通过 <code>emit(State)</code> 推新状态；UI 用 <code>BlocBuilder</code> / <code>context.watch</code> 重建。强调单向数据流与可测试转换。</p>
+<div class="diagram">Cubit:   UI.method() → Cubit.emit(state) → BlocBuilder
+Bloc:    UI.add(Event) → on&lt;Event&gt;((e,emit){…}) → emit(State) → UI
+</div>
+<h3 id="b-api">5.1 API 表 + 示例</h3>
+<table>
+<tr><th>API</th><th>用途</th><th>示例</th></tr>
+<tr><td><code>Cubit&lt;State&gt;</code></td><td>无 Event 的简化 Bloc</td><td><pre>class C extends Cubit&lt;int&gt;{C():super(0); void inc()=&gt;emit(state+1);}</pre></td></tr>
+<tr><td><code>Bloc&lt;E,S&gt;</code></td><td>事件→状态</td><td><pre>class B extends Bloc&lt;E,S&gt;{B():super(S0){on&lt;Inc&gt;((e,emit)=&gt;emit(…));}}</pre></td></tr>
+<tr><td><code>emit(state)</code></td><td>推送新状态（同步队列）</td><td><pre>emit(state.copyWith(n:1))</pre></td></tr>
+<tr><td><code>add(event)</code></td><td>向 Bloc 投递事件</td><td><pre>context.read&lt;CounterBloc&gt;().add(Inc())</pre></td></tr>
+<tr><td><code>on&lt;E&gt;(handler,{transformer})</code></td><td>注册事件处理</td><td><pre>on&lt;Search&gt;(_onSearch, transformer: debounce())</pre></td></tr>
+<tr><td><code>BlocProvider</code></td><td>注入 Bloc/Cubit</td><td><pre>BlocProvider(create:(_) =&gt; CounterCubit(), child:…)</pre></td></tr>
+<tr><td><code>MultiBlocProvider</code></td><td>多个</td><td><pre>MultiBlocProvider(providers:[…], child:…)</pre></td></tr>
+<tr><td><code>RepositoryProvider</code></td><td>注入仓库</td><td><pre>RepositoryProvider(create:(_) =&gt; Repo())</pre></td></tr>
+<tr><td><code>BlocBuilder&lt;B,S&gt;</code></td><td>按状态建 UI</td><td><pre>BlocBuilder&lt;C,int&gt;(builder:(c,s)=&gt;Text('$s'))</pre></td></tr>
+<tr><td><code>BlocSelector&lt;B,S,T&gt;</code></td><td>选子集</td><td><pre>BlocSelector&lt;B,S,int&gt;(selector:(s)=&gt;s.n, builder:…)</pre></td></tr>
+<tr><td><code>BlocConsumer</code></td><td>builder+listener</td><td><pre>BlocConsumer&lt;B,S&gt;(listener:…, builder:…)</pre></td></tr>
+<tr><td><code>BlocListener</code></td><td>只副作用</td><td><pre>BlocListener&lt;B,S&gt;(listener:(c,s){…}, child:…)</pre></td></tr>
+<tr><td><code>MultiBlocListener</code></td><td>多个 listener</td><td><pre>MultiBlocListener(listeners:[…], child:…)</pre></td></tr>
+<tr><td><code>BlocProvider.value</code></td><td>已有实例下传</td><td><pre>BlocProvider.value(value: bloc, child:…)</pre></td></tr>
+<tr><td><code>context.read&lt;B&gt;()</code></td><td>取 bloc 不订阅</td><td><pre>context.read&lt;CounterCubit&gt;().inc()</pre></td></tr>
+<tr><td><code>context.watch&lt;B&gt;()</code></td><td>订阅 bloc（较少直接用）</td><td><pre>context.watch&lt;CounterCubit&gt;().state</pre></td></tr>
+<tr><td><code>context.select</code></td><td>细粒度</td><td><pre>context.select&lt;C,int&gt;((c)=&gt;c.state)</pre></td></tr>
+<tr><td><code>BlocObserver</code></td><td>全局日志/监控</td><td><pre>Bloc.observer = AppObserver();</pre></td></tr>
+<tr><td><code>HydratedBloc / hydrated</code></td><td>状态持久化插件</td><td><pre>class C extends HydratedCubit&lt;…&gt;</pre></td></tr>
+<tr><td><code>bloc_test</code></td><td>测试工具</td><td><pre>blocTest('inc', build:()=&gt;C(), act:(c)=&gt;c.inc(), expect:()=&gt;[1])</pre></td></tr>
+<tr><td><code>stream</code> / <code>state</code> / <code>isClosed</code></td><td>当前状态与流</td><td><pre>cubit.stream.listen(…); cubit.close();</pre></td></tr>
+<tr><td><code>Transformer</code>（concurrent/droppable/restartable/sequential）</td><td>事件并发策略</td><td><pre>on&lt;E&gt;(h, transformer: droppable())</pre></td></tr>
+</table>
+<pre>class CounterCubit extends Cubit&lt;int&gt; {
+  CounterCubit() : super(0);
+  void inc() =&gt; emit(state + 1);
+}
+
+BlocProvider(
+  create: (_) =&gt; CounterCubit(),
+  child: BlocBuilder&lt;CounterCubit, int&gt;(
+    builder: (context, state) =&gt; TextButton(
+      onPressed: () =&gt; context.read&lt;CounterCubit&gt;().inc(),
+      child: Text('$state'),
+    ),
+  ),
+);
+</pre>
+<pre>// Bloc 事件版
+sealed class CounterEvent {}
+class Inc extends CounterEvent {}
+class CounterBloc extends Bloc&lt;CounterEvent, int&gt; {
+  CounterBloc() : super(0) {
+    on&lt;Inc&gt;((e, emit) =&gt; emit(state + 1));
+  }
+}
+</pre>
+</section>
+
+<section class="block" id="getx">
+<h2>6. <span class="chip g">GetX</span> 原理与常用方法</h2>
+<p><strong>原理：</strong>三块合一——<strong>状态</strong>（Rx / GetBuilder）、<strong>依赖注入</strong>（Get.put/find）、<strong>路由</strong>（Get.to）。Rx 变量通过流/订阅通知 <code>Obx</code> 局部刷新；Controller 常搭配生命周期 <code>onInit/onClose</code>。</p>
+<div class="plain">注意：GetX 很全能，但也更容易「全局单例 + 隐式依赖」。团队项目请约定目录与销毁时机。</div>
+<h3 id="g-api">6.1 API 表 + 示例</h3>
+<table>
+<tr><th>API</th><th>用途</th><th>示例</th></tr>
+<tr><td><code>GetxController</code></td><td>控制器基类</td><td><pre>class C extends GetxController {…}</pre></td></tr>
+<tr><td><code>.obs</code> / <code>Rx&lt;T&gt;</code></td><td>响应式变量</td><td><pre>final n = 0.obs;</pre></td></tr>
+<tr><td><code>Obx(() =&gt; …)</code></td><td>自动追踪 .obs 重建</td><td><pre>Obx(() =&gt; Text('${c.n}'))</pre></td></tr>
+<tr><td><code>GetBuilder&lt;C&gt;</code></td><td>手动 update 刷新</td><td><pre>GetBuilder&lt;C&gt;(builder:(c)=&gt;Text('${c.n}'))</pre></td></tr>
+<tr><td><code>update(['id'])</code></td><td>通知 GetBuilder</td><td><pre>n++; update();</pre></td></tr>
+<tr><td><code>n.value</code> / <code>n++</code></td><td>读写 Rx</td><td><pre>c.n.value++; // 或 c.n++</pre></td></tr>
+<tr><td><code>ever / once / debounce / interval</code></td><td>Worker 监听 Rx</td><td><pre>ever(n, (v)=&gt;print(v));</pre></td></tr>
+<tr><td><code>Get.put(C())</code></td><td>注入并创建</td><td><pre>Get.put(CounterCtrl());</pre></td></tr>
+<tr><td><code>Get.lazyPut(() =&gt; C())</code></td><td>惰性注入</td><td><pre>Get.lazyPut(() =&gt; Api());</pre></td></tr>
+<tr><td><code>Get.putAsync</code></td><td>异步注入</td><td><pre>await Get.putAsync(() async =&gt; await C.create());</pre></td></tr>
+<tr><td><code>Get.create(() =&gt; C())</code></td><td>每次 find 新实例</td><td><pre>Get.create(() =&gt; TempCtrl());</pre></td></tr>
+<tr><td><code>Get.find&lt;C&gt;()</code></td><td>取实例</td><td><pre>final c = Get.find&lt;CounterCtrl&gt;();</pre></td></tr>
+<tr><td><code>Get.delete&lt;C&gt;()</code></td><td>删除</td><td><pre>Get.delete&lt;CounterCtrl&gt;();</pre></td></tr>
+<tr><td><code>Bindings</code> / <code>GetPage</code></td><td>路由级注入</td><td><pre>GetPage(name:'/h', page:()=&gt;H(), binding:B())</pre></td></tr>
+<tr><td><code>Get.to / off / offAll</code></td><td>导航</td><td><pre>Get.to(() =&gt; NextPage());</pre></td></tr>
+<tr><td><code>Get.toNamed / parameters / arguments</code></td><td>命名路由</td><td><pre>Get.toNamed('/u', arguments: id);</pre></td></tr>
+<tr><td><code>Get.back</code></td><td>返回</td><td><pre>Get.back(result: true);</pre></td></tr>
+<tr><td><code>Get.snackbar / defaultDialog / bottomSheet</code></td><td>UI 反馈</td><td><pre>Get.snackbar('ok','saved');</pre></td></tr>
+<tr><td><code>GetMaterialApp</code></td><td>替换 MaterialApp</td><td><pre>GetMaterialApp(home: Home())</pre></td></tr>
+<tr><td><code>onInit / onReady / onClose</code></td><td>生命周期</td><td><pre>@override void onClose(){…; super.onClose();}</pre></td></tr>
+<tr><td><code>GetxService</code></td><td>常驻服务</td><td><pre>class S extends GetxService</pre></td></tr>
+<tr><td><code>GetBuilder / Obx / GetX&lt;C&gt;</code></td><td>三种刷新策略</td><td><pre>GetX&lt;C&gt;(builder:(c)=&gt;Text('${c.n}'))</pre></td></tr>
+<tr><td><code>RxList / RxMap / RxSet</code></td><td>集合响应式</td><td><pre>final items = &lt;String&gt;[].obs; items.add('a');</pre></td></tr>
+</table>
+<pre>class CounterCtrl extends GetxController {
+  final n = 0.obs;
+  void inc() =&gt; n.value++;
+}
+
+// 注入（可在 Binding 或页面）
+Get.put(CounterCtrl());
+
+Obx(() {
+  final c = Get.find&lt;CounterCtrl&gt;();
+  return TextButton(
+    onPressed: c.inc,
+    child: Text('${c.n}'),
+  );
+});
+</pre>
+</section>
+
+<section class="block" id="same">
+<h2>7. 同一需求四种写法：计数器 +1</h2>
+<table>
+<tr><th>库</th><th>定义</th><th>读</th><th>写</th></tr>
+<tr>
+<td>Provider</td>
+<td><code>class C with ChangeNotifier { int n=0; void inc(){n++;notifyListeners();}}</code></td>
+<td><code>context.watch&lt;C&gt;().n</code></td>
+<td><code>context.read&lt;C&gt;().inc()</code></td>
+</tr>
+<tr>
+<td>Riverpod</td>
+<td><code>class C extends Notifier&lt;int&gt;{int build()=&gt;0; void inc()=&gt;state++;}</code></td>
+<td><code>ref.watch(p)</code></td>
+<td><code>ref.read(p.notifier).inc()</code></td>
+</tr>
+<tr>
+<td>Bloc</td>
+<td><code>class C extends Cubit&lt;int&gt;{C():super(0); void inc()=&gt;emit(state+1);}</code></td>
+<td><code>BlocBuilder / context.watch</code></td>
+<td><code>context.read&lt;C&gt;().inc()</code></td>
+</tr>
+<tr>
+<td>GetX</td>
+<td><code>class C extends GetxController{final n=0.obs; void inc()=&gt;n++;}</code></td>
+<td><code>Obx(()=&gt;Text('${c.n}'))</code></td>
+<td><code>c.inc()</code></td>
+</tr>
+</table>
+</section>
+
+<section class="block" id="pitfalls">
+<h2>8. 坑点对照</h2>
+<ul>
+<li><strong>Provider：</strong>build 里用 read 再指望自动更新 → 不会；回调里 watch → 断言失败。</li>
+<li><strong>Riverpod：</strong>忘记根上 ProviderScope；在 build 外滥用 watch；autoDispose 后仍持有旧 ref 逻辑。</li>
+<li><strong>Bloc：</strong>在 handler 里对已关闭 bloc emit；把重逻辑放 UI；Event 可变导致难测。</li>
+<li><strong>GetX：</strong>Get.find 找不到（未 put）；Controller 未 onClose 释放；路由与原生 Navigator 混用混乱。</li>
+</ul>
+</section>
+<footer>Flutter深度笔记 · 状态管理对比 · 本地 HTML</footer>
+</main>
+<script>
+const side=document.getElementById('side'),fab=document.getElementById('fab');
+fab.onclick=()=>{side.classList.toggle('open');fab.textContent=side.classList.contains('open')?'关闭':'目录'};
+side.querySelectorAll('a').forEach(a=>a.onclick=()=>{if(matchMedia('(max-width:1100px)').matches){side.classList.remove('open');fab.textContent='目录'}});
+</script>
+</body></html>

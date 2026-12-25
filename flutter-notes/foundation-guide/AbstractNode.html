@@ -1,0 +1,143 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>foundation · AbstractNode</title><style>
+:root{--bg:#f4f1eb;--card:#fffdf8;--ink:#1c1917;--muted:#57534e;--line:#e4ddd2;--accent:#0f766e;--mono:ui-monospace,Menlo,Consolas,monospace;--sans:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0;font-family:var(--sans);background:var(--bg);color:var(--ink);line-height:1.65}
+.wrap{max-width:980px;margin:0 auto;padding:28px 18px 64px}
+h1{font-size:28px;margin:8px 0}.lead{color:var(--muted)}
+.block{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:18px 0}
+.crumb a{color:var(--accent);text-decoration:none}
+table{width:100%;border-collapse:collapse;font-size:13.5px;background:#fff}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}th{background:#faf6f0}
+pre, .src{background:#1c1917;color:#e7e5e4;border-radius:12px;padding:12px 14px;overflow-x:auto;font-family:var(--mono);font-size:12px;line-height:1.45;white-space:pre}
+.meta{font-size:13px;color:var(--muted)}
+.ann{background:#083344;color:#a5f3fc;padding:8px 12px;border-radius:8px;margin:8px 0;font-size:13.5px}
+code{font-family:var(--mono);background:#f1ebe3;padding:1px 5px;border-radius:4px;font-size:.9em}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}
+.grid a{display:block;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px;text-decoration:none;color:var(--ink);font-size:13px}
+.grid a:hover{border-color:var(--accent);color:var(--accent)}
+.kind{font-size:11px;font-weight:700;color:var(--muted)}
+</style></head><body>
+<div class="wrap">
+<p class="crumb"><a href="index.html">← foundation 类索引</a></p>
+<h1><span class="kind">class</span> AbstractNode</h1>
+<p class="lead">旧式树节点（depth、owner、attach）；RenderObject 历史根基之一。</p>
+<section class="block">
+<h2>元信息</h2>
+<p class="meta">文件：<code>node.dart</code> · 起始行：L50 · 约 109 行<br/>
+SDK：<code>/Users/eric/.puro/envs/default/flutter/packages/flutter/lib/src/foundation/node.dart</code></p>
+<div class="ann">阅读建议：先扫「成员表」建立心智模型，再对照源码看实现；与 widgets/rendering 的关系见文内说明。</div>
+</section>
+<section class="block"><h2>成员与用法</h2><table><tr><th>成员</th><th>类型</th><th>用法说明</th></tr><tr><td><code>depth</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>redepthChild</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>redepthChildren</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>owner</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>_owner</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>attached</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>attach</code></td><td>member</td><td>节点挂到 owner。</td></tr><tr><td><code>detach</code></td><td>member</td><td>节点从 owner 卸下。</td></tr><tr><td><code>parent</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>_parent</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>adoptChild</code></td><td>member</td><td>收养子节点。</td></tr><tr><td><code>true</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>dropChild</code></td><td>member</td><td>丢弃子节点。</td></tr></table></section>
+<section class="block"><h2>源码（SDK 原文）</h2>
+<div class="src">class AbstractNode {
+  /// The depth of this node in the tree.
+  ///
+  /// The depth of nodes in a tree monotonically increases as you traverse down
+  /// the tree.
+  int get depth =&gt; _depth;
+  int _depth = 0;
+
+  /// Adjust the [depth] of the given [child] to be greater than this node&#x27;s own
+  /// [depth].
+  ///
+  /// Only call this method from overrides of [redepthChildren].
+  @protected
+  void redepthChild(AbstractNode child) {
+    assert(child.owner == owner);
+    if (child._depth &lt;= _depth) {
+      child._depth = _depth + 1;
+      child.redepthChildren();
+    }
+  }
+
+  /// Adjust the [depth] of this node&#x27;s children, if any.
+  ///
+  /// Override this method in subclasses with child nodes to call [redepthChild]
+  /// for each child. Do not call this method directly.
+  void redepthChildren() {}
+
+  /// The owner for this node (null if unattached).
+  ///
+  /// The entire subtree that this node belongs to will have the same owner.
+  Object? get owner =&gt; _owner;
+  Object? _owner;
+
+  /// Whether this node is in a tree whose root is attached to something.
+  ///
+  /// This becomes true during the call to [attach].
+  ///
+  /// This becomes false during the call to [detach].
+  bool get attached =&gt; _owner != null;
+
+  /// Mark this node as attached to the given owner.
+  ///
+  /// Typically called only from the [parent]&#x27;s [attach] method, and by the
+  /// [owner] to mark the root of a tree as attached.
+  ///
+  /// Subclasses with children should override this method to
+  /// [attach] all their children to the same [owner]
+  /// after calling the inherited method, as in `super.attach(owner)`.
+  @mustCallSuper
+  void attach(covariant Object owner) {
+    assert(_owner == null);
+    _owner = owner;
+  }
+
+  /// Mark this node as detached.
+  ///
+  /// Typically called only from the [parent]&#x27;s [detach], and by the [owner] to
+  /// mark the root of a tree as detached.
+  ///
+  /// Subclasses with children should override this method to
+  /// [detach] all their children after calling the inherited method,
+  /// as in `super.detach()`.
+  @mustCallSuper
+  void detach() {
+    assert(_owner != null);
+    _owner = null;
+    assert(parent == null || attached == parent!.attached);
+  }
+
+  /// The parent of this node in the tree.
+  AbstractNode? get parent =&gt; _parent;
+  AbstractNode? _parent;
+
+  /// Mark the given node as being a child of this node.
+  ///
+  /// Subclasses should call this function when they acquire a new child.
+  @protected
+  @mustCallSuper
+  void adoptChild(covariant AbstractNode child) {
+    assert(child._parent == null);
+    assert(() {
+      AbstractNode node = this;
+      while (node.parent != null) {
+        node = node.parent!;
+      }
+      assert(node != child); // indicates we are about to create a cycle
+      return true;
+    }());
+    child._parent = this;
+    if (attached) {
+      child.attach(_owner!);
+    }
+    redepthChild(child);
+  }
+
+  /// Disconnect the given node from this node.
+  ///
+  /// Subclasses should call this function when they lose a child.
+  @protected
+  @mustCallSuper
+  void dropChild(covariant AbstractNode child) {
+    assert(child._parent == this);
+    assert(child.attached == attached);
+    child._parent = null;
+    if (attached) {
+      child.detach();
+    }
+  }
+}</div>
+</section>
+<p class="meta"><a href="index.html">返回索引</a></p>
+</div></body></html>

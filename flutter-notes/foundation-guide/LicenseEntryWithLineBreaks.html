@@ -1,0 +1,203 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>foundation · LicenseEntryWithLineBreaks</title><style>
+:root{--bg:#f4f1eb;--card:#fffdf8;--ink:#1c1917;--muted:#57534e;--line:#e4ddd2;--accent:#0f766e;--mono:ui-monospace,Menlo,Consolas,monospace;--sans:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0;font-family:var(--sans);background:var(--bg);color:var(--ink);line-height:1.65}
+.wrap{max-width:980px;margin:0 auto;padding:28px 18px 64px}
+h1{font-size:28px;margin:8px 0}.lead{color:var(--muted)}
+.block{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:18px 0}
+.crumb a{color:var(--accent);text-decoration:none}
+table{width:100%;border-collapse:collapse;font-size:13.5px;background:#fff}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}th{background:#faf6f0}
+pre, .src{background:#1c1917;color:#e7e5e4;border-radius:12px;padding:12px 14px;overflow-x:auto;font-family:var(--mono);font-size:12px;line-height:1.45;white-space:pre}
+.meta{font-size:13px;color:var(--muted)}
+.ann{background:#083344;color:#a5f3fc;padding:8px 12px;border-radius:8px;margin:8px 0;font-size:13.5px}
+code{font-family:var(--mono);background:#f1ebe3;padding:1px 5px;border-radius:4px;font-size:.9em}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}
+.grid a{display:block;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px;text-decoration:none;color:var(--ink);font-size:13px}
+.grid a:hover{border-color:var(--accent);color:var(--accent)}
+.kind{font-size:11px;font-weight:700;color:var(--muted)}
+</style></head><body>
+<div class="wrap">
+<p class="crumb"><a href="index.html">← foundation 类索引</a></p>
+<h1><span class="kind">class</span> LicenseEntryWithLineBreaks</h1>
+<p class="lead">class `LicenseEntryWithLineBreaks`，定义于 `licenses.dart`。</p>
+<section class="block">
+<h2>元信息</h2>
+<p class="meta">文件：<code>licenses.dart</code> · 起始行：L122 · 约 169 行<br/>
+SDK：<code>/Users/eric/.puro/envs/default/flutter/packages/flutter/lib/src/foundation/licenses.dart</code></p>
+<div class="ann">阅读建议：先扫「成员表」建立心智模型，再对照源码看实现；与 widgets/rendering 的关系见文内说明。</div>
+</section>
+<section class="block"><h2>成员与用法</h2><table><tr><th>成员</th><th>类型</th><th>用法说明</th></tr><tr><td><code>icenseEntryWithLineBreaks</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>packages</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>text</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>paragraphs</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>currentParagraphIndentation</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>beforeParagraph</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>addLine</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>add</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>getParagraph</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>join</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>clear</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>result</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>startParagraph</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr></table></section>
+<section class="block"><h2>源码（SDK 原文）</h2>
+<div class="src">class LicenseEntryWithLineBreaks extends LicenseEntry {
+  /// Create a license entry for a license whose text is hard-wrapped within
+  /// paragraphs and has paragraph breaks denoted by blank lines or with
+  /// indented text.
+  const LicenseEntryWithLineBreaks(this.packages, this.text);
+
+  @override
+  final List&lt;String&gt; packages;
+
+  /// The text of the license.
+  ///
+  /// The text will be split into paragraphs according to the following
+  /// conventions:
+  ///
+  /// * Lines starting with a different number of space characters than the
+  ///   previous line start a new paragraph, with those spaces removed.
+  /// * Blank lines start a new paragraph.
+  /// * Other line breaks are replaced by a single space character.
+  /// * Leading spaces on a line are removed.
+  ///
+  /// For each paragraph, the algorithm attempts (using some rough heuristics)
+  /// to identify how indented the paragraph is, or whether it is centered.
+  final String text;
+
+  @override
+  Iterable&lt;LicenseParagraph&gt; get paragraphs {
+    int lineStart = 0;
+    int currentPosition = 0;
+    int lastLineIndent = 0;
+    int currentLineIndent = 0;
+    int? currentParagraphIndentation;
+    _LicenseEntryWithLineBreaksParserState state =
+        _LicenseEntryWithLineBreaksParserState.beforeParagraph;
+    final List&lt;String&gt; lines = &lt;String&gt;[];
+    final List&lt;LicenseParagraph&gt; result = &lt;LicenseParagraph&gt;[];
+
+    void addLine() {
+      assert(lineStart &lt; currentPosition);
+      lines.add(text.substring(lineStart, currentPosition));
+    }
+
+    LicenseParagraph getParagraph() {
+      assert(lines.isNotEmpty);
+      assert(currentParagraphIndentation != null);
+      final LicenseParagraph result = LicenseParagraph(
+        lines.join(&#x27; &#x27;),
+        currentParagraphIndentation!,
+      );
+      assert(result.text.trimLeft() == result.text);
+      assert(result.text.isNotEmpty);
+      lines.clear();
+      return result;
+    }
+
+    while (currentPosition &lt; text.length) {
+      switch (state) {
+        case _LicenseEntryWithLineBreaksParserState.beforeParagraph:
+          assert(lineStart == currentPosition);
+          switch (text[currentPosition]) {
+            case &#x27; &#x27;:
+              lineStart = currentPosition + 1;
+              currentLineIndent += 1;
+              state = _LicenseEntryWithLineBreaksParserState.beforeParagraph;
+            case &#x27;\t&#x27;:
+              lineStart = currentPosition + 1;
+              currentLineIndent += 8;
+              state = _LicenseEntryWithLineBreaksParserState.beforeParagraph;
+            case &#x27;\r&#x27;:
+            case &#x27;\n&#x27;:
+            case &#x27;\f&#x27;:
+              if (lines.isNotEmpty) {
+                result.add(getParagraph());
+              }
+              if (text[currentPosition] == &#x27;\r&#x27; &amp;&amp;
+                  currentPosition &lt; text.length - 1 &amp;&amp;
+                  text[currentPosition + 1] == &#x27;\n&#x27;) {
+                currentPosition += 1;
+              }
+              lastLineIndent = 0;
+              currentLineIndent = 0;
+              currentParagraphIndentation = null;
+              lineStart = currentPosition + 1;
+              state = _LicenseEntryWithLineBreaksParserState.beforeParagraph;
+            case &#x27;[&#x27;:
+              // This is a bit of a hack for the LGPL 2.1, which does something like this:
+              //
+              //   [this is a
+              //    single paragraph]
+              //
+              // ...near the top.
+              currentLineIndent += 1;
+              continue startParagraph;
+            startParagraph:
+            default:
+              if (lines.isNotEmpty &amp;&amp; currentLineIndent &gt; lastLineIndent) {
+                result.add(getParagraph());
+                currentParagraphIndentation = null;
+              }
+              // The following is a wild heuristic for guessing the indentation level.
+              // It happens to work for common variants of the BSD and LGPL licenses.
+              if (currentParagraphIndentation == null) {
+                if (currentLineIndent &gt; 10) {
+                  currentParagraphIndentation = LicenseParagraph.centeredIndent;
+                } else {
+                  currentParagraphIndentation = currentLineIndent ~/ 3;
+                }
+              }
+              state = _LicenseEntryWithLineBreaksParserState.inParagraph;
+          }
+        case _LicenseEntryWithLineBreaksParserState.inParagraph:
+          switch (text[currentPosition]) {
+            case &#x27;\n&#x27;:
+              addLine();
+              lastLineIndent = currentLineIndent;
+              currentLineIndent = 0;
+              lineStart = currentPosition + 1;
+              state = _LicenseEntryWithLineBreaksParserState.beforeParagraph;
+            case &#x27;\f&#x27;:
+              addLine();
+              result.add(getParagraph());
+              lastLineIndent = 0;
+              currentLineIndent = 0;
+              currentParagraphIndentation = null;
+              lineStart = currentPosition + 1;
+              state = _LicenseEntryWithLineBreaksParserState.beforeParagraph;
+            default:
+              state = _LicenseEntryWithLineBreaksParserState.inParagraph;
+          }
+      }
+      currentPosition += 1;
+    }
+    switch (state) {
+      case _LicenseEntryWithLineBreaksParserState.beforeParagraph:
+        if (lines.isNotEmpty) {
+          result.add(getParagraph());
+        }
+      case _LicenseEntryWithLineBreaksParserState.inParagraph:
+        addLine();
+        result.add(getParagraph());
+    }
+    return result;
+  }
+}
+
+/// A registry for packages to add licenses to, so that they can be displayed
+/// together in an interface such as the [LicensePage].
+///
+/// Packages can register their licenses using [addLicense]. User interfaces
+/// that wish to show all the licenses can obtain them by calling [licenses].
+///
+/// The flutter tool will automatically collect the contents of all the LICENSE
+/// files found at the root of each package into a single LICENSE file in the
+/// default asset bundle. Each license in that file is separated from the next
+/// by a line of eighty hyphens (`-`), and begins with a list of package names
+/// that the license applies to, one to a line, separated from the next by a
+/// blank line. The `services` package registers a license collector that splits
+/// that file and adds each entry to the registry.
+///
+/// The LICENSE files in each package can either consist of a single license, or
+/// can be in the format described above. In the latter case, each component
+/// license and list of package names is merged independently.
+///
+/// See also:
+///
+///  * [showAboutDialog], which shows a Material-style dialog with information
+///    about the application, including a button that shows a [LicensePage] that
+///    uses this API to select licenses to show.
+///  * [AboutListTile], which is a widget that can be added to a [Drawer]. When
+///    tapped it calls [showAboutDialog].</div>
+</section>
+<p class="meta"><a href="index.html">返回索引</a></p>
+</div></body></html>

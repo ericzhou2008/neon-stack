@@ -1,0 +1,83 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>foundation · SynchronousFuture</title><style>
+:root{--bg:#f4f1eb;--card:#fffdf8;--ink:#1c1917;--muted:#57534e;--line:#e4ddd2;--accent:#0f766e;--mono:ui-monospace,Menlo,Consolas,monospace;--sans:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0;font-family:var(--sans);background:var(--bg);color:var(--ink);line-height:1.65}
+.wrap{max-width:980px;margin:0 auto;padding:28px 18px 64px}
+h1{font-size:28px;margin:8px 0}.lead{color:var(--muted)}
+.block{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:18px 0}
+.crumb a{color:var(--accent);text-decoration:none}
+table{width:100%;border-collapse:collapse;font-size:13.5px;background:#fff}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}th{background:#faf6f0}
+pre, .src{background:#1c1917;color:#e7e5e4;border-radius:12px;padding:12px 14px;overflow-x:auto;font-family:var(--mono);font-size:12px;line-height:1.45;white-space:pre}
+.meta{font-size:13px;color:var(--muted)}
+.ann{background:#083344;color:#a5f3fc;padding:8px 12px;border-radius:8px;margin:8px 0;font-size:13.5px}
+code{font-family:var(--mono);background:#f1ebe3;padding:1px 5px;border-radius:4px;font-size:.9em}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}
+.grid a{display:block;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px;text-decoration:none;color:var(--ink);font-size:13px}
+.grid a:hover{border-color:var(--accent);color:var(--accent)}
+.kind{font-size:11px;font-weight:700;color:var(--muted)}
+</style></head><body>
+<div class="wrap">
+<p class="crumb"><a href="index.html">← foundation 类索引</a></p>
+<h1><span class="kind">class</span> SynchronousFuture</h1>
+<p class="lead">已完成的 Future，then 同步调用（特殊调度场景）。</p>
+<section class="block">
+<h2>元信息</h2>
+<p class="meta">文件：<code>synchronous_future.dart</code> · 起始行：L19 · 约 49 行<br/>
+SDK：<code>/Users/eric/.puro/envs/default/flutter/packages/flutter/lib/src/foundation/synchronous_future.dart</code></p>
+<div class="ann">阅读建议：先扫「成员表」建立心智模型，再对照源码看实现；与 widgets/rendering 的关系见文内说明。</div>
+</section>
+<section class="block"><h2>成员与用法</h2><table><tr><th>成员</th><th>类型</th><th>用法说明</th></tr><tr><td><code>ynchronousFuture</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>_value</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>asStream</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>add</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>close</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>stream</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>catchError</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>result</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>timeout</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>value</code></td><td>member</td><td>当前值；ValueNotifier 赋值会 notify。</td></tr><tr><td><code>whenComplete</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>try</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>this</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>error</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr></table></section>
+<section class="block"><h2>源码（SDK 原文）</h2>
+<div class="src">class SynchronousFuture&lt;T&gt; implements Future&lt;T&gt; {
+  /// Creates a synchronous future.
+  ///
+  /// See also:
+  ///
+  ///  * [Future.value] for information about creating a regular
+  ///    [Future] that completes with a value.
+  SynchronousFuture(this._value);
+
+  final T _value;
+
+  @override
+  Stream&lt;T&gt; asStream() {
+    final StreamController&lt;T&gt; controller = StreamController&lt;T&gt;();
+    controller.add(_value);
+    controller.close();
+    return controller.stream;
+  }
+
+  @override
+  Future&lt;T&gt; catchError(Function onError, {bool Function(Object error)? test}) =&gt;
+      Completer&lt;T&gt;().future;
+
+  @override
+  Future&lt;R&gt; then&lt;R&gt;(FutureOr&lt;R&gt; Function(T value) onValue, {Function? onError}) {
+    return switch (onValue(_value)) {
+      final Future&lt;R&gt; result =&gt; result,
+      final R result =&gt; SynchronousFuture&lt;R&gt;(result),
+    };
+  }
+
+  @override
+  Future&lt;T&gt; timeout(Duration timeLimit, {FutureOr&lt;T&gt; Function()? onTimeout}) {
+    return Future&lt;T&gt;.value(_value).timeout(timeLimit, onTimeout: onTimeout);
+  }
+
+  @override
+  Future&lt;T&gt; whenComplete(FutureOr&lt;dynamic&gt; Function() action) {
+    try {
+      final FutureOr&lt;dynamic&gt; result = action();
+      if (result is Future) {
+        return result.then&lt;T&gt;((dynamic value) =&gt; _value);
+      }
+      return this;
+    } catch (e, stack) {
+      return Future&lt;T&gt;.error(e, stack);
+    }
+  }
+}</div>
+</section>
+<p class="meta"><a href="index.html">返回索引</a></p>
+</div></body></html>

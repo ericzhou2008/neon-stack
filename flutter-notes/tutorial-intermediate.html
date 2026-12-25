@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Flutter 进阶教程（说明 · 完整示例 · 联动）</title><style>
+:root{--bg:#f3f1ec;--card:#fffdf9;--ink:#1c1917;--muted:#57534e;--line:#e5dfd4;--accent:#0f766e;--oc:#c2410c;--sw:#0284c7;--fl:#0540f2;--b:#1d4ed8;--o:#c2410c;--p:#7c3aed;--mono:ui-monospace,Menlo,Consolas,monospace;--sans:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;--nav:220px}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font-family:var(--sans);color:var(--ink);line-height:1.65;background:radial-gradient(circle at 8% 0,#ffedd5,transparent 24%),radial-gradient(circle at 92% 6%,#e0f2fe,transparent 26%),var(--bg)}
+body.fl{background:radial-gradient(circle at 8% 0,#dbeafe,transparent 26%),radial-gradient(circle at 92% 8%,#fce7f3,transparent 24%),var(--bg)}
+.main{max-width:1000px;margin:0 auto;padding:28px 20px 90px;width:calc(100% - var(--nav) - 16px)}
+@media(max-width:1100px){.main{width:100%;padding-right:64px}}
+.tag{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+.tag.oc{color:var(--oc)}.tag.sw{color:var(--sw)}.tag.fl{color:var(--fl)}.tag.b{color:var(--b)}.tag.o{color:var(--o)}.tag.p{color:var(--p)}
+h1{font-size:clamp(24px,4vw,34px);margin:8px 0}
+.lead{color:var(--muted);max-width:50em;font-size:15px}
+.banner a{color:inherit;font-weight:700;text-decoration:none;border-bottom:1px dashed currentColor}.banner a:hover{border-bottom-style:solid}
+.banner{background:#fff7ed;border:1px solid #fed7aa;border-radius:12px;padding:12px 14px;margin:12px 0;font-size:13.5px}
+.banner.fl{background:#eff6ff;border-color:#bfdbfe}
+.navrow{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.navrow a{text-decoration:none;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 11px;font-size:13px}
+.navrow a:hover,.navrow a.on{border-color:var(--accent);color:var(--accent);background:#ecfdf5}
+.block{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin:20px 0;box-shadow:0 10px 28px rgba(28,25,23,.05)}
+.block>h2{margin:0 0 12px;font-size:19px;padding-bottom:8px;border-bottom:2px solid var(--line)}
+.kp{border:1px solid var(--line);border-radius:12px;background:#fff;padding:14px 14px 12px;margin:12px 0;scroll-margin-top:16px}
+.kp:target{outline:2px solid var(--accent);outline-offset:2px;background:#f0fdfa}
+.kp .hd{display:flex;gap:10px;align-items:flex-start}
+.kp .ico{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;background:#f5f5f4}
+.kp h3{margin:0;font-size:15.5px}
+.kp .usage{margin:6px 0 4px;font-size:13.5px;color:var(--muted)}
+.kp .usage strong,.kp .explain strong,.kp .rel strong{color:var(--ink);font-weight:600}
+.kp .explain{margin:6px 0 8px;font-size:13.5px;line-height:1.7;color:#292524}
+.kp .explain p{margin:0 0 6px}
+.kp .tip{font-size:12.5px;color:#9a3412;background:#fff7ed;border-radius:8px;padding:6px 8px;margin:6px 0}
+.kp .rel{margin:10px 0 0;padding-top:8px;border-top:1px dashed var(--line);font-size:12.5px;color:var(--muted)}
+.kp .rel a{display:inline-block;text-decoration:none;color:var(--accent);background:#ecfdf5;border:1px solid #99f6e4;border-radius:999px;padding:2px 8px;margin:2px 4px 2px 0;font-size:12px}
+.kp .rel a:hover{background:#ccfbf1}
+.lab{display:inline-block;font-size:11px;font-weight:700;color:#0f766e;margin:8px 0 2px}
+pre{background:#1c1917;color:#f5f5f4;border-radius:10px;padding:11px 13px;overflow-x:auto;font-family:var(--mono);font-size:12.2px;line-height:1.5;margin:4px 0 0}
+code{font-family:var(--mono);font-size:.9em;background:#f1ebe3;padding:1px 5px;border-radius:4px}
+.diagram{background:#fff;border:1px dashed var(--line);border-radius:12px;padding:12px;margin:10px 0;overflow-x:auto}
+.diagram svg{max-width:100%;height:auto;display:block}
+.side{position:fixed;right:10px;top:50%;transform:translateY(-50%);width:var(--nav);max-height:86vh;overflow:auto;background:rgba(255,253,248,.95);border:1px solid var(--line);border-radius:14px;padding:10px;z-index:40}
+.side .t{font-size:11px;font-weight:800;color:var(--muted);padding:2px 8px 8px;letter-spacing:.06em}
+.side a{display:block;text-decoration:none;color:var(--ink);font-size:12.5px;padding:6px 8px;border-radius:8px}
+.side a:hover{background:#ecfdf5;color:var(--accent)}
+.fab{display:none;position:fixed;right:12px;bottom:16px;z-index:50;width:46px;height:46px;border:none;border-radius:50%;background:var(--accent);color:#fff;font-weight:800}
+@media(max-width:1100px){.side{display:none;top:auto;bottom:70px;transform:none;max-height:55vh}.side.open{display:block}.fab{display:block}}
+.pill{display:inline-block;font-size:11px;font-weight:700;padding:1px 7px;border-radius:999px;background:#ecfdf5;color:#0f766e;margin-left:6px}
+footer{text-align:center;color:var(--muted);font-size:12px;margin-top:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.grid a{display:block;background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;text-decoration:none;color:var(--ink)}
+.grid a:hover{border-color:var(--accent)}
+</style></head>
+<body class="fl">
+<button class="fab" id="fab" type="button">目录</button>
+<nav class="side" id="side"><div class="t">章节</div><a href="#trees">1. 三棵树、差分与帧</a><a href="#inherited">2. Inherited 与依赖</a><a href="#state">3. 状态库联动</a><a href="#nav2">4. 路由 · 异步 · 性能</a>
+<a href="index.html">首页</a></nav>
+<main class="main"><header>
+<div class="tag fl o">Flutter Learning · Intermediate</div>
+<h1>Flutter 进阶教程（说明 · 完整示例 · 联动）</h1>
+<p class="lead">从三棵树、Inherited、状态库到路由/性能；每条可跳关联知识点（含初级锚点）。本页知识点卡片约 <strong>21</strong> 条。</p>
+<div class="banner fl">阅读建议：<a href="#i-trees">三棵树</a> → <a href="#i-canupdate">canUpdate</a> → <a href="#i-provider">Provider</a> → <a href="#i-select">select</a> → <a href="#i-perf">性能</a>；异步链 <a href="#i-cancel">取消请求</a> ↔ <a href="tutorial-beginner.html#b-mounted">mounted</a>。</div><div class="navrow"><a class="" href="tutorial-beginner.html">初级教程</a><a class="on" href="tutorial-intermediate.html">进阶教程</a><a class="" href="tutorial-advanced.html">高级教程</a><a class="" href="index.html">笔记首页</a></div></header>
+<section class="block" id="trees"><h2>1. 三棵树、差分与帧<span class="pill">6 点</span></h2><div class="diagram"><svg viewBox="0 0 560 130" xmlns="http://www.w3.org/2000/svg">
+<rect x="20" y="40" width="150" height="55" rx="10" fill="#eff6ff" stroke="#2563eb"/>
+<text x="95" y="65" text-anchor="middle" font-size="13" font-weight="700">Widget</text>
+<text x="95" y="82" text-anchor="middle" font-size="11" fill="#57534e">不可变配置</text>
+<path d="M180 67 H220" stroke="#57534e"/>
+<rect x="220" y="40" width="150" height="55" rx="10" fill="#ecfdf5" stroke="#059669"/>
+<text x="295" y="65" text-anchor="middle" font-size="13" font-weight="700">Element</text>
+<text x="295" y="82" text-anchor="middle" font-size="11" fill="#57534e">复用 / 生命周期</text>
+<path d="M380 67 H420" stroke="#57534e"/>
+<rect x="420" y="40" width="120" height="55" rx="10" fill="#fff7ed" stroke="#c2410c"/>
+<text x="480" y="65" text-anchor="middle" font-size="13" font-weight="700">Render</text>
+<text x="480" y="82" text-anchor="middle" font-size="11" fill="#57534e">布局绘制</text>
+</svg></div><article class="kp" id="i-trees"><div class="hd"><div class="ico">🌳</div><div style="flex:1"><h3>三棵树如何协作</h3><div class="usage"><strong>用法场景：</strong>改 UI 时心里要有三层：配置 / 管家 / 干活。</div><div class="explain"><strong>说明：</strong><p>你写的是 Widget 树（便宜、不可变）。框架用 Element 树对齐身份并调用 State/build。真正量尺寸、画像素的是 RenderObject 树。</p><p>setState 并不直接 paint：它只让 Element 变脏，在帧回调里重建 Widget 配置，再尽量复用 Element/RenderObject。</p></div><div class="diagram"><svg viewBox="0 0 580 110" xmlns="http://www.w3.org/2000/svg">
+<rect x="10" y="30" width="95" height="50" rx="8" fill="#f5f3ff" stroke="#7c3aed"/><text x="57" y="60" text-anchor="middle" font-size="12">setState</text>
+<path d="M110 55 H140" stroke="#57534e"/>
+<rect x="140" y="30" width="100" height="50" rx="8" fill="#ecfdf5" stroke="#059669"/><text x="190" y="52" text-anchor="middle" font-size="11">markNeeds</text>
+<text x="190" y="68" text-anchor="middle" font-size="11">Build</text>
+<path d="M245 55 H275" stroke="#57534e"/>
+<rect x="275" y="30" width="85" height="50" rx="8" fill="#eff6ff" stroke="#2563eb"/><text x="317" y="60" text-anchor="middle" font-size="12">build()</text>
+<path d="M365 55 H395" stroke="#57534e"/>
+<rect x="395" y="30" width="85" height="50" rx="8" fill="#fef3c7" stroke="#b45309"/><text x="437" y="60" text-anchor="middle" font-size="12">updateChild</text>
+<path d="M485 55 H510" stroke="#57534e"/>
+<rect x="510" y="30" width="60" height="50" rx="8" fill="#ffedd5" stroke="#c2410c"/><text x="540" y="60" text-anchor="middle" font-size="12">paint</text>
+</svg></div><div class="lab">示例</div><pre>// 同一屏的三次角色
+Text('Hi')                    // Widget：我想显示这两字母
+  → StatelessElement          // Element：挂在树上，负责更新
+    → RenderParagraph         // RenderObject：量字、画字
+
+// 实践含义
+setState(() =&gt; title = 'New');
+// 1) 本 State 的 Element markNeedsBuild
+// 2) 下帧 build 产出新 Text Widget
+// 3) canUpdate 成功则 update RenderParagraph 文案
+// 4) markNeedsLayout/Paint → flush</pre><div class="rel"><strong>关联知识点：</strong><a href="tutorial-beginner.html#b-setstate">初级·setState</a><a href="tutorial-intermediate.html#i-canupdate">canUpdate</a><a href="tutorial-intermediate.html#i-pipeline">帧流水线</a><a href="tutorial-advanced.html#a-updatechild">高级·updateChild</a></div></div></div></article><article class="kp" id="i-canupdate"><div class="hd"><div class="ico">🔀</div><div style="flex:1"><h3>canUpdate 与 Key</h3><div class="usage"><strong>用法场景：</strong>决定「能不能复用这个 Element」。</div><div class="explain"><strong>说明：</strong><p>条件：runtimeType 相同且 key 相同（都 null 也算相同）。失败则拆旧建新，State 会 dispose。</p><p>列表、同类型切换必须想清楚 key，否则「状态粘错人」或「控制器被重建」。</p></div><div class="lab">示例</div><pre>// 错误：两个 State 子组件交换时无 key
+Column(children: [Box(color: a), Box(color: b)]);
+
+// 正确
+Column(children: [
+  Box(key: ValueKey(a), color: a),
+  Box(key: ValueKey(b), color: b),
+]);
+
+// 框架逻辑（简化）
+static bool canUpdate(Widget a, Widget b) =&gt;
+    a.runtimeType == b.runtimeType &amp;&amp; a.key == b.key;</pre><div class="rel"><strong>关联知识点：</strong><a href="tutorial-beginner.html#b-key">初级·Key</a><a href="tutorial-intermediate.html#i-globalkey">GlobalKey</a><a href="tutorial-intermediate.html#i-trees">三棵树</a><a href="tutorial-advanced.html#a-updatechild">updateChild</a></div></div></div></article><article class="kp" id="i-globalkey"><div class="hd"><div class="ico">🌍</div><div style="flex:1"><h3>GlobalKey：能力与代价</h3><div class="usage"><strong>用法场景：</strong>跨位置拿 State/Context；表单常用，别处慎用。</div><div class="explain"><strong>说明：</strong><p>GlobalKey 在 BuildOwner 全局注册表。可 currentState / currentContext，也可让 Element 从旧父挪到新父并保留 State。</p><p>代价：破坏封装、妨碍优化、难测。优先用回调、状态库、Inherited。FormState 是少数合理场景。</p></div><div class="lab">示例</div><pre>final formKey = GlobalKey&lt;FormState&gt;();
+
+Form(
+  key: formKey,
+  child: Column(children: [
+    TextFormField(validator: (v) =&gt; v!.isEmpty ? '必填' : null),
+    FilledButton(
+      onPressed: () {
+        if (formKey.currentState?.validate() ?? false) {
+          formKey.currentState!.save();
+        }
+      },
+      child: const Text('提交'),
+    ),
+  ]),
+);</pre><div class="rel"><strong>关联知识点：</strong><a href="tutorial-beginner.html#b-form">初级·Form</a><a href="tutorial-intermediate.html#i-canupdate">canUpdate</a><a href="tutorial-beginner.html#b-key">Key</a></div></div></div></article><article class="kp" id="i-pipeline"><div class="hd"><div class="ico">🎬</div><div style="flex:1"><h3>帧流水线 Build→Layout→Paint</h3><div class="usage"><strong>用法场景：</strong>一帧里脏节点如何被处理。</div><div class="explain"><strong>说明：</strong><p>Scheduler 收到 vsync → WidgetsBinding.drawFrame：先 BuildOwner 重建脏 Element，再 PipelineOwner flushLayout / flushPaint，最后合成交给引擎。</p><p>优化时要分清：无意义 rebuild（Dart）、无意义 relayout、无意义 repaint（有时 Raster 才是瓶颈）。</p></div><div class="tip">💡 DevTools Performance 里看 UI/Raster 两轨，避免盲优化。</div><div class="lab">示例</div><pre>// 调试：帧后做一次测量
+WidgetsBinding.instance.addPostFrameCallback((_) {
+  debugPrint('first frame done');
+});
+
+// 强制下帧再做事（等布局完成）
+WidgetsBinding.instance.addPostFrameCallback((_) {
+  final box = context.findRenderObject() as RenderBox?;
+  debugPrint('size=${box?.size}');
+});</pre><div class="rel"><strong>关联知识点：</strong><a href="tutorial-beginner.html#b-setstate">setState</a><a href="tutorial-intermediate.html#i-perf">性能</a><a href="tutorial-advanced.html#a-frame">高级·drawFrame</a></div></div></div></article><article class="kp" id="i-keep"><div class="hd"><div class="ico">🔒</div><div style="flex:1"><h3>AutomaticKeepAliveClientMixin</h3><div class="usage"><strong>用法场景：</strong>Tab/PageView 内保活 State。</div><div class="explain"><strong>说明：</strong><p>被懒建的子页划走默认可能丢掉 State。混入 KeepAlive 并 wantKeepAlive=true，可保留滚动位置与表单。</p><p>保活 = 内存常驻。页很重时改用显式缓存策略。</p></div><div class="lab">示例</div><pre>class FeedTab extends StatefulWidget {
+  const FeedTab({super.key});
+  @override
+  State&lt;FeedTab&gt; createState() =&gt; _FeedTabState();
+}
+class _FeedTabState extends State&lt;FeedTab&gt;
+    with AutomaticKeepAliveClientMixin {
+  @override
+  bool get wantKeepAlive =&gt; true;
+
+  @override
+  Widget build(BuildContext context) {
+    super.build(context); // 必须
+    return ListView.builder(itemBuilder: ...);
+  }
+}</pre><div class="rel"><strong>关联知识点：</strong><a href="tutorial-beginner.html#b-listview">ListView</a><a href="tutorial-beginner.html#b-lifecycle">dispose 仍会在真正销毁时调用</a><a href="tutorial-intermediate.html#i-indexed">IndexedStack</a></div></div></div></article><article class="kp" id="i-indexed"><div class="hd"><div class="ico">📑</div><div style="flex:1"><h3>IndexedStack 保活 vs 懒加载</h3><div class="usage"><strong>用法场景：</strong>底栏多页的两种策略。</div><div class="explain"><strong>说明：</strong><p>IndexedStack 所有子节点都建好只是不可见，切换秒开但吃内存。懒加载只建当前页，省内存但要自己处理状态保存。</p></div><div class="lab">示例</div><pre>// 保活
+IndexedStack(index: i, children: const [HomeTab(), MineTab()]);
+
+// 懒加载示意
+Widget body;
+switch (i) {
+  case 0: body = const HomeTab(); break;
+  default: body = const MineTab();
+}</pre><div class="rel"><strong>关联知识点：</strong><a href="tutorial-intermediate.html#i-keep">KeepAlive</a><a href="tutorial-beginner.html#b-nav-push">导航</a></div></div></div></article></section><section class="block" id="inherited"><h2>2. Inherited 与依赖<span class="pill">4 点</span></h2><article class="kp" id="i-inherited"><div class="hd"><div class="ico">📡</div><div style="flex:1"><h3>InheritedWidget 依赖通知</h3><div class="usage"><strong>用法场景：</strong>向下传参；谁 dependOn 谁重建。</div><div class="explain"><strong>说明：</strong><p>子通过 dependOnInheritedWidgetOfExactType 登记依赖。当 Inherited update 且 updateShouldNotify 为 true，依赖者 markNeedsBuild。</p><p>Theme、MediaQuery、Provider 都建立在这套机制上。只查找不订阅用 getElementForInheritedWidgetOfExactType 一类 API。</p></div><div class="lab">示例</div><pre>class AppConfig extends InheritedWidget {
+  const AppConfig({
+    super.key,
+    required this.apiBase,
+    required super.child,
+  });
+  final String apiBase;
+
+  static AppConfig of(BuildContext context) {
+    final scope = context.dependOnInheritedWidgetOfExactType&lt;AppConfig&gt;();
+    assert(scope != null, '缺少 AppConfig');
+    return scope!;
+  }
+
+  @override
+  bool updateShouldNotify(AppConfig old) =&gt; apiBase != old.apiBase;
+}
+
+// 读取（会订阅）
+final base = AppConfig.of(context).apiBase;</pre><div class="rel"><strong>关联知识点：</strong><a href="tutorial-beginner.html#b-theme">Theme</a><a href="tutorial-intermediate.html#i-provider">Provider</a><a href="tutorial-intermediate.html#i-media">MediaQuery</a><a href="tutorial-advanced.html#a-aspect">aspect 细粒度（高级）</a></div></div></div></article><article class="kp" id="i-media"><div class="hd"><div class="ico">📱</div><div style="flex:1"><h3>MediaQuery 细分 API</h3><div class="usage"><strong>用法场景：</strong>按需读取，减少无关重建。</div><div class="explain"><strong>说明：</strong><p>MediaQuery.of(context) 依赖整包数据，键盘弹出也可能重建。优先 sizeOf / viewInsetsOf / paddingOf 等按字段依赖。</p></div><div class="lab">示例</div><pre>final size = MediaQuery.sizeOf(context);
+final keyboard = MediaQuery.viewInsetsOf(context).bottom;
+final padding = MediaQuery.paddingOf(context);
+
+// 表单垫高
+Padding(
+  padding: EdgeInsets.only(bottom: keyboard),
+  child: form,
+);</pre><div class="rel"><strong>关联知识点：</strong><a href="tutorial-intermediate.html#i-inherited">Inherited</a><a href="tutorial-beginner.html#b-form">表单</a><a href="tutorial-intermediate.html#i-perf">性能</a></div></div></div></article><article class="kp" id="i-themeext"><div class="hd"><div class="ico">🎨</div><div style="flex:1"><h3>ThemeExtension</h3><div class="usage"><strong>用法场景：</strong>把设计令牌挂进 Theme。</div><div class="explain"><strong>说明：</strong><p>自定义间距/品牌色等，避免满项目魔法数，又能随 Theme 切换。</p></div><div class="lab">示例</div><pre>@immutable
+class Spacing extends ThemeExtension&lt;Spacing&gt; {
+  const Spacing({required this.m});
+  final double m;
+  @override
+  Spacing copyWith({double? m}) =&gt; Spacing(m: m ?? this.m);
+  @override
+  Spacing lerp(ThemeExtension&lt;Spacing&gt;? other, double t) {
+    if (other is! Spacing) return this;
+    return Spacing(m: lerpDouble(m, other.m, t)!);
+  }
+}
+
+// ThemeData(extensions: [Spacing(m: 16)])
+// 使用：Theme.of(context).extension&lt;Spacing&gt;()!.m</pre><div class="rel"><strong>关联知识点：</strong><a href="tutorial-beginner.html#b-theme">ThemeData</a><a href="tutorial-intermediate.html#i-inherited">Inherited</a></div></div></div></article><article class="kp" id="i-builder"><div class="hd"><div class="ico">🧱</div><div style="flex:1"><h3>Builder：换一个 context</h3><div class="usage"><strong>用法场景：</strong>同级 Scaffold 拿不到 Messenger 时上 Builder。</div><div class="explain"><strong>说明：</strong><p>SnackBar 依赖 ScaffoldMessenger 祖先。在 Scaffold 参数里直接用外层 context 可能找不到，用 Builder 拿到子树 context。</p></div><div class="lab">示例</div><pre>Scaffold(
+  appBar: AppBar(title: const Text('Demo')),
+  body: Builder(
+    builder: (ctx) =&gt; TextButton(
+      onPressed: () =&gt; ScaffoldMessenger.of(ctx).showSnackBar(
+        const SnackBar(content: Text('OK')),
+      ),
+      child: const Text('提示'),
+    ),
+  ),
+);</pre><div class="rel"><strong>关联知识点：</strong><a href="tutorial-intermediate.html#i-inherited">查找祖先</a><a href="tutorial-beginner.html#b-runapp">MaterialApp</a></div></div></div></article></section><section class="block" id="state"><h2>3. 状态库联动<span class="pill">5 点</span></h2><div class="diagram"><svg viewBox="0 0 540 120" xmlns="http://www.w3.org/2000/svg">
+<rect x="20" y="35" width="140" height="55" rx="10" fill="#ecfeff" stroke="#0e7490"/>
+<text x="90" y="58" text-anchor="middle" font-size="12">ChangeNotifier</text>
+<text x="90" y="76" text-anchor="middle" font-size="11" fill="#57534e">notifyListeners</text>
+<path d="M165 62 H205" stroke="#57534e"/>
+<rect x="205" y="35" width="130" height="55" rx="10" fill="#fdf2f8" stroke="#be185d"/>
+<text x="270" y="58" text-anchor="middle" font-size="12">InheritedProvider</text>
+<text x="270" y="76" text-anchor="middle" font-size="11" fill="#57534e">依赖登记</text>
+<path d="M340 62 H380" stroke="#57534e"/>
+<rect x="380" y="20" width="140" height="36" rx="8" fill="#eff6ff" stroke="#2563eb"/>
+<text x="450" y="43" text-anchor="middle" font-size="12">watch → rebuild</text>
+<rect x="380" y="68" width="140" height="36" rx="8" fill="#ecfdf5" stroke="#059669"/>
+<text x="450" y="91" text-anchor="middle" font-size="12">read → 不订阅</text>
+</svg></div><article class="kp" id="i-provider"><div class="hd"><div class="ico">📦</div><div style="flex:1"><h3>Provider + ChangeNotifier 完整链路</h3><div class="usage"><strong>用法场景：</strong>从模型到 UI 订阅/更新。</div><div class="explain"><strong>说明：</strong><p>ChangeNotifier 是 Listenable：notifyListeners 通知。Provider 把它放到 Inherited 上，watch 登记依赖，read 不登记。</p><p>规则：build 用 watch/select；onPressed 用 read。反过来会要么不刷新要么断言失败。</p></div><div class="lab">示例</div><pre>class Cart extends ChangeNotifier {
+  final List&lt;String&gt; _ids = [];
+  List&lt;String&gt; get ids =&gt; List.unmodifiable(_ids);
+  int get count =&gt; _ids.length;
+
+  void add(String id) {
+    _ids.add(id);
+    notifyListeners();
+  }
+}
+
+void main() {
+  runApp(
+    ChangeNotifierProvider(
+      create: (_) =&gt; Cart(),
+      child: const MyApp(),
+    ),
+  );
+}
+
+// 展示：只关心 count，店铺名变了不重建
+class CartBadge extends StatelessWidget {
+  const CartBadge({super.key});
+  @override
+  Widget build(BuildContext context) {
+    final n = context.select&lt;Cart, int&gt;((c) =&gt; c.count);
+    return Badge(label: Text('$n'), child: const Icon(Icons.shopping_cart));
+  }
+}
+
+// 点击：
+onPressed: () =&gt; context.read&lt;Cart&gt;().add(itemId),</pre><div class="rel"><strong>关联知识点：</strong><a href="tutorial-beginner.html#b-setstate">何时还用 setState</a><a href="tutorial-intermediate.html#i-inherited">底层 Inherited</a><a href="tutorial-intermediate.html#i-riverpod">Riverpod</a><a href="tutorial-intermediate.html#i-select">select</a><a href="tutorial-advanced.html#a-listenable">自写监听（高级）</a></div></div></div></article><article class="kp" id="i-select"><div class="hd"><div class="ico">🎯</div><div style="flex:1"><h3>select / Consumer 控制重建范围</h3><div class="usage"><strong>用法场景：</strong>大页面里只刷新真正依赖的局部。</div><div class="explain"><strong>说明：</strong><p>select 比较前一次选择的值，相等则跳过 rebuild。Consumer 的 child 参数可放下不依赖数据的昂贵子树。</p></div><div class="lab">示例</div><pre>Consumer&lt;Cart&gt;(
+  builder: (context, cart, child) {
+    return Column(children: [
+      Text('共 ${cart.count} 件'),
+      child!, // Logo 不随 count 重建
+    ]);
+  },
+  child: const ExpensiveLogo(),
+);</pre><div class="rel"><strong>关联知识点：</strong><a href="tutorial-intermediate.html#i-provider">Provider</a><a href="tutorial-intermediate.html#i-perf">性能</a><a href="tutorial-beginner.html#b-const">const</a></div></div></div></article><article class="kp" id="i-riverpod"><div class="hd"><div class="ico">🌊</div><div style="flex:1"><h3>Riverpod：Notifier + 异步</h3><div class="usage"><strong>用法场景：</strong>编译期友好的依赖图；不靠 context 查找。</div><div class="explain"><strong>说明：</strong><p>根上 ProviderScope。ref.watch 订阅，ref.read(notifier) 改状态，ref.invalidate 丢缓存。</p><p>和 Provider 对比：测试可用 ProviderContainer；可在非 Widget 读依赖；family/autoDispose 一等公民。</p></div><div class="lab">示例</div><pre>final cartProvider = NotifierProvider&lt;CartNotifier, List&lt;String&gt;&gt;(CartNotifier.new);
+
+class CartNotifier extends Notifier&lt;List&lt;String&gt;&gt; {
+  @override
+  List&lt;String&gt; build() =&gt; [];
+  void add(String id) =&gt; state = [...state, id];
+}
+
+final userProvider = FutureProvider((ref) async {
+  final api = ref.watch(apiProvider);
+  return api.me();
+});
+
+class Page extends ConsumerWidget {
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final cart = ref.watch(cartProvider);
+    final user = ref.watch(userProvider);
+    return user.when(
+      loading: () =&gt; const CircularProgressIndicator(),
+      error: (e, _) =&gt; Text('$e'),
+      data: (u) =&gt; Column(children: [
+        Text('你好 ${u.name}，购物车 ${cart.length}'),
+        FilledButton(
+          onPressed: () =&gt; ref.read(cartProvider.notifier).add('sku-1'),
+          child: const Text('加购'),
+        ),
+      ]),
+    );
+  }
+}</pre><div class="rel"><strong>关联知识点：</strong><a href="tutorial-intermediate.html#i-provider">Provider</a><a href="tutorial-intermediate.html#i-futureprovider">异步模式</a><a href="tutorial-advanced.html#a-override">测试 override（高级）</a></div></div></div></article><article class="kp" id="i-futureprovider"><div class="hd"><div class="ico">📥</div><div style="flex:1"><h3>异步数据：FutureProvider vs 页面内 Future</h3><div class="usage"><strong>用法场景：</strong>共享/缓存/刷新时用状态库。</div><div class="explain"><strong>说明：</strong><p>FutureBuilder 适合页内私有一次性加载。多页共享、下拉刷新、失败重试、依赖参数 → FutureProvider.family / Notifier。</p></div><div class="lab">示例</div><pre>final todosProvider = FutureProvider.autoDispose((ref) async {
+  return ref.watch(apiProvider).todos();
+});
+
+// 刷新
+ref.invalidate(todosProvider);
+// 或
+ref.refresh(todosProvider);</pre><div class="rel"><strong>关联知识点：</strong><a href="tutorial-beginner.html#b-futurebuilder">FutureBuilder</a><a href="tutorial-intermediate.html#i-riverpod">Riverpod</a><a href="tutorial-intermediate.html#i-cancel">取消</a></div></div></div></article><article class="kp" id="i-cubit"><div class="hd"><div class="ico">🟦</div><div style="flex:1"><h3>Cubit 单向数据流</h3><div class="usage"><strong>用法场景：</strong>方法 → emit → BlocBuilder。</div><div class="explain"><strong>说明：</strong><p>适合事件清晰、要强测试的业务。和 Riverpod 可并存：复杂流程 Cubit，简单服务 Riverpod。</p></div><div class="lab">示例</div><pre>class CounterCubit extends Cubit&lt;int&gt; {
+  CounterCubit() : super(0);
+  void inc() =&gt; emit(state + 1);
+}
+
+BlocProvider(
+  create: (_) =&gt; CounterCubit(),
+  child: BlocConsumer&lt;CounterCubit, int&gt;(
+    listener: (context, state) {
+      if (state == 10) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('满 10')),
+        );
+      }
+    },
+    builder: (context, state) =&gt; TextButton(
+      onPressed: () =&gt; context.read&lt;CounterCubit&gt;().inc(),
+      child: Text('$state'),
+    ),
+  ),
+);</pre><div class="rel"><strong>关联知识点：</strong><a href="tutorial-intermediate.html#i-provider">Provider</a><a href="tutorial-intermediate.html#i-riverpod">Riverpod</a></div></div></div></article></section><section class="block" id="nav2"><h2>4. 路由 · 异步 · 性能<span class="pill">6 点</span></h2><article class="kp" id="i-gorouter"><div class="hd"><div class="ico">🗺️</div><div style="flex:1"><h3>GoRouter 鉴权与参数</h3><div class="usage"><strong>用法场景：</strong>声明式路由 + redirect。</div><div class="explain"><strong>说明：</strong><p>用路径表达页面，redirect 统一登录态。path 参数、query、extra 分工：可序列化走 path/query，复杂对象 extra（深链较弱）。</p></div><div class="lab">示例</div><pre>final router = GoRouter(
+  refreshListenable: auth, // ChangeNotifier 登录态变化时重新 redirect
+  redirect: (context, state) {
+    final loggedIn = auth.user != null;
+    final logging = state.matchedLocation == '/login';
+    if (!loggedIn &amp;&amp; !logging) return '/login';
+    if (loggedIn &amp;&amp; logging) return '/';
+    return null;
+  },
+  routes: [
+    GoRoute(path: '/', builder: (_, __) =&gt; const HomePage()),
+    GoRoute(path: '/login', builder: (_, __) =&gt; const LoginPage()),
+    GoRoute(
+      path: '/product/:id',
+      builder: (_, s) =&gt; ProductPage(id: s.pathParameters['id']!),
+    ),
+  ],
+);
+MaterialApp.router(routerConfig: router);</pre><div class="rel"><strong>关联知识点：</strong><a href="tutorial-beginner.html#b-nav-push">Navigator 1.0</a><a href="tutorial-intermediate.html#i-provider">auth 状态</a><a href="tutorial-advanced.html#a-deeplink">深链（高级）</a></div></div></div></article><article class="kp" id="i-cancel"><div class="hd"><div class="ico">🧹</div><div style="flex:1"><h3>取消请求与页面销毁</h3><div class="usage"><strong>用法场景：</strong>避免泄漏与 setState after dispose。</div><div class="explain"><strong>说明：</strong><p>dio CancelToken / http 的超时；页面 dispose 时 cancel。配合 mounted。</p></div><div class="lab">示例</div><pre>class _DetailState extends State&lt;Detail&gt; {
+  final _cancel = CancelToken();
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+  Future&lt;void&gt; _load() async {
+    try {
+      final data = await dio.get('/x', cancelToken: _cancel);
+      if (!mounted) return;
+      setState(() =&gt; model = data);
+    } on DioException catch (e) {
+      if (CancelToken.isCancel(e)) return;
+      // 展示错误
+    }
+  }
+  @override
+  void dispose() {
+    _cancel.cancel('leave page');
+    super.dispose();
+  }
+}</pre><div class="rel"><strong>关联知识点：</strong><a href="tutorial-beginner.html#b-mounted">mounted</a><a href="tutorial-beginner.html#b-http">http</a><a href="tutorial-beginner.html#b-lifecycle">dispose</a></div></div></div></article><article class="kp" id="i-anim"><div class="hd"><div class="ico">🎞️</div><div style="flex:1"><h3>AnimationController 与生命周期</h3><div class="usage"><strong>用法场景：</strong>Ticker 必须 dispose；vsync 用 mixin。</div><div class="explain"><strong>说明：</strong><p>SingleTickerProviderStateMixin 提供 vsync。页面不可见可用 TickerMode 暂停。</p></div><div class="lab">示例</div><pre>class _FadeInState extends State&lt;FadeIn&gt;
+    with SingleTickerProviderStateMixin {
+  late final _c = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 400),
+  )..forward();
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return FadeTransition(
+      opacity: CurvedAnimation(parent: _c, curve: Curves.easeOut),
+      child: widget.child,
+    );
+  }
+}</pre><div class="rel"><strong>关联知识点：</strong><a href="tutorial-beginner.html#b-lifecycle">dispose</a><a href="tutorial-advanced.html#a-layer">合成层（高级）</a></div></div></div></article><article class="kp" id="i-perf"><div class="hd"><div class="ico">📉</div><div style="flex:1"><h3>性能：先缩小 rebuild 再谈别的</h3><div class="usage"><strong>用法场景：</strong>select、拆组件、const、列表 builder。</div><div class="explain"><strong>说明：</strong><p>多数卡顿来自无意义 rebuild 或过重 build。先 DevTools 高亮重建，再考虑 RepaintBoundary / isolate。</p><p>ListView 务必 builder；固定高度 itemExtent；图片给 cacheWidth。</p></div><div class="lab">示例</div><pre>// 1) 只听字段
+final name = context.select&lt;UserVm, String&gt;((v) =&gt; v.name);
+
+// 2) 列表
+ListView.builder(
+  itemExtent: 72,
+  itemCount: items.length,
+  itemBuilder: (_, i) =&gt; ItemTile(
+    key: ValueKey(items[i].id),
+    item: items[i],
+  ),
+);
+
+// 3) 图片按显示宽度解码
+final dpr = MediaQuery.devicePixelRatioOf(context);
+Image.network(url, cacheWidth: (200 * dpr).round());</pre><div class="rel"><strong>关联知识点：</strong><a href="tutorial-intermediate.html#i-select">select</a><a href="tutorial-beginner.html#b-listview">ListView</a><a href="tutorial-beginner.html#b-const">const</a><a href="tutorial-advanced.html#a-repaint">RepaintBoundary（高级）</a><a href="tutorial-advanced.html#a-isolate">Isolate（高级）</a></div></div></div></article><article class="kp" id="i-test"><div class="hd"><div class="ico">🧪</div><div style="flex:1"><h3>Widget 测试与依赖注入思维</h3><div class="usage"><strong>用法场景：</strong>把外部依赖做成可替换接口。</div><div class="explain"><strong>说明：</strong><p>测试里 pumpWidget 包 ProviderScope/BlocProvider overrides，避免真实网络。</p></div><div class="lab">示例</div><pre>testWidgets('加购', (tester) async {
+  final cart = Cart();
+  await tester.pumpWidget(
+    ChangeNotifierProvider.value(
+      value: cart,
+      child: const MaterialApp(home: ProductPage(id: '1')),
+    ),
+  );
+  await tester.tap(find.text('加购'));
+  await tester.pump();
+  expect(cart.count, 1);
+});</pre><div class="rel"><strong>关联知识点：</strong><a href="tutorial-intermediate.html#i-provider">Provider</a><a href="tutorial-intermediate.html#i-riverpod">Riverpod</a><a href="tutorial-advanced.html#a-override">override</a></div></div></div></article><article class="kp" id="i-arch"><div class="hd"><div class="ico">🏗️</div><div style="flex:1"><h3>feature 分层与联动</h3><div class="usage"><strong>用法场景：</strong>presentation → application/state → domain ← data。</div><div class="explain"><strong>说明：</strong><p>UI 不直接 dio；Repository 抽象数据源。状态库放 presentation 或单独 application 层。初级 FutureBuilder 页可逐步迁过来。</p></div><div class="lab">示例</div><pre>lib/features/cart/
+  data/cart_api.dart
+  data/cart_repository_impl.dart
+  domain/cart_repository.dart
+  presentation/cart_page.dart
+  presentation/cart_notifier.dart</pre><div class="rel"><strong>关联知识点：</strong><a href="tutorial-intermediate.html#i-riverpod">Notifier</a><a href="tutorial-beginner.html#b-http">api</a><a href="tutorial-advanced.html#a-override">测试</a></div></div></div></article></section>
+<footer>Flutter深度笔记 · 进阶（联动版）</footer></main>
+<script>
+const side=document.getElementById('side'),fab=document.getElementById('fab');
+if(fab){fab.onclick=()=>{side.classList.toggle('open');fab.textContent=side.classList.contains('open')?'关闭':'目录'};
+side.querySelectorAll('a').forEach(a=>a.onclick=()=>{if(matchMedia('(max-width:1100px)').matches){side.classList.remove('open');fab.textContent='目录'}});}
+</script></body></html>

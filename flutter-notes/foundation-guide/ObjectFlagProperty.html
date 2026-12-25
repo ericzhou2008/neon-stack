@@ -1,0 +1,136 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>foundation · ObjectFlagProperty</title><style>
+:root{--bg:#f4f1eb;--card:#fffdf8;--ink:#1c1917;--muted:#57534e;--line:#e4ddd2;--accent:#0f766e;--mono:ui-monospace,Menlo,Consolas,monospace;--sans:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0;font-family:var(--sans);background:var(--bg);color:var(--ink);line-height:1.65}
+.wrap{max-width:980px;margin:0 auto;padding:28px 18px 64px}
+h1{font-size:28px;margin:8px 0}.lead{color:var(--muted)}
+.block{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:18px 0}
+.crumb a{color:var(--accent);text-decoration:none}
+table{width:100%;border-collapse:collapse;font-size:13.5px;background:#fff}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}th{background:#faf6f0}
+pre, .src{background:#1c1917;color:#e7e5e4;border-radius:12px;padding:12px 14px;overflow-x:auto;font-family:var(--mono);font-size:12px;line-height:1.45;white-space:pre}
+.meta{font-size:13px;color:var(--muted)}
+.ann{background:#083344;color:#a5f3fc;padding:8px 12px;border-radius:8px;margin:8px 0;font-size:13.5px}
+code{font-family:var(--mono);background:#f1ebe3;padding:1px 5px;border-radius:4px;font-size:.9em}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}
+.grid a{display:block;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px;text-decoration:none;color:var(--ink);font-size:13px}
+.grid a:hover{border-color:var(--accent);color:var(--accent)}
+.kind{font-size:11px;font-weight:700;color:var(--muted)}
+</style></head><body>
+<div class="wrap">
+<p class="crumb"><a href="index.html">← foundation 类索引</a></p>
+<h1><span class="kind">class</span> ObjectFlagProperty</h1>
+<p class="lead">class `ObjectFlagProperty`，定义于 `diagnostics.dart`。</p>
+<section class="block">
+<h2>元信息</h2>
+<p class="meta">文件：<code>diagnostics.dart</code> · 起始行：L2377 · 约 102 行<br/>
+SDK：<code>/Users/eric/.puro/envs/default/flutter/packages/flutter/lib/src/foundation/diagnostics.dart</code></p>
+<div class="ann">阅读建议：先扫「成员表」建立心智模型，再对照源码看实现；与 widgets/rendering 的关系见文内说明。</div>
+</section>
+<section class="block"><h2>成员与用法</h2><table><tr><th>成员</th><th>类型</th><th>用法说明</th></tr><tr><td><code>bjectFlagProperty</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>has</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>super</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>ifPresent</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>valueToString</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>showName</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>true</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>level</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>hidden</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>toJsonMap</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>json</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr></table></section>
+<section class="block"><h2>源码（SDK 原文）</h2>
+<div class="src">class ObjectFlagProperty&lt;T&gt; extends DiagnosticsProperty&lt;T&gt; {
+  /// Create a diagnostics property for values that can be present (non-null) or
+  /// absent (null), but for which the exact value&#x27;s [Object.toString]
+  /// representation is not very transparent (e.g. a callback).
+  ///
+  /// At least one of [ifPresent] or [ifNull] must be non-null.
+  ObjectFlagProperty(
+    String super.name,
+    super.value, {
+    this.ifPresent,
+    super.ifNull,
+    super.showName = false,
+    super.level,
+  }) : assert(ifPresent != null || ifNull != null);
+
+  /// Shorthand constructor to describe whether the property has a value.
+  ///
+  /// Only use if prefixing the property name with the word &#x27;has&#x27; is a good
+  /// flag name.
+  ObjectFlagProperty.has(String super.name, super.value, {super.level})
+    : ifPresent = &#x27;has $name&#x27;,
+      super(showName: false);
+
+  /// Description to use if the property [value] is not null.
+  ///
+  /// If the property [value] is not null and [ifPresent] is null, the
+  /// [level] for the property is [DiagnosticLevel.hidden] and the description
+  /// from superclass is used.
+  final String? ifPresent;
+
+  @override
+  String valueToString({TextTreeConfiguration? parentConfiguration}) {
+    if (value != null) {
+      if (ifPresent != null) {
+        return ifPresent!;
+      }
+    } else {
+      if (ifNull != null) {
+        return ifNull!;
+      }
+    }
+    return super.valueToString(parentConfiguration: parentConfiguration);
+  }
+
+  @override
+  bool get showName {
+    if ((value != null &amp;&amp; ifPresent == null) || (value == null &amp;&amp; ifNull == null)) {
+      // We are missing a description for the flag value so we need to show the
+      // flag name. The property will have DiagnosticLevel.hidden for this case
+      // so users will not see this property in this case unless they are
+      // displaying hidden properties.
+      return true;
+    }
+    return super.showName;
+  }
+
+  @override
+  DiagnosticLevel get level {
+    if (value != null) {
+      if (ifPresent == null) {
+        return DiagnosticLevel.hidden;
+      }
+    } else {
+      if (ifNull == null) {
+        return DiagnosticLevel.hidden;
+      }
+    }
+
+    return super.level;
+  }
+
+  @override
+  Map&lt;String, Object?&gt; toJsonMap(DiagnosticsSerializationDelegate delegate) {
+    final Map&lt;String, Object?&gt; json = super.toJsonMap(delegate);
+    if (ifPresent != null) {
+      json[&#x27;ifPresent&#x27;] = ifPresent;
+    }
+    return json;
+  }
+}
+
+/// A summary of multiple properties, indicating whether each of them is present
+/// (non-null) or absent (null).
+///
+/// Each entry of [value] is described by its key. The eventual description will
+/// be a list of keys of non-null entries.
+///
+/// The [ifEmpty] describes the entire collection of [value] when it contains no
+/// non-null entries. If [ifEmpty] is omitted, [level] will be
+/// [DiagnosticLevel.hidden] when [value] contains no non-null entries.
+///
+/// This kind of diagnostics property is typically used for opaque
+/// values, like closures, where presenting the actual object is of dubious
+/// value but where reporting the presence or absence of the value is much more
+/// useful.
+///
+/// See also:
+///
+///  * [ObjectFlagProperty], which provides similar functionality but accepts
+///    only one flag, and is preferred if there is only one entry.
+///  * [IterableProperty], which provides similar functionality describing
+///    the values a collection of objects.</div>
+</section>
+<p class="meta"><a href="index.html">返回索引</a></p>
+</div></body></html>

@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Flutter 高级教程（说明 · 完整示例 · 联动）</title><style>
+:root{--bg:#f3f1ec;--card:#fffdf9;--ink:#1c1917;--muted:#57534e;--line:#e5dfd4;--accent:#0f766e;--oc:#c2410c;--sw:#0284c7;--fl:#0540f2;--b:#1d4ed8;--o:#c2410c;--p:#7c3aed;--mono:ui-monospace,Menlo,Consolas,monospace;--sans:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;--nav:220px}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font-family:var(--sans);color:var(--ink);line-height:1.65;background:radial-gradient(circle at 8% 0,#ffedd5,transparent 24%),radial-gradient(circle at 92% 6%,#e0f2fe,transparent 26%),var(--bg)}
+body.fl{background:radial-gradient(circle at 8% 0,#dbeafe,transparent 26%),radial-gradient(circle at 92% 8%,#fce7f3,transparent 24%),var(--bg)}
+.main{max-width:1000px;margin:0 auto;padding:28px 20px 90px;width:calc(100% - var(--nav) - 16px)}
+@media(max-width:1100px){.main{width:100%;padding-right:64px}}
+.tag{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+.tag.oc{color:var(--oc)}.tag.sw{color:var(--sw)}.tag.fl{color:var(--fl)}.tag.b{color:var(--b)}.tag.o{color:var(--o)}.tag.p{color:var(--p)}
+h1{font-size:clamp(24px,4vw,34px);margin:8px 0}
+.lead{color:var(--muted);max-width:50em;font-size:15px}
+.banner a{color:inherit;font-weight:700;text-decoration:none;border-bottom:1px dashed currentColor}.banner a:hover{border-bottom-style:solid}
+.banner{background:#fff7ed;border:1px solid #fed7aa;border-radius:12px;padding:12px 14px;margin:12px 0;font-size:13.5px}
+.banner.fl{background:#eff6ff;border-color:#bfdbfe}
+.navrow{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.navrow a{text-decoration:none;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 11px;font-size:13px}
+.navrow a:hover,.navrow a.on{border-color:var(--accent);color:var(--accent);background:#ecfdf5}
+.block{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin:20px 0;box-shadow:0 10px 28px rgba(28,25,23,.05)}
+.block>h2{margin:0 0 12px;font-size:19px;padding-bottom:8px;border-bottom:2px solid var(--line)}
+.kp{border:1px solid var(--line);border-radius:12px;background:#fff;padding:14px 14px 12px;margin:12px 0;scroll-margin-top:16px}
+.kp:target{outline:2px solid var(--accent);outline-offset:2px;background:#f0fdfa}
+.kp .hd{display:flex;gap:10px;align-items:flex-start}
+.kp .ico{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;background:#f5f5f4}
+.kp h3{margin:0;font-size:15.5px}
+.kp .usage{margin:6px 0 4px;font-size:13.5px;color:var(--muted)}
+.kp .usage strong,.kp .explain strong,.kp .rel strong{color:var(--ink);font-weight:600}
+.kp .explain{margin:6px 0 8px;font-size:13.5px;line-height:1.7;color:#292524}
+.kp .explain p{margin:0 0 6px}
+.kp .tip{font-size:12.5px;color:#9a3412;background:#fff7ed;border-radius:8px;padding:6px 8px;margin:6px 0}
+.kp .rel{margin:10px 0 0;padding-top:8px;border-top:1px dashed var(--line);font-size:12.5px;color:var(--muted)}
+.kp .rel a{display:inline-block;text-decoration:none;color:var(--accent);background:#ecfdf5;border:1px solid #99f6e4;border-radius:999px;padding:2px 8px;margin:2px 4px 2px 0;font-size:12px}
+.kp .rel a:hover{background:#ccfbf1}
+.lab{display:inline-block;font-size:11px;font-weight:700;color:#0f766e;margin:8px 0 2px}
+pre{background:#1c1917;color:#f5f5f4;border-radius:10px;padding:11px 13px;overflow-x:auto;font-family:var(--mono);font-size:12.2px;line-height:1.5;margin:4px 0 0}
+code{font-family:var(--mono);font-size:.9em;background:#f1ebe3;padding:1px 5px;border-radius:4px}
+.diagram{background:#fff;border:1px dashed var(--line);border-radius:12px;padding:12px;margin:10px 0;overflow-x:auto}
+.diagram svg{max-width:100%;height:auto;display:block}
+.side{position:fixed;right:10px;top:50%;transform:translateY(-50%);width:var(--nav);max-height:86vh;overflow:auto;background:rgba(255,253,248,.95);border:1px solid var(--line);border-radius:14px;padding:10px;z-index:40}
+.side .t{font-size:11px;font-weight:800;color:var(--muted);padding:2px 8px 8px;letter-spacing:.06em}
+.side a{display:block;text-decoration:none;color:var(--ink);font-size:12.5px;padding:6px 8px;border-radius:8px}
+.side a:hover{background:#ecfdf5;color:var(--accent)}
+.fab{display:none;position:fixed;right:12px;bottom:16px;z-index:50;width:46px;height:46px;border:none;border-radius:50%;background:var(--accent);color:#fff;font-weight:800}
+@media(max-width:1100px){.side{display:none;top:auto;bottom:70px;transform:none;max-height:55vh}.side.open{display:block}.fab{display:block}}
+.pill{display:inline-block;font-size:11px;font-weight:700;padding:1px 7px;border-radius:999px;background:#ecfdf5;color:#0f766e;margin-left:6px}
+footer{text-align:center;color:var(--muted);font-size:12px;margin-top:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.grid a{display:block;background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;text-decoration:none;color:var(--ink)}
+.grid a:hover{border-color:var(--accent)}
+</style></head>
+<body class="fl">
+<button class="fab" id="fab" type="button">目录</button>
+<nav class="side" id="side"><div class="t">章节</div><a href="#fw">1. Framework 深水</a><a href="#render">2. 渲染 · Sliver · 合成</a><a href="#iso">3. Isolate · 错误 · 通道 · 工程</a>
+<a href="index.html">首页</a></nav>
+<main class="main"><header>
+<div class="tag fl p">Flutter Learning · Advanced</div>
+<h1>Flutter 高级教程（说明 · 完整示例 · 联动）</h1>
+<p class="lead">源码级差分、自定义渲染、Sliver/合成、Isolate/通道与工程化；关联回初级/进阶锚点。本页知识点卡片约 <strong>16</strong> 条。</p>
+<div class="banner fl">建议阅读链：<a href="#a-updatechild">updateChild</a> → <a href="tutorial-intermediate.html#i-canupdate">canUpdate</a> → <a href="tutorial-intermediate.html#i-trees">三棵树</a> → <a href="#a-renderbox">RenderBox</a> → <a href="#a-repaint">RepaintBoundary</a> → <a href="#a-isolate">Isolate</a>。</div><div class="navrow"><a class="" href="tutorial-beginner.html">初级教程</a><a class="" href="tutorial-intermediate.html">进阶教程</a><a class="on" href="tutorial-advanced.html">高级教程</a><a class="" href="index.html">笔记首页</a></div></header>
+<section class="block" id="fw"><h2>1. Framework 深水<span class="pill">4 点</span></h2><article class="kp" id="a-updatechild"><div class="hd"><div class="ico">🧬</div><div style="flex:1"><h3>updateChild 决策树</h3><div class="usage"><strong>用法场景：</strong>差分心脏：何时复用、何时重建。</div><div class="explain"><strong>说明：</strong><p>这是 Element 更新子节点的核心。读懂它就能解释 const、Key、GlobalKey、Provider rebuild 等各种现象。</p><p>四分支：新配置 null → 卸；同一实例 → 短路；canUpdate → update；否则 deactivate + inflate。</p></div><div class="lab">示例</div><pre>Element? updateChild(Element? child, Widget? newWidget, Object? slot) {
+  if (newWidget == null) {
+    if (child != null) deactivateChild(child);
+    return null;
+  }
+  if (child != null) {
+    if (child.widget == newWidget) {          // const / 同一引用
+      if (child.slot != slot) updateSlotForChild(child, slot);
+      return child;
+    }
+    if (Widget.canUpdate(child.widget, newWidget)) {
+      if (child.slot != slot) updateSlotForChild(child, slot);
+      child.update(newWidget);               // 灌新配置
+      return child;
+    }
+    deactivateChild(child);                  // 类型/key 变了
+  }
+  return inflateWidget(newWidget, slot);     // createElement + mount
+}</pre><div class="rel"><strong>关联知识点：</strong><a href="tutorial-intermediate.html#i-canupdate">canUpdate</a><a href="tutorial-intermediate.html#i-trees">三棵树</a><a href="tutorial-beginner.html#b-const">const</a><a href="tutorial-intermediate.html#i-globalkey">GlobalKey</a><a href="tutorial-advanced.html#a-frame">drawFrame</a></div></div></div></article><article class="kp" id="a-frame"><div class="hd"><div class="ico">🎬</div><div style="flex:1"><h3>drawFrame 与脏节点排序</h3><div class="usage"><strong>用法场景：</strong>父先子后重建。</div><div class="explain"><strong>说明：</strong><p>BuildOwner 按 Element.depth 排序 dirty 列表，保证祖先先 build。若父重建已更新子，会跳过子的脏标记。</p><p>这解释了：为什么状态应放在正确祖先，以及为什么无节制的祖先 watch 会拖垮整棵子树。</p></div><div class="lab">示例</div><pre>// 实践：祖先只 watch 自己需要的投影
+// 坏：首页 watch 整个 AppState
+// 好：select / 拆 Notifier / 子组件自己 watch
+
+SchedulerBinding.instance.addPostFrameCallback((_) {
+  // 布局已完成，可安全量 RenderBox
+});</pre><div class="rel"><strong>关联知识点：</strong><a href="tutorial-intermediate.html#i-pipeline">帧流水线</a><a href="tutorial-intermediate.html#i-select">select</a><a href="tutorial-intermediate.html#i-perf">性能</a></div></div></div></article><article class="kp" id="a-listenable"><div class="hd"><div class="ico">🔌</div><div style="flex:1"><h3>自写 ListenableBuilder：Provider 内核</h3><div class="usage"><strong>用法场景：</strong>理解监听 → setState 的最小闭环。</div><div class="explain"><strong>说明：</strong><p>Provider 的 listen 本质上是给 Listenable 加监听，回调里标脏。自己写一遍能打通 Listenable/Element/rebuild。</p></div><div class="lab">示例</div><pre>class SimpleListenableBuilder extends StatefulWidget {
+  const SimpleListenableBuilder({
+    super.key,
+    required this.listenable,
+    required this.builder,
+  });
+  final Listenable listenable;
+  final WidgetBuilder builder;
+  @override
+  State&lt;SimpleListenableBuilder&gt; createState() =&gt; _SimpleListenableBuilderState();
+}
+
+class _SimpleListenableBuilderState extends State&lt;SimpleListenableBuilder&gt; {
+  @override
+  void initState() {
+    super.initState();
+    widget.listenable.addListener(_onChange);
+  }
+
+  @override
+  void didUpdateWidget(covariant SimpleListenableBuilder oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.listenable != widget.listenable) {
+      oldWidget.listenable.removeListener(_onChange);
+      widget.listenable.addListener(_onChange);
+    }
+  }
+
+  void _onChange() =&gt; setState(() {});
+
+  @override
+  void dispose() {
+    widget.listenable.removeListener(_onChange);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) =&gt; widget.builder(context);
+}</pre><div class="rel"><strong>关联知识点：</strong><a href="tutorial-intermediate.html#i-provider">Provider</a><a href="tutorial-beginner.html#b-setstate">setState</a><a href="tutorial-intermediate.html#i-inherited">Inherited</a></div></div></div></article><article class="kp" id="a-notif"><div class="hd"><div class="ico">🔔</div><div style="flex:1"><h3>Notification 冒泡</h3><div class="usage"><strong>用法场景：</strong>子→父的事件总线（滚动、尺寸等）。</div><div class="explain"><strong>说明：</strong><p>Scrollable 发出 ScrollNotification。return true 可阻止继续冒泡。</p></div><div class="lab">示例</div><pre>NotificationListener&lt;ScrollNotification&gt;(
+  onNotification: (n) {
+    if (n.metrics.pixels &gt; 20) {
+      // 显示「回到顶部」按钮等
+    }
+    return false; // false=继续冒泡
+  },
+  child: ListView.builder(...),
+);</pre><div class="rel"><strong>关联知识点：</strong><a href="tutorial-beginner.html#b-listview">ListView</a><a href="tutorial-intermediate.html#i-perf">滚动性能</a></div></div></div></article></section><section class="block" id="render"><h2>2. 渲染 · Sliver · 合成<span class="pill">5 点</span></h2><article class="kp" id="a-renderbox"><div class="hd"><div class="ico">🖊️</div><div style="flex:1"><h3>自定义 RenderBox 全流程</h3><div class="usage"><strong>用法场景：</strong>LeafRenderObjectWidget + layout/paint/hitTest。</div><div class="explain"><strong>说明：</strong><p>当现成组件组合不动时，下沉到 RenderObject：在约束下定 size，paint 到上下文，hitTest 处理点击。</p><p>配置变化走 updateRenderObject，尽量 markNeedsPaint 而不是重建对象。</p></div><div class="lab">示例</div><pre>class ProgressRing extends LeafRenderObjectWidget {
+  const ProgressRing({super.key, required this.progress, this.color = Colors.teal});
+  final double progress; // 0..1
+  final Color color;
+  @override
+  RenderProgressRing createRenderObject(BuildContext context) {
+    return RenderProgressRing(progress: progress, color: color);
+  }
+  @override
+  void updateRenderObject(BuildContext context, RenderProgressRing renderObject) {
+    renderObject
+      ..progress = progress
+      ..color = color;
+  }
+}
+
+class RenderProgressRing extends RenderBox {
+  RenderProgressRing({required double progress, required Color color})
+      : _progress = progress,
+        _color = color;
+  double _progress;
+  Color _color;
+  set progress(double v) {
+    if (v == _progress) return;
+    _progress = v;
+    markNeedsPaint();
+  }
+  set color(Color v) {
+    if (v == _color) return;
+    _color = v;
+    markNeedsPaint();
+  }
+
+  @override
+  void performLayout() {
+    size = constraints.constrain(const Size.square(48));
+  }
+
+  @override
+  void paint(PaintingContext context, Offset offset) {
+    final center = offset + size.center(Offset.zero);
+    final paint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 4
+      ..color = _color;
+    context.canvas.drawArc(
+      Rect.fromCircle(center: center, radius: size.width / 2 - 2),
+      -1.5708,
+      _progress * 6.2832,
+      false,
+      paint,
+    );
+  }
+
+  @override
+  bool hitTestSelf(Offset position) =&gt; size.contains(position);
+}</pre><div class="rel"><strong>关联知识点：</strong><a href="tutorial-advanced.html#a-boxc">BoxConstraints</a><a href="tutorial-advanced.html#a-painter">CustomPainter</a><a href="tutorial-intermediate.html#i-trees">三棵树</a><a href="tutorial-beginner.html#b-constraints">初级约束</a></div></div></div></article><article class="kp" id="a-boxc"><div class="hd"><div class="ico">📏</div><div style="flex:1"><h3>BoxConstraints 细则</h3><div class="usage"><strong>用法场景：</strong>tight / loose / expand。</div><div class="explain"><strong>说明：</strong><p>tight：min==max。loose：可在范围内任选。父用 constraints.enforce / loosen 派生子约束。</p></div><div class="lab">示例</div><pre>final tight = BoxConstraints.tight(const Size(100, 40));
+final loose = const BoxConstraints(maxWidth: 300);
+// 在自定义布局里：
+child.layout(constraints.loosen(), parentUsesSize: true);
+final childSize = child.size;</pre><div class="rel"><strong>关联知识点：</strong><a href="tutorial-advanced.html#a-renderbox">RenderBox</a><a href="tutorial-beginner.html#b-constraints">初级约束</a></div></div></div></article><article class="kp" id="a-painter"><div class="hd"><div class="ico">🎨</div><div style="flex:1"><h3>CustomPainter vs RenderObject</h3><div class="usage"><strong>用法场景：</strong>画布指令够用就 Painter；要布局参与/命中复杂再 RenderObject。</div><div class="explain"><strong>说明：</strong><p>CustomPaint 易用，shouldRepaint 控制重绘。需要和子组件一起布局时上 RenderObject。</p></div><div class="lab">示例</div><pre>class BarPainter extends CustomPainter {
+  BarPainter(this.t);
+  final double t;
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rect = Offset.zero &amp; Size(size.width * t, size.height);
+    canvas.drawRect(rect, Paint()..color = Colors.teal);
+  }
+  @override
+  bool shouldRepaint(BarPainter old) =&gt; old.t != t;
+}
+
+CustomPaint(size: const Size(200, 8), painter: BarPainter(0.6));</pre><div class="rel"><strong>关联知识点：</strong><a href="tutorial-advanced.html#a-renderbox">RenderBox</a><a href="tutorial-advanced.html#a-repaint">RepaintBoundary</a></div></div></div></article><article class="kp" id="a-sliver"><div class="hd"><div class="ico">📜</div><div style="flex:1"><h3>Sliver 组合与协议直觉</h3><div class="usage"><strong>用法场景：</strong>CustomScrollView 统一滚动窗口。</div><div class="explain"><strong>说明：</strong><p>Sliver 在「剩余可绘滚动范围」里协商 geometry，比 Box 多了滚动维度。</p><p>能一个 CustomScrollView 解决就别硬套 NestedScrollView。</p></div><div class="lab">示例</div><pre>CustomScrollView(slivers: [
+  SliverAppBar(
+    pinned: true,
+    expandedHeight: 160,
+    flexibleSpace: FlexibleSpaceBar(
+      title: const Text('店铺'),
+      background: Image.network(cover, fit: BoxFit.cover),
+    ),
+  ),
+  const SliverToBoxAdapter(child: Padding(
+    padding: EdgeInsets.all(16), child: Text('推荐'),
+  )),
+  SliverGrid.builder(
+    itemCount: 20,
+    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+      crossAxisCount: 2, mainAxisSpacing: 8, crossAxisSpacing: 8,
+    ),
+    itemBuilder: (_, i) =&gt; ProductCard(index: i),
+  ),
+]);</pre><div class="rel"><strong>关联知识点：</strong><a href="tutorial-beginner.html#b-listview">ListView</a><a href="tutorial-intermediate.html#i-perf">滚动性能</a><a href="tutorial-beginner.html#b-stack">头图叠字</a></div></div></div></article><article class="kp" id="a-repaint"><div class="hd"><div class="ico">🖼️</div><div style="flex:1"><h3>RepaintBoundary 与 saveLayer</h3><div class="usage"><strong>用法场景：</strong>控制重绘与离屏代价。</div><div class="explain"><strong>说明：</strong><p>RepaintBoundary 可缓存 picture，避免父变子也重画；但不是免费。</p><p>BackdropFilter/模糊等常触发 saveLayer，列表里慎用满屏模糊。</p></div><div class="lab">示例</div><pre>RepaintBoundary(
+  child: CustomPaint(painter: HeavyChartPainter(data)),
+);
+
+// 截图
+final boundary = key.currentContext!.findRenderObject() as RenderRepaintBoundary;
+final image = await boundary.toImage(pixelRatio: 3);</pre><div class="rel"><strong>关联知识点：</strong><a href="tutorial-intermediate.html#i-perf">性能</a><a href="tutorial-advanced.html#a-painter">CustomPainter</a><a href="tutorial-advanced.html#a-frame">帧</a></div></div></div></article></section><section class="block" id="iso"><h2>3. Isolate · 错误 · 通道 · 工程<span class="pill">7 点</span></h2><article class="kp" id="a-isolate"><div class="hd"><div class="ico">🧵</div><div style="flex:1"><h3>Isolate / compute：何时搬出 UI 线程</h3><div class="usage"><strong>用法场景：</strong>重 JSON、编解码、大计算。</div><div class="explain"><strong>说明：</strong><p>Dart UI isolate 不能被阻塞。>数毫秒的同步重活应 compute/Isolate.run。</p><p>Isolate 不共享内存，参数需可传（或用 SendPort 长驻）。</p></div><div class="lab">示例</div><pre>final map = await compute(jsonDecode, rawString);
+
+final map2 = await Isolate.run(() {
+  // 纯计算、无 UI
+  return jsonDecode(rawString);
+});</pre><div class="rel"><strong>关联知识点：</strong><a href="tutorial-intermediate.html#i-perf">性能取证</a><a href="tutorial-beginner.html#b-future">Future</a><a href="tutorial-advanced.html#a-channel">平台通道</a></div></div></div></article><article class="kp" id="a-zone"><div class="hd"><div class="ico">🛡️</div><div style="flex:1"><h3>错误边界 Zone / FlutterError</h3><div class="usage"><strong>用法场景：</strong>统一上报，避免静默失败。</div><div class="explain"><strong>说明：</strong><p>runZonedGuarded 包住 runApp；FlutterError.onError 处理框架错误；PlatformDispatcher.onError 处理未捕获异步错误。</p></div><div class="lab">示例</div><pre>Future&lt;void&gt; main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  FlutterError.onError = (details) {
+    FlutterError.presentError(details);
+    // report(details.exception, details.stack);
+  };
+  PlatformDispatcher.instance.onError = (error, stack) {
+    // report(error, stack);
+    return true;
+  };
+  runZonedGuarded(() =&gt; runApp(const App()), (e, st) {
+    // report(e, st);
+  });
+}</pre><div class="rel"><strong>关联知识点：</strong><a href="tutorial-beginner.html#b-future">try/catch</a><a href="tutorial-intermediate.html#i-test">测试</a><a href="tutorial-advanced.html#a-binding">Binding</a></div></div></div></article><article class="kp" id="a-channel"><div class="hd"><div class="ico">📡</div><div style="flex:1"><h3>MethodChannel / EventChannel</h3><div class="usage"><strong>用法场景：</strong>与原生互操作。</div><div class="explain"><strong>说明：</strong><p>方法调用用 MethodChannel；持续事件用 EventChannel。类型要走标准编解码；复杂结构考虑 Pigeon。</p></div><div class="lab">示例</div><pre>const channel = MethodChannel('demo/native');
+final battery = await channel.invokeMethod&lt;int&gt;('getBatteryLevel');
+
+const events = EventChannel('demo/sensor');
+late final StreamSubscription sub;
+sub = events.receiveBroadcastStream().listen((e) {
+  debugPrint('sensor=$e');
+});
+// dispose: sub.cancel();</pre><div class="rel"><strong>关联知识点：</strong><a href="tutorial-advanced.html#a-isolate">后台 isolate 调通道</a><a href="tutorial-advanced.html#a-binding">ensureInitialized</a><a href="tutorial-beginner.html#b-runapp">启动</a></div></div></div></article><article class="kp" id="a-binding"><div class="hd"><div class="ico">🧬</div><div style="flex:1"><h3>WidgetsBinding.ensureInitialized</h3><div class="usage"><strong>用法场景：</strong>runApp 前访问二进制信使必须先绑定。</div><div class="explain"><strong>说明：</strong><p>插件、SharedPreferences、系统路径等在 runApp 前调用时需要。</p></div><div class="lab">示例</div><pre>void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  final sp = await SharedPreferences.getInstance();
+  runApp(MyApp(seen: sp.getBool('seen') ?? false));
+}</pre><div class="rel"><strong>关联知识点：</strong><a href="tutorial-beginner.html#b-runapp">runApp</a><a href="tutorial-beginner.html#b-sp">SharedPreferences</a><a href="tutorial-advanced.html#a-channel">Channel</a></div></div></div></article><article class="kp" id="a-override"><div class="hd"><div class="ico">🧪</div><div style="flex:1"><h3>Riverpod override 单测</h3><div class="usage"><strong>用法场景：</strong>替换真实依赖。</div><div class="explain"><strong>说明：</strong><p>不泵真实网络：override repository/provider，断言状态变化。</p></div><div class="lab">示例</div><pre>final container = ProviderContainer(overrides: [
+  apiProvider.overrideWithValue(FakeApi()),
+]);
+addTearDown(container.dispose);
+
+final todos = await container.read(todosProvider.future);
+expect(todos, isNotEmpty);</pre><div class="rel"><strong>关联知识点：</strong><a href="tutorial-intermediate.html#i-riverpod">Riverpod</a><a href="tutorial-intermediate.html#i-test">Widget 测试</a><a href="tutorial-intermediate.html#i-arch">分层</a></div></div></div></article><article class="kp" id="a-release"><div class="hd"><div class="ico">📦</div><div style="flex:1"><h3>发布：混淆、符号表、包体</h3><div class="usage"><strong>用法场景：</strong>release 工程化清单。</div><div class="explain"><strong>说明：</strong><p>obfuscate 要保留 split-debug-info 才能还原崩溃栈；analyze-size 看包体；按 ABI 分包减小下载体积。</p></div><div class="lab">示例</div><pre>flutter build apk --release --obfuscate --split-debug-info=build/symbols
+flutter build apk --analyze-size
+flutter build apk --split-per-abi</pre><div class="rel"><strong>关联知识点：</strong><a href="tutorial-intermediate.html#i-perf">性能</a><a href="tutorial-advanced.html#a-zone">崩溃上报</a></div></div></div></article><article class="kp" id="a-deeplink"><div class="hd"><div class="ico">🔗</div><div style="flex:1"><h3>深链与 GoRouter</h3><div class="usage"><strong>用法场景：</strong>外链进页：路由表要能表达状态。</div><div class="explain"><strong>说明：</strong><p>Universal Links / App Links 配好原生侧后，由 GoRouter 解析 path。尽量让关键页可用 path 表达，少依赖 extra。</p></div><div class="lab">示例</div><pre>GoRoute(
+  path: '/order/:id',
+  builder: (_, s) =&gt; OrderPage(id: s.pathParameters['id']!),
+);
+// 系统打开 https://app.example.com/order/42 → /order/42</pre><div class="rel"><strong>关联知识点：</strong><a href="tutorial-intermediate.html#i-gorouter">GoRouter</a><a href="tutorial-intermediate.html#i-arch">架构</a></div></div></div></article></section>
+<footer>Flutter深度笔记 · 高级（联动版）</footer></main>
+<script>
+const side=document.getElementById('side'),fab=document.getElementById('fab');
+if(fab){fab.onclick=()=>{side.classList.toggle('open');fab.textContent=side.classList.contains('open')?'关闭':'目录'};
+side.querySelectorAll('a').forEach(a=>a.onclick=()=>{if(matchMedia('(max-width:1100px)').matches){side.classList.remove('open');fab.textContent='目录'}});}
+</script></body></html>
