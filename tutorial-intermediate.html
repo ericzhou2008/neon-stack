@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+<title>iOS 进阶教程 · OC / Swift</title>
+<link rel="stylesheet" href="assets/site.css"/>
+</head>
+<body class="">
+<button class="fab" id="fab" type="button">目录</button>
+<nav class="side" id="side"><div class="t">目录</div>
+<div class="g">跳转</div>
+<a href="#track-oc">🍊 Objective-C</a>
+<a href="#track-sw">🐦 Swift</a>
+<div class="g">OC 章节</div>
+<a href="#oci-rt">1. Runtime 用法预览</a>
+<a href="#oci-gcd">2. GCD 精讲</a>
+<a href="#oci-kvo">3. KVC / KVO / 通知</a>
+<a href="#oci-net">4. 网络进阶</a>
+<a href="#oci-layout">5. 布局与动画</a>
+<a href="#oci-arch">6. 解耦与质量</a>
+<div class="g">Swift 章节</div>
+<a href="#swi-proto">1. 协议 · 泛型</a>
+<a href="#swi-async">2. async/await</a>
+<a href="#swi-actor">3. actor</a>
+<a href="#swi-combine">4. Combine</a>
+<a href="#swi-mem">5. 内存与混编</a>
+<a href="index.html">笔记首页</a></nav>
+<main class="main"><header>
+<p class="crumb"><a href="index.html">霓虹栈</a> / 进阶教程</p>
+<div class="tag o">iOS Learning · Intermediate</div>
+<h1>iOS 进阶教程（OC + Swift）</h1>
+<p class="lead">机制与工程质量：Runtime 用法预览、GCD、KVC/KVO 用法、协议泛型、async/actor/Combine。原理精讲下沉到「专题」。</p>
+<div class="banner oc">阅读建议：OC 侧 <a href="#oci-rt">Runtime 预览</a> → <a href="#oci-gcd">GCD</a> → <a href="#oci-kvo">KVC/KVO 用法</a>；Swift 侧 <a href="#swi-async">async</a> → <a href="#swi-actor">actor</a> → <a href="#swi-combine">Combine</a>。深水进 <a href="topics/01-isa-class-metaclass.html">专题</a>。</div>
+<div class="navrow">
+<a class="" href="tutorial-beginner.html">初级教程</a>
+<a class="on" href="tutorial-intermediate.html">进阶教程</a>
+<a class="" href="tutorial-advanced.html">高级教程</a>
+<a href="index.html">笔记首页</a>
+</div>
+</header>
+
+<div class="langtabs">
+<a class="on" href="#track-oc">Objective-C</a>
+<a class="sw" href="#track-sw">Swift</a>
+</div>
+<div class="track" id="track-oc">
+<div class="track-label"><span class="chip oc">Objective-C · 进阶</span></div>
+<section class="block" id="oci-rt"><h2>1. Runtime 用法预览<span class="pill">4 点</span></h2><div class="diagram"><svg viewBox="0 0 560 120" xmlns="http://www.w3.org/2000/svg">
+<text x="20" y="24" font-size="13" font-weight="700">消息发送直觉</text>
+<rect x="20" y="40" width="100" height="44" rx="8" fill="#ffedd5" stroke="#c2410c"/><text x="70" y="67" text-anchor="middle" font-size="12">[obj foo]</text>
+<path d="M125 62 H160" stroke="#57534e"/>
+<rect x="160" y="40" width="120" height="44" rx="8" fill="#dbeafe" stroke="#2563eb"/><text x="220" y="67" text-anchor="middle" font-size="12">isa → Class</text>
+<path d="M285 62 H320" stroke="#57534e"/>
+<rect x="320" y="40" width="120" height="44" rx="8" fill="#ecfdf5" stroke="#059669"/><text x="380" y="67" text-anchor="middle" font-size="12">找 IMP</text>
+<path d="M445 62 H480" stroke="#57534e"/>
+<rect x="480" y="40" width="60" height="44" rx="8" fill="#f3e8ff" stroke="#7c3aed"/><text x="510" y="67" text-anchor="middle" font-size="12">执行</text>
+</svg></div><article class="kp" id="oci-imp"><div class="hd"><div class="ico">📨</div><div style="flex:1"><h3>动态调用</h3><div class="usage"><strong>用法场景：</strong>performSelector / IMP 调用。</div><div class="explain"><strong>说明：</strong><p>原理见高级 msgSend / cache / 转发。</p></div><div class="lab">示例</div><pre>IMP imp = [person methodForSelector:@selector(setName:)];
+((void(*)(id,SEL,NSString*))imp)(person, @selector(setName:), @"Ada");</pre><div class="rel"><strong>关联知识点：</strong><a href="topics/02-msgsend-forwarding.html#oc-msgsend">msgSend</a><a href="topics/02-msgsend-forwarding.html#oc-forward">转发</a></div></div></div></article><article class="kp" id="oci-assoc"><div class="hd"><div class="ico">🔗</div><div style="flex:1"><h3>关联对象</h3><div class="usage"><strong>用法场景：</strong>Category 伪属性。</div><div class="explain"><strong>说明：</strong><p>策略 RETAIN/COPY；高级讲侧表与 isa 标志。</p></div><div class="lab">示例</div><pre>objc_setAssociatedObject(self, &amp;kKey, @"v", OBJC_ASSOCIATION_COPY_NONATOMIC);</pre><div class="rel"><strong>关联知识点：</strong><a href="topics/03-runtime-api.html#oc-assoc">精讲</a></div></div></div></article><article class="kp" id="oci-swizzle"><div class="hd"><div class="ico">🧭</div><div style="flex:1"><h3>Swizzle 场景</h3><div class="usage"><strong>用法场景：</strong>埋点；模板见高级。</div><div class="explain"><strong>说明：</strong><p>+load + once + addMethod 模板。</p></div><div class="lab">示例</div><pre>// 完整模板 → OC_高级 #oc-swizzle</pre><div class="rel"><strong>关联知识点：</strong><a href="topics/03-runtime-api.html#oc-swizzle">Swizzle</a></div></div></div></article><article class="kp" id="oci-list"><div class="hd"><div class="ico">🧾</div><div style="flex:1"><h3>遍历方法列表</h3><div class="usage"><strong>用法场景：</strong>调试 / 自动归档灵感。</div><div class="explain"><strong>说明：</strong><p>copy 后 free。</p></div><div class="lab">示例</div><pre>unsigned int n=0; Method *ms = class_copyMethodList(cls,&amp;n);
+for(unsigned i=0;i&lt;n;i++) NSLog(@"%@", NSStringFromSelector(method_getName(ms[i])));
+free(ms);</pre><div class="rel"><strong>关联知识点：</strong><a href="topics/03-runtime-api.html#oc-list">精讲</a></div></div></div></article></section><section class="block" id="oci-gcd"><h2>2. GCD 精讲<span class="pill">6 点</span></h2><div class="diagram"><svg viewBox="0 0 600 140" xmlns="http://www.w3.org/2000/svg">
+<text x="20" y="22" font-size="13" font-weight="700">GCD 队列直觉</text>
+<rect x="20" y="40" width="160" height="80" rx="8" fill="#fff7ed" stroke="#c2410c"/><text x="100" y="70" text-anchor="middle" font-size="12">串行队列</text><text x="100" y="95" text-anchor="middle" font-size="11">任务一个接一个</text>
+<rect x="220" y="40" width="160" height="80" rx="8" fill="#ecfdf5" stroke="#059669"/><text x="300" y="70" text-anchor="middle" font-size="12">并发队列</text><text x="300" y="95" text-anchor="middle" font-size="11">可并行（受系统调度）</text>
+<rect x="420" y="40" width="160" height="80" rx="8" fill="#eff6ff" stroke="#2563eb"/><text x="500" y="70" text-anchor="middle" font-size="12">主队列</text><text x="500" y="95" text-anchor="middle" font-size="11">主线程串行</text>
+</svg></div><article class="kp" id="oci-gcd"><div class="hd"><div class="ico">🧵</div><div style="flex:1"><h3>队列 async/sync</h3><div class="usage"><strong>用法场景：</strong>主队列勿 sync 自己。</div><div class="explain"><strong>说明：</strong><p>串行保护资源；并发跑 CPU；UI 回主队列。</p></div><div class="lab">示例</div><pre>dispatch_async(dispatch_get_global_queue(QOS_CLASS_DEFAULT,0), ^{
+  dispatch_async(dispatch_get_main_queue(), ^{ self.label.text=@"ok"; });
+});</pre><div class="rel"><strong>关联知识点：</strong><a href="#oci-group">group</a><a href="tutorial-beginner.html#ocb-main">主线程</a></div></div></div></article><article class="kp" id="oci-group"><div class="hd"><div class="ico">📦</div><div style="flex:1"><h3>dispatch_group</h3><div class="usage"><strong>用法场景：</strong>多请求聚合。</div><div class="explain"><strong>说明：</strong><p>enter/leave 配对。</p></div><div class="lab">示例</div><pre>dispatch_group_t g=dispatch_group_create();
+dispatch_group_enter(g); [self loadA:^{dispatch_group_leave(g);}];
+dispatch_group_notify(g, dispatch_get_main_queue(), ^{ [self reload]; });</pre><div class="rel"><strong>关联知识点：</strong><a href="#oci-gcd">GCD</a><a href="#oci-sema">信号量</a></div></div></div></article><article class="kp" id="oci-sema"><div class="hd"><div class="ico">🚪</div><div style="flex:1"><h3>信号量限流</h3><div class="usage"><strong>用法场景：</strong>控制并发度。</div><div class="explain"><strong>说明：</strong><p>主线程勿久 wait。</p></div><div class="lab">示例</div><pre>dispatch_semaphore_t sem=dispatch_semaphore_create(3);
+dispatch_semaphore_wait(sem, DISPATCH_TIME_FOREVER);
+// work
+dispatch_semaphore_signal(sem);</pre><div class="rel"><strong>关联知识点：</strong><a href="#oci-gcd">GCD</a></div></div></div></article><article class="kp" id="oci-barrier"><div class="hd"><div class="ico">🚧</div><div style="flex:1"><h3>barrier 读写</h3><div class="usage"><strong>用法场景：</strong>自建 concurrent 队列。</div><div class="explain"><strong>说明：</strong><p>全局队列 barrier 无效预期。</p></div><div class="lab">示例</div><pre>dispatch_queue_t cq=dispatch_queue_create("md.rw", DISPATCH_QUEUE_CONCURRENT);
+dispatch_barrier_async(cq, ^{ /* write */ });</pre><div class="rel"><strong>关联知识点：</strong><a href="#oci-gcd">GCD</a></div></div></div></article><article class="kp" id="oci-after"><div class="hd"><div class="ico">⏱️</div><div style="flex:1"><h3>after / QoS</h3><div class="usage"><strong>用法场景：</strong>延迟与优先级。</div><div class="explain"><strong>说明：</strong><p>QoS：userInteractive → background。</p></div><div class="lab">示例</div><pre>dispatch_after(dispatch_time(DISPATCH_TIME_NOW,(int64_t)(1.5*NSEC_PER_SEC)),
+  dispatch_get_main_queue(), ^{ NSLog(@"later"); });</pre><div class="rel"><strong>关联知识点：</strong><a href="#oci-gcd">GCD</a><a href="topics/06-runloop-engineering.html#oc-runloop">RunLoop</a></div></div></div></article><article class="kp" id="oci-serial-lock"><div class="hd"><div class="ico">🔁</div><div style="flex:1"><h3>串行队列替代锁</h3><div class="usage"><strong>用法场景：</strong>把临界区丢到同一串行队列。</div><div class="explain"><strong>说明：</strong><p>比乱锁更不易死锁（仍要避免 sync 反向）。</p></div><div class="lab">示例</div><pre>dispatch_async(self.syncQueue, ^{ [self.mutableArr addObject:x]; });</pre><div class="rel"><strong>关联知识点：</strong><a href="#oci-gcd">GCD</a><a href="#oci-barrier">barrier</a></div></div></div></article></section><section class="block" id="oci-kvo"><h2>3. KVC / KVO / 通知<span class="pill">4 点</span></h2><article class="kp" id="oci-kvc"><div class="hd"><div class="ico">🔑</div><div style="flex:1"><h3>KVC 用法</h3><div class="usage"><strong>用法场景：</strong>key / keyPath / 字典灌模型。</div><div class="explain"><strong>说明：</strong><p>查找顺序与伪实现 → 高级。</p></div><div class="lab">示例</div><pre>[p setValue:@"Ada" forKey:@"name"];
+[p valueForKeyPath:@"profile.age"];</pre><div class="rel"><strong>关联知识点：</strong><a href="topics/04-kvc.html#oc-kvc">KVC 精讲</a><a href="topics/04-kvc.html#oc-kvc-search">查找顺序</a></div></div></div></article><article class="kp" id="oci-kvo"><div class="hd"><div class="ico">👁️</div><div style="flex:1"><h3>KVO 用法</h3><div class="usage"><strong>用法场景：</strong>成对 remove；别直接改 ivar。</div><div class="explain"><strong>说明：</strong><p>isa-swizzling → 高级。</p></div><div class="lab">示例</div><pre>[p addObserver:self forKeyPath:@"name" options:NSKeyValueObservingOptionNew context:NULL];</pre><div class="rel"><strong>关联知识点：</strong><a href="topics/05-kvo.html#oc-kvo">KVO</a><a href="topics/05-kvo.html#oc-kvo-isa">原理</a></div></div></div></article><article class="kp" id="oci-noti"><div class="hd"><div class="ico">📣</div><div style="flex:1"><h3>通知中心</h3><div class="usage"><strong>用法场景：</strong>广播；持有 token。</div><div class="explain"><strong>说明：</strong><p>与 KVO 选型见高级对比。</p></div><div class="lab">示例</div><pre>id token=[[NSNotificationCenter defaultCenter]
+  addObserverForName:@"UserDidLogin" object:nil queue:nil
+  usingBlock:^(NSNotification *n){}];</pre><div class="rel"><strong>关联知识点：</strong><a href="topics/05-kvo.html#oc-kvo-vs">对比</a></div></div></div></article><article class="kp" id="oci-kvo-manual"><div class="hd"><div class="ico">📡</div><div style="flex:1"><h3>手动 will/didChange</h3><div class="usage"><strong>用法场景：</strong>绕过 setter 时必需。</div><div class="explain"><strong>说明：</strong><p>完整手动与依赖 key → 高级。</p></div><div class="lab">示例</div><pre>[self willChangeValueForKey:@"name"];
+_name = name;
+[self didChangeValueForKey:@"name"];</pre><div class="rel"><strong>关联知识点：</strong><a href="topics/05-kvo.html#oc-kvo-manual">精讲</a></div></div></div></article></section><section class="block" id="oci-net"><h2>4. 网络进阶<span class="pill">2 点</span></h2><article class="kp" id="oci-post"><div class="hd"><div class="ico">📤</div><div style="flex:1"><h3>POST JSON</h3><div class="usage"><strong>用法场景：</strong>设 Content-Type；HTTP body。</div><div class="explain"><strong>说明：</strong><p>统一错误映射；取消用 task cancel。</p></div><div class="lab">示例</div><pre>NSMutableURLRequest *req=[NSMutableURLRequest requestWithURL:url];
+req.HTTPMethod=@"POST";
+[req setValue:@"application/json" forHTTPHeaderField:@"Content-Type"];
+req.HTTPBody=[NSJSONSerialization dataWithJSONObject:body options:0 error:nil];</pre><div class="rel"><strong>关联知识点：</strong><a href="tutorial-beginner.html#ocb-net">GET</a><a href="#oci-download">下载</a></div></div></div></article><article class="kp" id="oci-download"><div class="hd"><div class="ico">⬇️</div><div style="flex:1"><h3>下载与临时文件</h3><div class="usage"><strong>用法场景：</strong>downloadTask。</div><div class="explain"><strong>说明：</strong><p>完成后搬到 Documents。</p></div><div class="lab">示例</div><pre>[[[NSURLSession sharedSession] downloadTaskWithURL:url
+  completionHandler:^(NSURL *loc, NSURLResponse *r, NSError *e) {
+    // move item from loc
+}] resume];</pre><div class="rel"><strong>关联知识点：</strong><a href="#oci-post">POST</a><a href="#oci-gcd">GCD</a></div></div></div></article></section><section class="block" id="oci-layout"><h2>5. 布局与动画<span class="pill">3 点</span></h2><article class="kp" id="oci-layout"><div class="hd"><div class="ico">📐</div><div style="flex:1"><h3>Anchors 套路</h3><div class="usage"><strong>用法场景：</strong>四边/宽高/相对。</div><div class="explain"><strong>说明：</strong><p>StackView 减少约束数。</p></div><div class="lab">示例</div><pre>[NSLayoutConstraint activateConstraints:@[
+  [a.leadingAnchor constraintEqualToAnchor:b.leadingAnchor],
+  [a.heightAnchor constraintEqualToConstant:44],
+]];</pre><div class="rel"><strong>关联知识点：</strong><a href="#oci-anim">动画</a><a href="tutorial-beginner.html#ocb-layout">入门</a></div></div></div></article><article class="kp" id="oci-anim"><div class="hd"><div class="ico">🎞️</div><div style="flex:1"><h3>UIView 动画</h3><div class="usage"><strong>用法场景：</strong>改约束后 layoutIfNeeded。</div><div class="explain"><strong>说明：</strong><p>PropertyAnimator 可中断。</p></div><div class="lab">示例</div><pre>[UIView animateWithDuration:0.25 animations:^{
+  self.h.constant=120; [self.view layoutIfNeeded];
+}];</pre><div class="rel"><strong>关联知识点：</strong><a href="#oci-layout">约束</a></div></div></div></article><article class="kp" id="oci-stack"><div class="hd"><div class="ico">🧱</div><div style="flex:1"><h3>UIStackView</h3><div class="usage"><strong>用法场景：</strong>轴、间距、分布。</div><div class="explain"><strong>说明：</strong><p>隐藏 arrangedSubview 自动重排。</p></div><div class="lab">示例</div><pre>UIStackView *s=[[UIStackView alloc] initWithArrangedSubviews:@[a,b]];
+s.axis=UILayoutConstraintAxisVertical; s.spacing=8;</pre><div class="rel"><strong>关联知识点：</strong><a href="#oci-layout">约束</a></div></div></div></article></section><section class="block" id="oci-arch"><h2>6. 解耦与质量<span class="pill">3 点</span></h2><article class="kp" id="oci-arch"><div class="hd"><div class="ico">🧱</div><div style="flex:1"><h3>委托 / Block / 通知选型</h3><div class="usage"><strong>用法场景：</strong>一对一 vs 广播 vs 属性观察。</div><div class="explain"><strong>说明：</strong><p>VC 拆 Service；路由表解耦页面。</p></div><div class="lab">示例</div><pre>- (void)login:(NSString *)u password:(NSString *)p
+   completion:(void(^)(User *, NSError *))done { done(user,nil); }</pre><div class="rel"><strong>关联知识点：</strong><a href="#oci-kvo">KVO</a><a href="#oci-noti">通知</a></div></div></div></article><article class="kp" id="oci-err"><div class="hd"><div class="ico">🧪</div><div style="flex:1"><h3>NSError 模式</h3><div class="usage"><strong>用法场景：</strong>域 + code + userInfo。</div><div class="explain"><strong>说明：</strong><p>Swift 桥接 throws。</p></div><div class="lab">示例</div><pre>NSError *err; BOOL ok=[data writeToURL:url options:0 error:&amp;err];</pre><div class="rel"><strong>关联知识点：</strong><a href="tutorial-beginner.html#swb-err">Swift Error</a></div></div></div></article><article class="kp" id="oci-threadsafe"><div class="hd"><div class="ico">🧵</div><div style="flex:1"><h3>线程安全集合访问</h3><div class="usage"><strong>用法场景：</strong>串行队列或锁。</div><div class="explain"><strong>说明：</strong><p>UI 仍只主线程。</p></div><div class="lab">示例</div><pre>dispatch_sync(self.syncQueue, ^{ (void)[self.arr copy]; });</pre><div class="rel"><strong>关联知识点：</strong><a href="#oci-serial-lock">串行</a><a href="#oci-gcd">GCD</a></div></div></div></article></section>
+</div>
+<div class="track" id="track-sw">
+<div class="track-label"><span class="chip sw">Swift · 进阶</span></div>
+<section class="block" id="swi-proto"><h2>1. 协议 · 泛型<span class="pill">4 点</span></h2><article class="kp" id="swi-proto"><div class="hd"><div class="ico">📜</div><div style="flex:1"><h3>关联类型与约束</h3><div class="usage"><strong>用法场景：</strong>associatedtype + where。</div><div class="explain"><strong>说明：</strong><p>异质集合用 any 或类型擦除。</p></div><div class="lab">示例</div><pre>protocol Repository {
+  associatedtype Item
+  func all() -&gt; [Item]
+}
+func first&lt;R: Repository&gt;(_ r: R) -&gt; R.Item? { r.all().first }</pre><div class="rel"><strong>关联知识点：</strong><a href="#swi-gen">泛型</a><a href="#swi-erase">擦除</a></div></div></div></article><article class="kp" id="swi-gen"><div class="hd"><div class="ico">🧬</div><div style="flex:1"><h3>泛型 / some / any</h3><div class="usage"><strong>用法场景：</strong>some 不透明；any 存在型。</div><div class="explain"><strong>说明：</strong><p>some 固定具体类型；any 盒子。</p></div><div class="lab">示例</div><pre>func draw(_ s: some Shape) {}
+func drawAny(_ s: any Shape) {}</pre><div class="rel"><strong>关联知识点：</strong><a href="tutorial-advanced.html#swa-exist">存在型</a><a href="#swi-proto">协议</a></div></div></div></article><article class="kp" id="swi-erase"><div class="hd"><div class="ico">📦</div><div style="flex:1"><h3>类型擦除</h3><div class="usage"><strong>用法场景：</strong>AnyPublisher 直觉。</div><div class="explain"><strong>说明：</strong><p>eraseToAnyPublisher 抹类型。</p></div><div class="lab">示例</div><pre>func search() -&gt; AnyPublisher&lt;[String], Never&gt; {
+  Just(["a"]).eraseToAnyPublisher()
+}</pre><div class="rel"><strong>关联知识点：</strong><a href="#swi-combine">Combine</a></div></div></div></article><article class="kp" id="swi-cond"><div class="hd"><div class="ico">🧩</div><div style="flex:1"><h3>条件遵循</h3><div class="usage"><strong>用法场景：</strong>extension + where。</div><div class="explain"><strong>说明：</strong><p>Array 元素 Equatable 才自动 Equatable。</p></div><div class="lab">示例</div><pre>extension Array where Element: Numeric {
+  func sum() -&gt; Element { reduce(0, +) }
+}</pre><div class="rel"><strong>关联知识点：</strong><a href="#swi-gen">泛型</a><a href="#swi-proto">协议</a></div></div></div></article></section><section class="block" id="swi-async"><h2>2. async/await<span class="pill">4 点</span></h2><div class="diagram"><svg viewBox="0 0 620 130" xmlns="http://www.w3.org/2000/svg">
+<text x="20" y="22" font-size="13" font-weight="700">async/await 直觉</text>
+<rect x="20" y="45" width="100" height="40" rx="8" fill="#e0f2fe" stroke="#0284c7"/><text x="70" y="70" text-anchor="middle" font-size="12">await A</text>
+<path d="M125 65 H160" stroke="#57534e"/>
+<rect x="160" y="45" width="120" height="40" rx="8" fill="#fef3c7" stroke="#b45309"/><text x="220" y="70" text-anchor="middle" font-size="12">挂起等结果</text>
+<path d="M285 65 H320" stroke="#57534e"/>
+<rect x="320" y="45" width="100" height="40" rx="8" fill="#e0f2fe" stroke="#0284c7"/><text x="370" y="70" text-anchor="middle" font-size="12">await B</text>
+<path d="M425 65 H460" stroke="#57534e"/>
+<rect x="460" y="45" width="120" height="40" rx="8" fill="#dcfce7" stroke="#16a34a"/><text x="520" y="70" text-anchor="middle" font-size="12">继续同步风</text>
+</svg></div><article class="kp" id="swi-async"><div class="hd"><div class="ico">⏳</div><div style="flex:1"><h3>基本用法</h3><div class="usage"><strong>用法场景：</strong>同步风写异步。</div><div class="explain"><strong>说明：</strong><p>UI 回 MainActor；async throws。</p></div><div class="lab">示例</div><pre>func loadTitle() async throws -&gt; String {
+  let (data, _) = try await URLSession.shared.data(from: url)
+  return String(data: data, encoding: .utf8) ?? ""
+}
+Task { let t = try await loadTitle(); await MainActor.run { label.text = t } }</pre><div class="rel"><strong>关联知识点：</strong><a href="#swi-task">Task</a><a href="#swi-main">MainActor</a></div></div></div></article><article class="kp" id="swi-task"><div class="hd"><div class="ico">🧭</div><div style="flex:1"><h3>TaskGroup 与取消</h3><div class="usage"><strong>用法场景：</strong>结构化并发。</div><div class="explain"><strong>说明：</strong><p>检查 Task.isCancelled；慎用 detached。</p></div><div class="lab">示例</div><pre>try await withThrowingTaskGroup(of: Data.self) { g in
+  for u in urls { g.addTask { try await URLSession.shared.data(from: u).0 } }
+  for try await d in g { print(d.count) }
+}</pre><div class="rel"><strong>关联知识点：</strong><a href="#swi-async">async</a><a href="#swi-actor">actor</a></div></div></div></article><article class="kp" id="swi-main"><div class="hd"><div class="ico">🎯</div><div style="flex:1"><h3>@MainActor</h3><div class="usage"><strong>用法场景：</strong>UI 隔离。</div><div class="explain"><strong>说明：</strong><p>标在类或方法上。</p></div><div class="lab">示例</div><pre>@MainActor final class HomeVM: ObservableObject {
+  @Published var title = ""
+  func refresh() async { title = (try? await loadTitle()) ?? "" }
+}</pre><div class="rel"><strong>关联知识点：</strong><a href="#swi-async">async</a><a href="#swi-actor">actor</a></div></div></div></article><article class="kp" id="swi-sleep"><div class="hd"><div class="ico">🕒</div><div style="flex:1"><h3>异步休眠与超时直觉</h3><div class="usage"><strong>用法场景：</strong>Task.sleep；竞速用 group。</div><div class="explain"><strong>说明：</strong><p>sleep 可抛 CancellationError。</p></div><div class="lab">示例</div><pre>try await Task.sleep(nanoseconds: 500_000_000)</pre><div class="rel"><strong>关联知识点：</strong><a href="#swi-task">Task</a></div></div></div></article></section><section class="block" id="swi-actor"><h2>3. actor<span class="pill">3 点</span></h2><article class="kp" id="swi-actor"><div class="hd"><div class="ico">🔒</div><div style="flex:1"><h3>actor 隔离</h3><div class="usage"><strong>用法场景：</strong>跨 actor 需 await。</div><div class="explain"><strong>说明：</strong><p>可重入陷阱见高级。</p></div><div class="lab">示例</div><pre>actor Counter {
+  private var value = 0
+  func inc() { value += 1 }
+  func get() -&gt; Int { value }
+}
+print(await Counter().get())</pre><div class="rel"><strong>关联知识点：</strong><a href="tutorial-advanced.html#swa-reenter">可重入</a><a href="#swi-sendable">Sendable</a></div></div></div></article><article class="kp" id="swi-sendable"><div class="hd"><div class="ico">📭</div><div style="flex:1"><h3>Sendable</h3><div class="usage"><strong>用法场景：</strong>跨并发域传递。</div><div class="explain"><strong>说明：</strong><p>值类型常自动满足。</p></div><div class="lab">示例</div><pre>struct Payload: Sendable { let id: String }</pre><div class="rel"><strong>关联知识点：</strong><a href="tutorial-advanced.html#swa-send">深讲</a><a href="#swi-actor">actor</a></div></div></div></article><article class="kp" id="swi-nonisolated"><div class="hd"><div class="ico">🔐</div><div style="flex:1"><h3>非隔离与 assumeIsolated</h3><div class="usage"><strong>用法场景：</strong>高级边界（慎用）。</div><div class="explain"><strong>说明：</strong><p>nonisolated 用于无状态纯函数。</p></div><div class="lab">示例</div><pre>actor A {
+  nonisolated func id() -&gt; String { "A" }
+}</pre><div class="rel"><strong>关联知识点：</strong><a href="#swi-actor">actor</a></div></div></div></article></section><section class="block" id="swi-combine"><h2>4. Combine<span class="pill">5 点</span></h2><article class="kp" id="swi-combine"><div class="hd"><div class="ico">📡</div><div style="flex:1"><h3>Publisher 管道</h3><div class="usage"><strong>用法场景：</strong>debounce / flatMap / sink。</div><div class="explain"><strong>说明：</strong><p>store 到 Set&lt;AnyCancellable&gt;。</p></div><div class="lab">示例</div><pre>$searchText
+  .debounce(for: .milliseconds(300), scheduler: RunLoop.main)
+  .flatMap { api.search($0) }
+  .receive(on: DispatchQueue.main)
+  .sink(receiveCompletion: { _ in }, receiveValue: { self.items = $0 })
+  .store(in: &amp;bag)</pre><div class="rel"><strong>关联知识点：</strong><a href="#swi-subject">Subject</a><a href="#swi-async">async</a></div></div></div></article><article class="kp" id="swi-subject"><div class="hd"><div class="ico">🔁</div><div style="flex:1"><h3>Subject</h3><div class="usage"><strong>用法场景：</strong>Passthrough / CurrentValue。</div><div class="explain"><strong>说明：</strong><p>桥接命令式事件。</p></div><div class="lab">示例</div><pre>let s = PassthroughSubject&lt;Int, Never&gt;()
+s.sink { print($0) }.store(in: &amp;bag); s.send(1)</pre><div class="rel"><strong>关联知识点：</strong><a href="#swi-combine">Combine</a></div></div></div></article><article class="kp" id="swi-ops"><div class="hd"><div class="ico">🧰</div><div style="flex:1"><h3>常用 Operator 速查</h3><div class="usage"><strong>用法场景：</strong>map merge zip combineLatest removeDuplicates。</div><div class="explain"><strong>说明：</strong><p>背压与线程用 receive(on:)/subscribe(on:)。</p></div><div class="lab">示例</div><pre>Publishers.CombineLatest(a, b).map { ($0, $1) }</pre><div class="rel"><strong>关联知识点：</strong><a href="#swi-combine">管道</a></div></div></div></article><article class="kp" id="swi-retry"><div class="hd"><div class="ico">🧯</div><div style="flex:1"><h3>错误与 retry / catch</h3><div class="usage"><strong>用法场景：</strong>网络流容错。</div><div class="explain"><strong>说明：</strong><p>catch 降级；retry 限次数。</p></div><div class="lab">示例</div><pre>publisher
+  .retry(2)
+  .catch { _ in Just([]) }
+  .sink { self.items = $0 }
+  .store(in: &amp;bag)</pre><div class="rel"><strong>关联知识点：</strong><a href="#swi-combine">Combine</a><a href="#swi-async">async throws</a></div></div></div></article><article class="kp" id="swi-bridge-async"><div class="hd"><div class="ico">🔌</div><div style="flex:1"><h3>async 与 Combine 互通</h3><div class="usage"><strong>用法场景：</strong>Future / values 异步序列。</div><div class="explain"><strong>说明：</strong><p>新代码可偏 async；存量 Combine 可包一层。</p></div><div class="lab">示例</div><pre>for try await value in publisher.values {
+  print(value)
+}</pre><div class="rel"><strong>关联知识点：</strong><a href="#swi-async">async</a><a href="#swi-combine">Combine</a></div></div></div></article></section><section class="block" id="swi-mem"><h2>5. 内存与混编<span class="pill">3 点</span></h2><article class="kp" id="swi-weak"><div class="hd"><div class="ico">♻️</div><div style="flex:1"><h3>[weak self]</h3><div class="usage"><strong>用法场景：</strong>闭包破环。</div><div class="explain"><strong>说明：</strong><p>unowned 需保证存活。</p></div><div class="lab">示例</div><pre>api.load { [weak self] data in
+  guard let self else { return }
+  self.items = data
+}</pre><div class="rel"><strong>关联知识点：</strong><a href="tutorial-beginner.html#ocb-mem">OC ARC</a><a href="#swi-bridge">混编</a></div></div></div></article><article class="kp" id="swi-bridge"><div class="hd"><div class="ico">🌉</div><div style="flex:1"><h3>@objc dynamic</h3><div class="usage"><strong>用法场景：</strong>KVO / OC 可见。</div><div class="explain"><strong>说明：</strong><p>纯 Swift 属性默认不能 KVO。</p></div><div class="lab">示例</div><pre>@objcMembers final class Person: NSObject {
+  @objc dynamic var name: String = ""
+}</pre><div class="rel"><strong>关联知识点：</strong><a href="topics/05-kvo.html#oc-kvo">KVO</a><a href="topics/06-runloop-engineering.html#oc-bridge">混编</a></div></div></div></article><article class="kp" id="swi-cow"><div class="hd"><div class="ico">📦</div><div style="flex:1"><h3>值语义拷贝直觉</h3><div class="usage"><strong>用法场景：</strong>COW 集合。</div><div class="explain"><strong>说明：</strong><p>唯一引用时写不复制。</p></div><div class="lab">示例</div><pre>var a = [1,2]; var b = a; b.append(3) // a 不变</pre><div class="rel"><strong>关联知识点：</strong><a href="tutorial-beginner.html#swb-col">集合</a><a href="tutorial-beginner.html#swb-oop">struct</a></div></div></div></article></section>
+</div>
+
+</main>
+<script src="assets/site.js"></script>
+</body></html>

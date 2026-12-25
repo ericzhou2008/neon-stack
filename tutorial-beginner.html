@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+<title>iOS 初级教程 · OC / Swift</title>
+<link rel="stylesheet" href="assets/site.css"/>
+</head>
+<body class="">
+<button class="fab" id="fab" type="button">目录</button>
+<nav class="side" id="side"><div class="t">目录</div>
+<div class="g">跳转</div>
+<a href="#track-oc">🍊 Objective-C</a>
+<a href="#track-sw">🐦 Swift</a>
+<div class="g">OC 章节</div>
+<a href="#intro">0. 入门图景</a>
+<a href="#syntax">1. 语法与类型</a>
+<a href="#oop">2. 面向对象</a>
+<a href="#mem">3. 内存与 ARC</a>
+<a href="#ui">4. UIKit</a>
+<a href="#block">5. Block</a>
+<a href="#net">6. 网络与持久化</a>
+<div class="g">Swift 章节</div>
+<a href="#swb-base">0. 语法底座</a>
+<a href="#swb-opt">1. Optional 精讲</a>
+<a href="#swb-oop">2. 类型系统</a>
+<a href="#swb-err">3. 错误处理</a>
+<a href="#swb-async-lite">3b. 闭包与异步入门</a>
+<a href="#swb-ui">4. UIKit with Swift</a>
+<a href="index.html">笔记首页</a></nav>
+<main class="main"><header>
+<p class="crumb"><a href="index.html">霓虹栈</a> / 初级教程</p>
+<div class="tag b">iOS Learning · Beginner</div>
+<h1>iOS 初级教程（OC + Swift）</h1>
+<p class="lead">与 Flutter 初级教程同级。本页按语言分轨：先打语法 / 对象 / UI 底座，再进并发与 Runtime。每条含用法、说明、示例与关联跳转。</p>
+<div class="banner oc">学完本页 → <a href="tutorial-intermediate.html">进阶教程</a>（GCD / Runtime 预览 / async）→ <a href="tutorial-advanced.html">高级教程</a>与<a href="topics/01-isa-class-metaclass.html">专题精读</a>。</div>
+<div class="navrow">
+<a class="on" href="tutorial-beginner.html">初级教程</a>
+<a class="" href="tutorial-intermediate.html">进阶教程</a>
+<a class="" href="tutorial-advanced.html">高级教程</a>
+<a href="index.html">笔记首页</a>
+</div>
+</header>
+
+<div class="langtabs">
+<a class="on" href="#track-oc">Objective-C</a>
+<a class="sw" href="#track-sw">Swift</a>
+</div>
+<div class="track" id="track-oc">
+<div class="track-label"><span class="chip oc">Objective-C · 初级</span></div>
+<section class="block" id="intro"><h2>0. 入门图景<span class="pill">4 点</span></h2><article class="kp" id="ocb-place"><div class="hd"><div class="ico">📱</div><div style="flex:1"><h3>OC 在 iOS 中的位置</h3><div class="usage"><strong>用法场景：</strong>系统框架、老工程、Runtime 仍大量是 OC；Swift 混编日常。</div><div class="explain"><strong>说明：</strong><p>Objective-C = C + 动态消息。学语法是为了读系统头文件，并为高级 Runtime/KVC/KVO 打底。</p><p>Flutter 工程师回流：把「消息」想成动态版 method channel 查找。</p></div><div class="lab">示例</div><pre>#import &lt;Foundation/Foundation.h&gt;
+int main(int argc, const char * argv[]) {
+    @autoreleasepool { NSLog(@"Hello, OC"); }
+    return 0;
+}</pre><div class="rel"><strong>关联知识点：</strong><a href="#ocb-hm">.h/.m</a><a href="topics/02-msgsend-forwarding.html#oc-msgsend">消息发送</a></div></div></div></article><article class="kp" id="ocb-hm"><div class="hd"><div class="ico">🏗️</div><div style="flex:1"><h3>文件结构 .h / .m / 扩展 / 分类</h3><div class="usage"><strong>用法场景：</strong>声明与实现分离。</div><div class="explain"><strong>说明：</strong><p>.h 对外；.m 实现；匿名扩展写私有；Named Category 扩方法不能加真 ivar。</p></div><div class="lab">示例</div><pre>@interface Person : NSObject
+@property (nonatomic, copy) NSString *name;
+- (void)sayHi;
+@end
+
+@interface Person ()
+@property (nonatomic, assign) NSInteger secretAge;
+@end
+@implementation Person
+- (void)sayHi { NSLog(@"Hi, %@", self.name); }
+@end</pre><div class="rel"><strong>关联知识点：</strong><a href="#ocb-prop">属性</a><a href="topics/03-runtime-api.html#oc-category">Category</a></div></div></div></article><article class="kp" id="ocb-mvc"><div class="hd"><div class="ico">🧩</div><div style="flex:1"><h3>MVC 落地与边界</h3><div class="usage"><strong>用法场景：</strong>Controller 粘合；避免 View 直接改 Model。</div><div class="explain"><strong>说明：</strong><p>初级保证：网络→Model→刷新 View。进阶再拆 VM/Coordinator。</p></div><div class="lab">示例</div><pre>self.nameLabel.text = person.name;
+[self.view addSubview:self.nameLabel];</pre><div class="rel"><strong>关联知识点：</strong><a href="#ocb-ui">UIKit</a><a href="tutorial-intermediate.html#oci-arch">解耦</a></div></div></div></article><article class="kp" id="ocb-foundation"><div class="hd"><div class="ico">🧰</div><div style="flex:1"><h3>Foundation 速览地图</h3><div class="usage"><strong>用法场景：</strong>NSString/集合/URL/Notification/UserDefaults…</div><div class="explain"><strong>说明：</strong><p>绝大部分业务先找 Foundation。UIKit 只管界面。</p></div><div class="lab">示例</div><pre>NSURL *u = [NSURL URLWithString:@"https://example.com"];
+NSUserDefaults *ud = NSUserDefaults.standardUserDefaults;
+[ud setObject:@"v" forKey:@"k"];</pre><div class="rel"><strong>关联知识点：</strong><a href="#ocb-types">类型</a><a href="#ocb-net">网络</a></div></div></div></article></section><section class="block" id="syntax"><h2>1. 语法与类型（加厚）<span class="pill">8 点</span></h2><div class="diagram"><svg viewBox="0 0 560 120" xmlns="http://www.w3.org/2000/svg">
+<text x="20" y="24" font-size="13" font-weight="700">消息发送直觉</text>
+<rect x="20" y="40" width="100" height="44" rx="8" fill="#ffedd5" stroke="#c2410c"/><text x="70" y="67" text-anchor="middle" font-size="12">[obj foo]</text>
+<path d="M125 62 H160" stroke="#57534e"/>
+<rect x="160" y="40" width="120" height="44" rx="8" fill="#dbeafe" stroke="#2563eb"/><text x="220" y="67" text-anchor="middle" font-size="12">isa → Class</text>
+<path d="M285 62 H320" stroke="#57534e"/>
+<rect x="320" y="40" width="120" height="44" rx="8" fill="#ecfdf5" stroke="#059669"/><text x="380" y="67" text-anchor="middle" font-size="12">找 IMP</text>
+<path d="M445 62 H480" stroke="#57534e"/>
+<rect x="480" y="40" width="60" height="44" rx="8" fill="#f3e8ff" stroke="#7c3aed"/><text x="510" y="67" text-anchor="middle" font-size="12">执行</text>
+</svg></div><article class="kp" id="ocb-msg"><div class="hd"><div class="ico">🔤</div><div style="flex:1"><h3>消息语法 [receiver selector]</h3><div class="usage"><strong>用法场景：</strong>给对象发消息，不是 C++ 成员函数表那么僵。</div><div class="explain"><strong>说明：</strong><p>点语法是属性糖。多参数每冒号一个标签。找不到方法运行期可能崩。</p></div><div class="lab">示例</div><pre>NSString *s = [@"hello" uppercaseString];
+NSMutableDictionary *d = [NSMutableDictionary dictionary];
+[d setObject:@"Ada" forKey:@"name"];
+d[@"age"] = @18;</pre><div class="rel"><strong>关联知识点：</strong><a href="#ocb-types">类型</a><a href="topics/02-msgsend-forwarding.html#oc-msgsend">msgSend</a></div></div></div></article><article class="kp" id="ocb-types"><div class="hd"><div class="ico">📦</div><div style="flex:1"><h3>常用类型与字面量</h3><div class="usage"><strong>用法场景：</strong>@[] @{} @() @YES</div><div class="explain"><strong>说明：</strong><p>对象几乎都是指针。字面量集合不可变；要改用 mutableCopy。</p></div><div class="lab">示例</div><pre>NSArray *arr = @[@"a", @"b"];
+NSDictionary *dict = @{@"name": @"Ada", @"age": @18};
+NSMutableArray *m = [arr mutableCopy];
+[m addObject:@"c"];
+BOOL ok = [@"Ada" isEqualToString:@"Ada"];</pre><div class="rel"><strong>关联知识点：</strong><a href="#ocb-null">nil</a><a href="#ocb-string">字符串</a></div></div></div></article><article class="kp" id="ocb-null"><div class="hd"><div class="ico">🕳️</div><div style="flex:1"><h3>nil / Nil / NULL / NSNull</h3><div class="usage"><strong>用法场景：</strong>空值家族。</div><div class="explain"><strong>说明：</strong><p>向 nil 发消息通常安全。集合用 NSNull 占位。JSON null → NSNull。</p></div><div class="lab">示例</div><pre>NSString *s = nil;
+NSLog(@"%lu", (unsigned long)s.length); // 0
+if (arr[0] == [NSNull null]) { /* … */ }</pre><div class="rel"><strong>关联知识点：</strong><a href="#ocb-json">JSON</a><a href="topics/04-kvc.html#oc-dict-model">字典转模型</a></div></div></div></article><article class="kp" id="ocb-alias"><div class="hd"><div class="ico">🧮</div><div style="flex:1"><h3>NSInteger / CGFloat / NS_ENUM</h3><div class="usage"><strong>用法场景：</strong>平台位宽 typedef。</div><div class="explain"><strong>说明：</strong><p>现代枚举用 NS_ENUM / NS_OPTIONS。</p></div><div class="lab">示例</div><pre>typedef NS_ENUM(NSInteger, Light) { LightRed, LightGreen };
+typedef NS_OPTIONS(NSUInteger, Border) {
+    BorderTop = 1 &lt;&lt; 0, BorderLeft = 1 &lt;&lt; 1,
+};</pre><div class="rel"><strong>关联知识点：</strong><a href="#ocb-types">类型</a></div></div></div></article><article class="kp" id="ocb-string"><div class="hd"><div class="ico">🧵</div><div style="flex:1"><h3>NSString / NSMutableString</h3><div class="usage"><strong>用法场景：</strong>不可变优先；热拼接用 Mutable。</div><div class="explain"><strong>说明：</strong><p>stringWithFormat、componentsSeparatedByString、比较用 isEqualToString。</p></div><div class="lab">示例</div><pre>NSString *c = [NSString stringWithFormat:@"%@-%ld", @"a", (long)1];
+NSArray *p = [@"a,b" componentsSeparatedByString:@","];
+NSMutableString *ms = [NSMutableString stringWithString:@"x"];
+[ms appendString:@"y"];</pre><div class="rel"><strong>关联知识点：</strong><a href="#ocb-types">集合</a></div></div></div></article><article class="kp" id="ocb-array"><div class="hd"><div class="ico">📚</div><div style="flex:1"><h3>NSArray 常用 API</h3><div class="usage"><strong>用法场景：</strong>遍历、查找、排序。</div><div class="explain"><strong>说明：</strong><p>enumerateObjectsUsingBlock；indexOfObject；sortedArrayUsingComparator。</p></div><div class="lab">示例</div><pre>[arr enumerateObjectsUsingBlock:^(id obj, NSUInteger idx, BOOL *stop) {
+    if (idx &gt; 10) *stop = YES;
+}];
+NSArray *sorted = [arr sortedArrayUsingSelector:@selector(compare:)];</pre><div class="rel"><strong>关联知识点：</strong><a href="#ocb-types">字面量</a><a href="#ocb-dict">字典</a></div></div></div></article><article class="kp" id="ocb-dict"><div class="hd"><div class="ico">🗺️</div><div style="flex:1"><h3>NSDictionary / NSMutableDictionary</h3><div class="usage"><strong>用法场景：</strong>键值；键常 copy。</div><div class="explain"><strong>说明：</strong><p>下标糖 dict[k]。遍历 keyEnumerator / enumerateKeysAndObjects。</p></div><div class="lab">示例</div><pre>for (NSString *k in dict) {
+    NSLog(@"%@ = %@", k, dict[k]);
+}
+[dict enumerateKeysAndObjectsUsingBlock:^(id k, id o, BOOL *stop) {
+    NSLog(@"%@ =&gt; %@", k, o);
+}];</pre><div class="rel"><strong>关联知识点：</strong><a href="#ocb-array">数组</a><a href="#ocb-null">NSNull</a></div></div></div></article><article class="kp" id="ocb-id"><div class="hd"><div class="ico">🎯</div><div style="flex:1"><h3>id / instancetype / 泛型集合</h3><div class="usage"><strong>用法场景：</strong>轻量类型信息。</div><div class="explain"><strong>说明：</strong><p>instancetype 保留类信息。NSArray&lt;Person *&gt; 仅编译期检查。</p></div><div class="lab">示例</div><pre>- (instancetype)initWithName:(NSString *)name;
+NSArray&lt;NSString *&gt; *names = @[@"a", @"b"];
+id obj = names.firstObject;</pre><div class="rel"><strong>关联知识点：</strong><a href="#ocb-init">初始化</a><a href="#ocb-oop">OOP</a></div></div></div></article></section><section class="block" id="oop"><h2>2. 面向对象（加厚）<span class="pill">6 点</span></h2><article class="kp" id="ocb-oop"><div class="hd"><div class="ico">🏛️</div><div style="flex:1"><h3>类、继承、重写、多态</h3><div class="usage"><strong>用法场景：</strong>消息发给谁，动态找谁的实现。</div><div class="explain"><strong>说明：</strong><p>单继承 + 协议组合。super 从父类查，self 仍是子类实例。</p></div><div class="lab">示例</div><pre>Animal *a = [Dog new];
+[a speak]; // 动态分发到 Dog</pre><div class="rel"><strong>关联知识点：</strong><a href="#ocb-proto">协议</a><a href="topics/01-isa-class-metaclass.html#oc-super">super</a></div></div></div></article><article class="kp" id="ocb-proto"><div class="hd"><div class="ico">📜</div><div style="flex:1"><h3>协议与委托</h3><div class="usage"><strong>用法场景：</strong>weak delegate；optional 先 responds。</div><div class="explain"><strong>说明：</strong><p>UITableView 数据源就是协议。自建委托务必 weak。</p></div><div class="lab">示例</div><pre>@protocol DownloaderDelegate &lt;NSObject&gt;
+- (void)downloader:(id)d didFinish:(NSData *)data;
+@optional
+- (void)downloaderDidStart:(id)d;
+@end
+@property (nonatomic, weak) id&lt;DownloaderDelegate&gt; delegate;</pre><div class="rel"><strong>关联知识点：</strong><a href="#ocb-mem">weak</a><a href="#ocb-table">UITableView</a></div></div></div></article><article class="kp" id="ocb-prop"><div class="hd"><div class="ico">🏷️</div><div style="flex:1"><h3>属性特性全家桶</h3><div class="usage"><strong>用法场景：</strong>atomic/nonatomic、strong/weak/copy/assign、readonly。</div><div class="explain"><strong>说明：</strong><p>UIKit 用 nonatomic。NSString/Block 常用 copy。循环引用一端 weak。</p></div><div class="lab">示例</div><pre>@property (nonatomic, copy) NSString *title;
+@property (nonatomic, weak) id&lt;DownloaderDelegate&gt; delegate;
+@property (nonatomic, copy) void (^done)(BOOL);
+@property (nonatomic, readonly) NSString *identifier;</pre><div class="rel"><strong>关联知识点：</strong><a href="#ocb-mem">ARC</a><a href="#ocb-block">Block</a></div></div></div></article><article class="kp" id="ocb-init"><div class="hd"><div class="ico">🔒</div><div style="flex:1"><h3>初始化约定</h3><div class="usage"><strong>用法场景：</strong>designated + 便利构造器。</div><div class="explain"><strong>说明：</strong><p>self=[super init]；可失败返回 nil。</p></div><div class="lab">示例</div><pre>- (instancetype)initWithName:(NSString *)name {
+    self = [super init];
+    if (!self) return nil;
+    _name = [name copy];
+    return self;
+}
++ (instancetype)personWithName:(NSString *)name {
+    return [[self alloc] initWithName:name];
+}</pre><div class="rel"><strong>关联知识点：</strong><a href="#ocb-oop">OOP</a><a href="tutorial-advanced.html#oc-life">生命周期</a></div></div></div></article><article class="kp" id="ocb-singleton"><div class="hd"><div class="ico">🏭</div><div style="flex:1"><h3>单例写法（GCD）</h3><div class="usage"><strong>用法场景：</strong>dispatch_once 线程安全。</div><div class="explain"><strong>说明：</strong><p>别滥用单例。测试困难时考虑注入。</p></div><div class="lab">示例</div><pre>+ (instancetype)shared {
+    static id inst;
+    static dispatch_once_t once;
+    dispatch_once(&amp;once, ^{ inst = [self new]; });
+    return inst;
+}</pre><div class="rel"><strong>关联知识点：</strong><a href="tutorial-intermediate.html#oci-gcd">GCD</a><a href="#ocb-mem">生命周期</a></div></div></div></article><article class="kp" id="ocb-iskind"><div class="hd"><div class="ico">🔔</div><div style="flex:1"><h3>isKindOfClass / conformsToProtocol</h3><div class="usage"><strong>用法场景：</strong>运行期类型询问。</div><div class="explain"><strong>说明：</strong><p>isMemberOfClass 更严（仅本类）。JSON 解析后常先判断类型。</p></div><div class="lab">示例</div><pre>if ([obj isKindOfClass:[NSDictionary class]]) {
+    NSDictionary *d = obj;
+}
+if ([obj conformsToProtocol:@protocol(NSCoding)]) { /* … */ }</pre><div class="rel"><strong>关联知识点：</strong><a href="#ocb-msg">消息</a><a href="#ocb-json">JSON</a></div></div></div></article></section><section class="block" id="mem"><h2>3. 内存与 ARC（加厚）<span class="pill">3 点</span></h2><div class="diagram"><svg viewBox="0 0 560 130" xmlns="http://www.w3.org/2000/svg">
+<text x="20" y="22" font-size="13" font-weight="700">强引用 / 弱引用</text>
+<rect x="40" y="40" width="140" height="50" rx="8" fill="#ffedd5" stroke="#c2410c"/><text x="110" y="70" text-anchor="middle" font-size="12">A strong → B</text>
+<rect x="260" y="40" width="140" height="50" rx="8" fill="#ecfdf5" stroke="#059669"/><text x="330" y="70" text-anchor="middle" font-size="12">对象 B</text>
+<path d="M185 65 H255" stroke="#c2410c" marker-end="url(#a)"/>
+<path d="M330 95 V115 H110 V90" fill="none" stroke="#2563eb" stroke-dasharray="4 3"/>
+<text x="200" y="112" font-size="11" fill="#2563eb">weak 不增加引用计数</text>
+<defs><marker id="a" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#c2410c"/></marker></defs>
+</svg></div><article class="kp" id="ocb-mem"><div class="hd"><div class="ico">♻️</div><div style="flex:1"><h3>ARC 所有权</h3><div class="usage"><strong>用法场景：</strong>strong 持有；环用 weak 打破。</div><div class="explain"><strong>说明：</strong><p>@autoreleasepool 消化循环里临时对象。dealloc 清观察者/timer。</p></div><div class="lab">示例</div><pre>@property (nonatomic, strong) Person *boss;
+@property (nonatomic, weak) Person *assistant;
+for (int i = 0; i &lt; 10000; i++) {
+    @autoreleasepool {
+        NSString *tmp = [NSString stringWithFormat:@"%d", i];
+        (void)tmp;
+    }
+}</pre><div class="rel"><strong>关联知识点：</strong><a href="#ocb-block">Block 环</a><a href="tutorial-advanced.html#oc-life">dealloc</a></div></div></div></article><article class="kp" id="ocb-zombie"><div class="hd"><div class="ico">🔗</div><div style="flex:1"><h3>弱引用与野指针</h3><div class="usage"><strong>用法场景：</strong>weak 自动置 nil。</div><div class="explain"><strong>说明：</strong><p>调试可开 Zombie Objects。</p></div><div class="lab">示例</div><pre>__weak id w = obj; obj = nil; NSLog(@"%@", w); // nil</pre><div class="rel"><strong>关联知识点：</strong><a href="#ocb-mem">ARC</a></div></div></div></article><article class="kp" id="ocb-timer"><div class="hd"><div class="ico">⏱️</div><div style="flex:1"><h3>NSTimer 与循环引用</h3><div class="usage"><strong>用法场景：</strong>target 强持有 self 常见坑。</div><div class="explain"><strong>说明：</strong><p>iOS 10+ block timer；或 proxy。务必 invalidate。</p></div><div class="lab">示例</div><pre>__weak typeof(self) weakSelf = self;
+self.timer = [NSTimer scheduledTimerWithTimeInterval:1 repeats:YES block:^(NSTimer *t) {
+    [weakSelf tick];
+}];
+// dealloc: [self.timer invalidate];</pre><div class="rel"><strong>关联知识点：</strong><a href="#ocb-mem">ARC</a><a href="topics/06-runloop-engineering.html#oc-runloop">RunLoop</a></div></div></div></article></section><section class="block" id="ui"><h2>4. UIKit（加厚）<span class="pill">6 点</span></h2><article class="kp" id="ocb-ui"><div class="hd"><div class="ico">🪟</div><div style="flex:1"><h3>UIViewController 生命周期</h3><div class="usage"><strong>用法场景：</strong>loadView → didLoad → appear/disappear。</div><div class="explain"><strong>说明：</strong><p>viewDidLoad 初始化；UI 更新回主线程。</p></div><div class="lab">示例</div><pre>- (void)viewDidLoad {
+    [super viewDidLoad];
+    self.view.backgroundColor = UIColor.systemBackgroundColor;
+}</pre><div class="rel"><strong>关联知识点：</strong><a href="#ocb-table">Table</a><a href="#ocb-layout">布局</a></div></div></div></article><article class="kp" id="ocb-table"><div class="hd"><div class="ico">📋</div><div style="flex:1"><h3>UITableView</h3><div class="usage"><strong>用法场景：</strong>数据源 + 复用 cell。</div><div class="explain"><strong>说明：</strong><p>dequeueReusableCellWithIdentifier:forIndexPath:。</p></div><div class="lab">示例</div><pre>- (UITableViewCell *)tableView:(UITableView *)tv cellForRowAtIndexPath:(NSIndexPath *)ip {
+    UITableViewCell *c = [tv dequeueReusableCellWithIdentifier:@"c" forIndexPath:ip];
+    c.textLabel.text = self.items[ip.row];
+    return c;
+}</pre><div class="rel"><strong>关联知识点：</strong><a href="#ocb-proto">协议</a><a href="#ocb-ui">VC</a></div></div></div></article><article class="kp" id="ocb-layout"><div class="hd"><div class="ico">📐</div><div style="flex:1"><h3>Auto Layout 入门</h3><div class="usage"><strong>用法场景：</strong>Anchors；关掉 translates…</div><div class="explain"><strong>说明：</strong><p>safeAreaLayoutGuide；StackView 减约束。</p></div><div class="lab">示例</div><pre>label.translatesAutoresizingMaskIntoConstraints = NO;
+[label.leadingAnchor constraintEqualToAnchor:self.view.leadingAnchor constant:16].active = YES;</pre><div class="rel"><strong>关联知识点：</strong><a href="tutorial-intermediate.html#oci-layout">布局进阶</a><a href="#ocb-ui">VC</a></div></div></div></article><article class="kp" id="ocb-image"><div class="hd"><div class="ico">🖼️</div><div style="flex:1"><h3>UIImageView / 内容模式</h3><div class="usage"><strong>用法场景：</strong>scaleAspectFit/Fill。</div><div class="explain"><strong>说明：</strong><p>大图解码耗 CPU；进阶放后台解码。</p></div><div class="lab">示例</div><pre>imageView.contentMode = UIViewContentModeScaleAspectFill;
+imageView.clipsToBounds = YES;
+imageView.image = [UIImage imageNamed:@"cover"];</pre><div class="rel"><strong>关联知识点：</strong><a href="#ocb-main">主线程</a><a href="tutorial-intermediate.html#oci-gcd">GCD</a></div></div></div></article><article class="kp" id="ocb-btn"><div class="hd"><div class="ico">🔘</div><div style="flex:1"><h3>UIButton / 目标动作</h3><div class="usage"><strong>用法场景：</strong>addTarget:action:forControlEvents:。</div><div class="explain"><strong>说明：</strong><p>action 用 @selector。UIControlEventTouchUpInside。</p></div><div class="lab">示例</div><pre>[btn addTarget:self action:@selector(onTap:) forControlEvents:UIControlEventTouchUpInside];
+- (void)onTap:(UIButton *)sender { NSLog(@"tap"); }</pre><div class="rel"><strong>关联知识点：</strong><a href="#ocb-ui">VC</a><a href="#ocb-msg">selector</a></div></div></div></article><article class="kp" id="ocb-nav"><div class="hd"><div class="ico">🧭</div><div style="flex:1"><h3>导航 UINavigationController</h3><div class="usage"><strong>用法场景：</strong>push/pop；导航栏。</div><div class="explain"><strong>说明：</strong><p>hidesBottomBarWhenPushed 常见。</p></div><div class="lab">示例</div><pre>[self.navigationController pushViewController:detail animated:YES];
+[self.navigationController popViewControllerAnimated:YES];</pre><div class="rel"><strong>关联知识点：</strong><a href="#ocb-ui">VC</a></div></div></div></article></section><section class="block" id="block"><h2>5. Block（加厚）<span class="pill">3 点</span></h2><article class="kp" id="ocb-block"><div class="hd"><div class="ico">🧱</div><div style="flex:1"><h3>Block 语法与捕获</h3><div class="usage"><strong>用法场景：</strong>__block 可写；属性用 copy。</div><div class="explain"><strong>说明：</strong><p>weakSelf/strongSelf 破环。</p></div><div class="lab">示例</div><pre>__weak typeof(self) weakSelf = self;
+self.done = ^(NSError *err) {
+    __strong typeof(weakSelf) self = weakSelf;
+    if (!self) return;
+    [self.tableView reloadData];
+};</pre><div class="rel"><strong>关联知识点：</strong><a href="#ocb-mem">ARC</a><a href="#ocb-net">网络</a></div></div></div></article><article class="kp" id="ocb-main"><div class="hd"><div class="ico">🚦</div><div style="flex:1"><h3>回主线程更新 UI</h3><div class="usage"><strong>用法场景：</strong>dispatch_async 主队列。</div><div class="explain"><strong>说明：</strong><p>UIKit 非线程安全。</p></div><div class="lab">示例</div><pre>dispatch_async(dispatch_get_main_queue(), ^{
+    self.imageView.image = img;
+});</pre><div class="rel"><strong>关联知识点：</strong><a href="tutorial-intermediate.html#oci-gcd">GCD</a><a href="#ocb-block">Block</a></div></div></div></article><article class="kp" id="ocb-enum-block"><div class="hd"><div class="ico">📋</div><div style="flex:1"><h3>枚举与同步 Block API</h3><div class="usage"><strong>用法场景：</strong>enumerate / 排序 comparator。</div><div class="explain"><strong>说明：</strong><p>注意 *stop 提前结束。</p></div><div class="lab">示例</div><pre>[arr enumerateObjectsUsingBlock:^(id o, NSUInteger i, BOOL *stop) {
+    if ([o isEqual:@"x"]) *stop = YES;
+}];</pre><div class="rel"><strong>关联知识点：</strong><a href="#ocb-array">数组</a><a href="#ocb-block">Block</a></div></div></div></article></section><section class="block" id="net"><h2>6. 网络与持久化（加厚）<span class="pill">3 点</span></h2><article class="kp" id="ocb-net"><div class="hd"><div class="ico">🌐</div><div style="flex:1"><h3>NSURLSession GET</h3><div class="usage"><strong>用法场景：</strong>dataTask + resume。</div><div class="explain"><strong>说明：</strong><p>区分 err 与 HTTP status。ATS。</p></div><div class="lab">示例</div><pre>NSURLSessionDataTask *task =
+[[NSURLSession sharedSession] dataTaskWithURL:url
+  completionHandler:^(NSData *data, NSURLResponse *resp, NSError *err) {
+    if (err) return;
+    NSHTTPURLResponse *http = (id)resp;
+    NSLog(@"%ld", (long)http.statusCode);
+}];
+[task resume];</pre><div class="rel"><strong>关联知识点：</strong><a href="#ocb-json">JSON</a><a href="#ocb-main">主线程</a></div></div></div></article><article class="kp" id="ocb-json"><div class="hd"><div class="ico">📄</div><div style="flex:1"><h3>JSON 序列化</h3><div class="usage"><strong>用法场景：</strong>NSJSONSerialization。</div><div class="explain"><strong>说明：</strong><p>再手动映射或 KVC（高级）。</p></div><div class="lab">示例</div><pre>id obj = [NSJSONSerialization JSONObjectWithData:data options:0 error:nil];
+NSData *out = [NSJSONSerialization dataWithJSONObject:dict options:0 error:nil];</pre><div class="rel"><strong>关联知识点：</strong><a href="topics/04-kvc.html#oc-kvc">KVC</a><a href="#ocb-null">NSNull</a></div></div></div></article><article class="kp" id="ocb-persist"><div class="hd"><div class="ico">💾</div><div style="flex:1"><h3>NSUserDefaults / 文件</h3><div class="usage"><strong>用法场景：</strong>小配置用 Defaults；大文件进沙盒。</div><div class="explain"><strong>说明：</strong><p>不要塞大 blob 进 Defaults。</p></div><div class="lab">示例</div><pre>[[NSUserDefaults standardUserDefaults] setBool:YES forKey:@"seen"];
+NSString *path = NSSearchPathForDirectoriesInDomains(NSDocumentDirectory, NSUserDomainMask, YES).firstObject;</pre><div class="rel"><strong>关联知识点：</strong><a href="#ocb-foundation">Foundation</a><a href="tutorial-advanced.html#oc-eng">Keychain</a></div></div></div></article></section>
+</div>
+<div class="track" id="track-sw">
+<div class="track-label"><span class="chip sw">Swift · 初级</span></div>
+<section class="block" id="swb-base"><h2>0. 语法底座<span class="pill">6 点</span></h2><article class="kp" id="swb-let"><div class="hd"><div class="ico">🐦</div><div style="flex:1"><h3>let / var 与类型推断</h3><div class="usage"><strong>用法场景：</strong>优先 let。</div><div class="explain"><strong>说明：</strong><p>显式标注可读性；typealias 起别名。</p></div><div class="lab">示例</div><pre>let name: String = "Ada"
+var age = 18
+typealias UserID = String
+let point = (x: 1.0, y: 2.0)</pre><div class="rel"><strong>关联知识点：</strong><a href="#swb-opt">Optional</a><a href="#swb-col">集合</a></div></div></div></article><article class="kp" id="swb-flow"><div class="hd"><div class="ico">🔢</div><div style="flex:1"><h3>控制流与 switch</h3><div class="usage"><strong>用法场景：</strong>guard 提前返回；switch 完备。</div><div class="explain"><strong>说明：</strong><p>区间匹配、值绑定、where 条件。</p></div><div class="lab">示例</div><pre>func greet(_ name: String?) {
+  guard let name else { return }
+  print("Hi \(name)")
+}
+switch age {
+case 0..&lt;13: print("child")
+case 13...19: print("teen")
+default: print("adult")
+}</pre><div class="rel"><strong>关联知识点：</strong><a href="#swb-opt">Optional</a><a href="#swb-err">Error</a></div></div></div></article><article class="kp" id="swb-col"><div class="hd"><div class="ico">📦</div><div style="flex:1"><h3>Array / Dictionary / Set</h3><div class="usage"><strong>用法场景：</strong>值语义；map/filter/reduce。</div><div class="explain"><strong>说明：</strong><p>字典取值 Optional；Set 去重。</p></div><div class="lab">示例</div><pre>var arr = ["a", "b"]; arr.append("c")
+let upper = arr.map { $0.uppercased() }
+let id = ["id": 1]["id"] // Int?
+let set: Set = ["a", "a", "b"]</pre><div class="rel"><strong>关联知识点：</strong><a href="#swb-opt">Optional</a><a href="#swb-chain">compactMap</a></div></div></div></article><article class="kp" id="swb-str"><div class="hd"><div class="ico">🔤</div><div style="flex:1"><h3>String 常用</h3><div class="usage"><strong>用法场景：</strong>Character 视图；插值。</div><div class="explain"><strong>说明：</strong><p>索引不是 Int；用 index(_:offsetBy:)。</p></div><div class="lab">示例</div><pre>let s = "hello"
+print(s.uppercased(), s.count)
+let t = "Hi \(name)"
+let parts = "a,b".split(separator: ",")</pre><div class="rel"><strong>关联知识点：</strong><a href="#swb-col">集合</a><a href="#swb-let">let</a></div></div></div></article><article class="kp" id="swb-num"><div class="hd"><div class="ico">🧮</div><div style="flex:1"><h3>数值与转换</h3><div class="usage"><strong>用法场景：</strong>Int/Double；显式转换。</div><div class="explain"><strong>说明：</strong><p>不要依赖隐式窄化。</p></div><div class="lab">示例</div><pre>let x = 3
+let y = Double(x) + 0.5
+let n = Int("42") // Int?</pre><div class="rel"><strong>关联知识点：</strong><a href="#swb-opt">Optional</a></div></div></div></article><article class="kp" id="swb-fn"><div class="hd"><div class="ico">🧰</div><div style="flex:1"><h3>函数：参数标签 / 默认值 / inout</h3><div class="usage"><strong>用法场景：</strong>外部名与内部名。</div><div class="explain"><strong>说明：</strong><p>_ 省略外部名；inout 传可变。</p></div><div class="lab">示例</div><pre>func move(_ p: inout Int, by delta: Int = 1) { p += delta }
+var v = 0; move(&amp;v, by: 3)</pre><div class="rel"><strong>关联知识点：</strong><a href="#swb-flow">控制流</a><a href="#swb-oop">方法</a></div></div></div></article></section><section class="block" id="swb-opt"><h2>1. Optional 精讲<span class="pill">3 点</span></h2><div class="diagram"><svg viewBox="0 0 560 120" xmlns="http://www.w3.org/2000/svg">
+<text x="20" y="22" font-size="13" font-weight="700">Optional</text>
+<rect x="40" y="45" width="140" height="50" rx="8" fill="#ecfdf5" stroke="#059669"/><text x="110" y="75" text-anchor="middle" font-size="13">.some(value)</text>
+<rect x="240" y="45" width="140" height="50" rx="8" fill="#fee2e2" stroke="#b91c1c"/><text x="310" y="75" text-anchor="middle" font-size="13">.none / nil</text>
+<text x="420" y="75" font-size="12" fill="#57534e">用 if let / guard let 解包</text>
+</svg></div><article class="kp" id="swb-opt"><div class="hd"><div class="ico">❓</div><div style="flex:1"><h3>Optional 本质</h3><div class="usage"><strong>用法场景：</strong>枚举 some/none。</div><div class="explain"><strong>说明：</strong><p>! 强制解包危险；?? 默认；?. 链式。</p></div><div class="lab">示例</div><pre>var title: String? = "Hi"
+let t = title ?? "Default"
+let len = title?.count
+if let title { print(title) }
+guard let title else { return }</pre><div class="rel"><strong>关联知识点：</strong><a href="#swb-chain">链式</a><a href="#swb-err">Error</a></div></div></div></article><article class="kp" id="swb-chain"><div class="hd"><div class="ico">🔗</div><div style="flex:1"><h3>可选链与 compactMap</h3><div class="usage"><strong>用法场景：</strong>去 nil 扁平。</div><div class="explain"><strong>说明：</strong><p>多层 ?.；as? 条件转换。</p></div><div class="lab">示例</div><pre>let names: [String?] = ["a", nil, "b"]
+let solid = names.compactMap { $0 }
+let n = dict["user"] as? String</pre><div class="rel"><strong>关联知识点：</strong><a href="#swb-opt">Optional</a><a href="#swb-col">集合</a></div></div></div></article><article class="kp" id="swb-opt-vs-err"><div class="hd"><div class="ico">🎁</div><div style="flex:1"><h3>Optional 与抛错选型</h3><div class="usage"><strong>用法场景：</strong>没有值用 Optional；失败原因用 throws。</div><div class="explain"><strong>说明：</strong><p>不要用 ! 吞错误。</p></div><div class="lab">示例</div><pre>func find(_ id: String) -&gt; User? { … }
+func load() throws -&gt; Data { … }</pre><div class="rel"><strong>关联知识点：</strong><a href="#swb-err">Error</a><a href="#swb-opt">Optional</a></div></div></div></article></section><section class="block" id="swb-oop"><h2>2. 类型系统<span class="pill">5 点</span></h2><article class="kp" id="swb-oop"><div class="hd"><div class="ico">🏛️</div><div style="flex:1"><h3>class / struct / enum</h3><div class="usage"><strong>用法场景：</strong>引用 vs 值；关联值。</div><div class="explain"><strong>说明：</strong><p>UI 对象图用 class；模型偏 struct。</p></div><div class="lab">示例</div><pre>struct User { var name: String
+  mutating func rename(_ n: String) { name = n } }
+enum Outcome&lt;T&gt; { case ok(T); case err(String) }</pre><div class="rel"><strong>关联知识点：</strong><a href="#swb-proto">协议</a><a href="tutorial-intermediate.html#swi-gen">泛型</a></div></div></div></article><article class="kp" id="swb-proto"><div class="hd"><div class="ico">📜</div><div style="flex:1"><h3>协议与扩展</h3><div class="usage"><strong>用法场景：</strong>默认实现；面向协议。</div><div class="explain"><strong>说明：</strong><p>extension 可实现协议方法。</p></div><div class="lab">示例</div><pre>protocol Describable { var desc: String { get } }
+extension Describable { var desc: String { "\(Self.self)" } }</pre><div class="rel"><strong>关联知识点：</strong><a href="tutorial-intermediate.html#swi-proto">协议进阶</a></div></div></div></article><article class="kp" id="swb-access"><div class="hd"><div class="ico">🧬</div><div style="flex:1"><h3>访问控制</h3><div class="usage"><strong>用法场景：</strong>private…open。</div><div class="explain"><strong>说明：</strong><p>默认 internal；open 可跨模块继承。</p></div><div class="lab">示例</div><pre>public struct API {
+  public init() {}
+  private func sign() {}
+}</pre><div class="rel"><strong>关联知识点：</strong><a href="#swb-oop">类型</a></div></div></div></article><article class="kp" id="swb-init"><div class="hd"><div class="ico">🧱</div><div style="flex:1"><h3>初始化与 defer</h3><div class="usage"><strong>用法场景：</strong>成员逐一初始化；defer 收尾。</div><div class="explain"><strong>说明：</strong><p>class 需 convenience/designated 规则。</p></div><div class="lab">示例</div><pre>defer { file.close() }
+struct S { let a: Int; init(a: Int) { self.a = a } }</pre><div class="rel"><strong>关联知识点：</strong><a href="#swb-err">Error</a><a href="#swb-oop">类型</a></div></div></div></article><article class="kp" id="swb-enum"><div class="hd"><div class="ico">📚</div><div style="flex:1"><h3>枚举进阶：原始值 / 方法</h3><div class="usage"><strong>用法场景：</strong>String rawValue 常见。</div><div class="explain"><strong>说明：</strong><p>关联值不等于 rawValue。</p></div><div class="lab">示例</div><pre>enum Route: String { case home, detail
+  var path: String { rawValue } }</pre><div class="rel"><strong>关联知识点：</strong><a href="#swb-oop">类型</a><a href="#swb-flow">switch</a></div></div></div></article></section><section class="block" id="swb-err"><h2>3. 错误处理<span class="pill">2 点</span></h2><article class="kp" id="swb-err"><div class="hd"><div class="ico">💥</div><div style="flex:1"><h3>throws / try / Result</h3><div class="usage"><strong>用法场景：</strong>可恢复错误。</div><div class="explain"><strong>说明：</strong><p>try? / try! / do-catch。</p></div><div class="lab">示例</div><pre>enum NetError: Error { case offline }
+func load() throws -&gt; Data { throw NetError.offline }
+do { _ = try load() } catch NetError.offline { print("off") }
+let r = Result { try load() }</pre><div class="rel"><strong>关联知识点：</strong><a href="#swb-opt">Optional</a><a href="tutorial-intermediate.html#swi-async">async throws</a></div></div></div></article><article class="kp" id="swb-err2"><div class="hd"><div class="ico">🧭</div><div style="flex:1"><h3>自定义 Error 与定位</h3><div class="usage"><strong>用法场景：</strong>LocalizedError。</div><div class="explain"><strong>说明：</strong><p>给 UI 友好文案。</p></div><div class="lab">示例</div><pre>enum E: LocalizedError {
+  case bad
+  var errorDescription: String? { "出错了" }
+}</pre><div class="rel"><strong>关联知识点：</strong><a href="#swb-err">throws</a></div></div></div></article></section><section class="block" id="swb-async-lite"><h2>3b. 闭包与异步入门<span class="pill">3 点</span></h2><article class="kp" id="swb-closure"><div class="hd"><div class="ico">🧱</div><div style="flex:1"><h3>闭包语法与逃逸</h3><div class="usage"><strong>用法场景：</strong>@escaping；捕获列表。</div><div class="explain"><strong>说明：</strong><p>函数参数默认非逃逸；存起来稍后调用要 @escaping。</p><p>捕获 self 用 [weak self] 防环。尾随闭包可读性更好。</p></div><div class="lab">示例</div><pre>func load(completion: @escaping (Data?) -&gt; Void) {
+  URLSession.shared.dataTask(with: url) { data, _, _ in
+    completion(data)
+  }.resume()
+}
+load { [weak self] data in
+  guard let self, let data else { return }
+  self.payload = data
+}</pre><div class="rel"><strong>关联知识点：</strong><a href="#swb-ui">UIKit</a><a href="tutorial-intermediate.html#swi-async">async</a></div></div></div></article><article class="kp" id="swb-gcd"><div class="hd"><div class="ico">🚚</div><div style="flex:1"><h3>GCD 在 Swift 里</h3><div class="usage"><strong>用法场景：</strong>DispatchQueue.main.async。</div><div class="explain"><strong>说明：</strong><p>现代优先 async/await；维护老代码仍要会 GCD。</p></div><div class="lab">示例</div><pre>DispatchQueue.global(qos: .userInitiated).async {
+  let img = decode()
+  DispatchQueue.main.async { self.imageView.image = img }
+}</pre><div class="rel"><strong>关联知识点：</strong><a href="tutorial-intermediate.html#oci-gcd">OC GCD</a><a href="tutorial-intermediate.html#swi-async">async</a></div></div></div></article><article class="kp" id="swb-noti"><div class="hd"><div class="ico">📢</div><div style="flex:1"><h3>NotificationCenter（Swift）</h3><div class="usage"><strong>用法场景：</strong>block 或 selector；记得移除。</div><div class="explain"><strong>说明：</strong><p>与 Combine publisher 可替换部分场景。</p></div><div class="lab">示例</div><pre>let t = NotificationCenter.default.addObserver(
+  forName: .init("UserDidLogin"), object: nil, queue: .main) { _ in }
+NotificationCenter.default.removeObserver(t)</pre><div class="rel"><strong>关联知识点：</strong><a href="tutorial-intermediate.html#oci-noti">OC 通知</a><a href="#swb-closure">闭包</a></div></div></div></article></section><section class="block" id="swb-ui"><h2>4. UIKit with Swift<span class="pill">3 点</span></h2><article class="kp" id="swb-ui"><div class="hd"><div class="ico">🪟</div><div style="flex:1"><h3>UIViewController</h3><div class="usage"><strong>用法场景：</strong>生命周期同 OC。</div><div class="explain"><strong>说明：</strong><p>闭包 [weak self]。</p></div><div class="lab">示例</div><pre>final class ListVC: UIViewController {
+  override func viewDidLoad() {
+    super.viewDidLoad()
+    view.backgroundColor = .systemBackground
+  }
+}</pre><div class="rel"><strong>关联知识点：</strong><a href="#swb-table">Table</a><a href="#swb-opt">Optional</a></div></div></div></article><article class="kp" id="swb-table"><div class="hd"><div class="ico">📋</div><div style="flex:1"><h3>UITableView DataSource</h3><div class="usage"><strong>用法场景：</strong>extension 分区。</div><div class="explain"><strong>说明：</strong><p>dequeue 复用。</p></div><div class="lab">示例</div><pre>func tableView(_ tv: UITableView, numberOfRowsInSection s: Int) -&gt; Int { items.count }
+func tableView(_ tv: UITableView, cellForRowAt ip: IndexPath) -&gt; UITableViewCell {
+  let c = tv.dequeueReusableCell(withIdentifier: "c", for: ip)
+  c.textLabel?.text = items[ip.row]; return c
+}</pre><div class="rel"><strong>关联知识点：</strong><a href="#swb-ui">VC</a><a href="#swb-proto">协议</a></div></div></div></article><article class="kp" id="swb-layout"><div class="hd"><div class="ico">📐</div><div style="flex:1"><h3>NSLayoutConstraint DSL 感</h3><div class="usage"><strong>用法场景：</strong>anchors 激活。</div><div class="explain"><strong>说明：</strong><p>translatesAutoresizingMaskIntoConstraints = false。</p></div><div class="lab">示例</div><pre>label.translatesAutoresizingMaskIntoConstraints = false
+NSLayoutConstraint.activate([
+  label.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 16)
+])</pre><div class="rel"><strong>关联知识点：</strong><a href="#swb-ui">VC</a></div></div></div></article></section>
+</div>
+
+</main>
+<script src="assets/site.js"></script>
+</body></html>

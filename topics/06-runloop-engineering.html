@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+<title>专题 · RunLoop · 性能 · 工程</title>
+<link rel="stylesheet" href="../assets/site.css"/>
+</head>
+<body class="track-oc">
+<button class="fab" id="fab" type="button">目录</button>
+<nav class="side" id="side"><div class="t">目录</div>
+<div class="g">本篇</div>
+<a href="#more">6. RunLoop · 性能 · 混编 · 工程</a>
+<a class="sub" href="#oc-runloop">RunLoop 与 Mode</a>
+<a class="sub" href="#oc-cadisplay">CADisplayLink</a>
+<a class="sub" href="#oc-perf">卡顿：主线程与离屏渲染</a>
+<a class="sub" href="#oc-bridge">OC ↔ Swift 混编要点</a>
+<a class="sub" href="#oc-eng">安全与工程</a>
+<div class="g">专题</div>
+<a href="01-isa-class-metaclass.html">isa · 类 / 元类</a>
+<a href="02-msgsend-forwarding.html">msgSend · 缓存 · 转发</a>
+<a href="03-runtime-api.html">Runtime API 实战</a>
+<a href="04-kvc.html">KVC 精讲</a>
+<a href="05-kvo.html">KVO 精讲</a>
+<a href="06-runloop-engineering.html">RunLoop · 性能 · 工程</a>
+<a href="../tutorial-advanced.html">高级总入口</a>
+<a href="../index.html">笔记首页</a></nav>
+<main class="main"><header>
+<p class="crumb"><a href="../index.html">霓虹栈</a> / <a href="../tutorial-advanced.html">高级</a> / RunLoop · 性能 · 工程</p>
+<div class="tag oc">Objective-C · Deep Dive</div>
+<h1>RunLoop · 性能 · 工程</h1>
+<p class="lead">RunLoop、性能直觉、Swift 混编边界、架构与面试收束。</p>
+<div class="banner oc">建议按侧栏知识点顺序阅读；关联胶囊会跳到其它专题或教程页。</div>
+<div class="navrow">
+<a class="" href="../tutorial-beginner.html">初级教程</a>
+<a class="" href="../tutorial-intermediate.html">进阶教程</a>
+<a class="on" href="../tutorial-advanced.html">高级教程</a>
+<a href="../index.html">笔记首页</a>
+</div>
+</header>
+<section class="block" id="more"><h2>6. RunLoop · 性能 · 混编 · 工程（加厚）<span class="pill">5 点</span></h2><article class="kp" id="oc-runloop"><div class="hd"><div class="ico">🔁</div><div style="flex:1"><h3>RunLoop 与 Mode</h3><div class="usage"><strong>用法场景：</strong>线程事件循环；滚动用 CommonModes。</div><div class="explain"><strong>说明：</strong><p>Timer 默认 NSDefaultRunLoopMode，滚动时不走。加到 NSRunLoopCommonModes。常驻线程：加 Port 再 run。</p></div><div class="lab">示例</div><pre>[[NSRunLoop currentRunLoop] addTimer:timer forMode:NSRunLoopCommonModes];
+[[NSRunLoop currentRunLoop] addPort:[NSMachPort port] forMode:NSDefaultRunLoopMode];
+[[NSRunLoop currentRunLoop] run];</pre><div class="rel"><strong>关联知识点：</strong><a href="#oc-cadisplay">CADisplayLink</a><a href="#oc-perf">卡顿</a></div></div></div></article><article class="kp" id="oc-cadisplay"><div class="hd"><div class="ico">🖥️</div><div style="flex:1"><h3>CADisplayLink</h3><div class="usage"><strong>用法场景：</strong>跟屏刷新驱动。</div><div class="explain"><strong>说明：</strong><p>务必 invalidate；回调里做轻量逻辑。</p></div><div class="lab">示例</div><pre>self.link = [CADisplayLink displayLinkWithTarget:self selector:@selector(tick:)];
+[self.link addToRunLoop:[NSRunLoop mainRunLoop] forMode:NSRunLoopCommonModes];
+// dealloc: [self.link invalidate];</pre><div class="rel"><strong>关联知识点：</strong><a href="#oc-runloop">RunLoop</a></div></div></div></article><article class="kp" id="oc-perf"><div class="hd"><div class="ico">📊</div><div style="flex:1"><h3>卡顿：主线程与离屏渲染</h3><div class="usage"><strong>用法场景：</strong>Time Profiler；圆角+阴影慎用。</div><div class="explain"><strong>说明：</strong><p>耗时解码/布局放后台；shouldRasterize 有缓存收益也有内存代价。</p></div><div class="lab">示例</div><pre>dispatch_async(dispatch_get_global_queue(0,0), ^{
+    UIImage *img = /* decode */;
+    dispatch_async(dispatch_get_main_queue(), ^{ self.imageView.image = img; });
+});</pre><div class="rel"><strong>关联知识点：</strong><a href="#oc-runloop">RunLoop</a><a href="#oc-bridge">Swift 混编</a></div></div></div></article><article class="kp" id="oc-bridge"><div class="hd"><div class="ico">🌉</div><div style="flex:1"><h3>OC ↔ Swift 混编要点</h3><div class="usage"><strong>用法场景：</strong>@objc / @_objcImplementation；空与泛型桥接限制。</div><div class="explain"><strong>说明：</strong><p>要让 OC 调用的 Swift API 标 @objc；反向用 Bridging Header。KVO 在纯 Swift 属性需 dynamic 且 NSObject 子类。</p></div><div class="lab">示例</div><pre>// Swift
+@objcMembers class Greeter: NSObject {
+  func hello(_ name: String) -&gt; String { "Hi \(name)" }
+}
+// OC
+NSLog(@"%@", [[Greeter new] hello:@"Ada"]);</pre><div class="rel"><strong>关联知识点：</strong><a href="05-kvo.html#oc-kvo">Swift 属性 KVO</a><a href="01-isa-class-metaclass.html#oc-isa">NSObject 实例</a></div></div></div></article><article class="kp" id="oc-eng"><div class="hd"><div class="ico">🔐</div><div style="flex:1"><h3>安全与工程</h3><div class="usage"><strong>用法场景：</strong>Keychain、ATS、符号表。</div><div class="explain"><strong>说明：</strong><p>敏感凭证进钥匙串；ATS 强制 HTTPS；Release 保留 dSYM。</p></div><div class="lab">示例</div><pre>// ATS: Info.plist NSAppTransportSecurity
+// Keychain: Security.framework 增删改查（略）</pre><div class="rel"><strong>关联知识点：</strong><a href="#oc-perf">性能</a><a href="#oc-bridge">混编</a></div></div></div></article></section>
+</main>
+<script src="../assets/site.js"></script>
+</body></html>

@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+<title>霓虹栈 · 开发笔记与技术札记</title>
+<link rel="stylesheet" href="assets/site.css"/>
+<style>
+.brand{font-size:clamp(32px,10vw,52px);font-weight:800;letter-spacing:.04em;margin:4px 0 6px;
+  background:linear-gradient(105deg,#c2410c 0%,#7c3aed 45%,#0284c7 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+.brand-en{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+@media(max-width:640px){.brand-en{letter-spacing:.12em}}
+</style>
+</head><body>
+<div class="wrap">
+<p class="brand-en">NEON STACK // DEV NOTES</p>
+<h1 class="brand">霓虹栈</h1>
+<p class="lead">个人学习记录，开发手记，机制精读——把走过的弯路与偶尔的顿悟，叠成一层层可读的栈帧。灯火在代码与文档之间明灭，这里只收留值得回望的痕迹。</p>
+
+<section class="block">
+<h2>iOS · OC / Swift</h2>
+<div class="grid">
+<a class="b" href="tutorial-beginner.html"><span class="badge b">初级</span><br/><strong>OC + Swift 底座</strong><br/><span class="note">语法 / 对象 / ARC / UIKit / Optional</span></a>
+<a class="o" href="tutorial-intermediate.html"><span class="badge o">进阶</span><br/><strong>机制与工程质量</strong><br/><span class="note">GCD / Runtime 预览 / async·actor·Combine</span></a>
+<a class="p" href="tutorial-advanced.html"><span class="badge p">高级</span><br/><strong>专题入口 + Swift 深水</strong><br/><span class="note">Runtime 专题导航 · 并发 / SwiftUI / 架构</span></a>
+</div>
+<div class="hi">OC 深水必读：
+<a href="topics/01-isa-class-metaclass.html#oc-isa">isa</a> ·
+<a href="topics/01-isa-class-metaclass.html#oc-meta">元类</a> ·
+<a href="topics/02-msgsend-forwarding.html#oc-msgsend">msgSend</a> ·
+<a href="topics/04-kvc.html#oc-kvc">KVC</a> ·
+<a href="topics/04-kvc.html#oc-kvc-search">KVC 查找</a> ·
+<a href="topics/05-kvo.html#oc-kvo">KVO</a> ·
+<a href="topics/05-kvo.html#oc-kvo-isa">KVO·isa</a> ·
+<a href="topics/05-kvo.html#oc-kvo-diy">KVO 伪实现</a>
+</div>
+</section>
+
+<section class="block">
+<h2>专题精读</h2>
+<div class="grid">
+<a class="oc" href="topics/01-isa-class-metaclass.html"><span class="badge oc">01</span><br/><strong>isa · 类 / 元类</strong><br/><span class="note">对象布局 · non-pointer isa</span></a>
+<a class="oc" href="topics/02-msgsend-forwarding.html"><span class="badge oc">02</span><br/><strong>msgSend · 转发</strong><br/><span class="note">缓存 · resolve · NSProxy</span></a>
+<a class="oc" href="topics/03-runtime-api.html"><span class="badge oc">03</span><br/><strong>Runtime API</strong><br/><span class="note">Swizzle · 关联对象</span></a>
+<a class="oc" href="topics/04-kvc.html"><span class="badge oc">04</span><br/><strong>KVC 精讲</strong><br/><span class="note">查找顺序 · 集合 · 校验</span></a>
+<a class="oc" href="topics/05-kvo.html"><span class="badge oc">05</span><br/><strong>KVO 精讲</strong><br/><span class="note">isa-swizzling · 伪实现</span></a>
+<a class="oc" href="topics/06-runloop-engineering.html"><span class="badge oc">06</span><br/><strong>RunLoop · 工程</strong><br/><span class="note">性能 · 混编 · 面试</span></a>
+</div>
+</section>
+
+<section class="block">
+<h2>其它笔记 / 外链</h2>
+<div class="grid">
+<a href="../Flutter深度笔记/index.html"><strong>Flutter 深度笔记</strong><br/><span class="note">三棵树 / 状态管理 / 分阶段教程</span></a>
+<a href="../Flutter三棵树原理与运行机制.html"><strong>三棵树原理</strong><br/><span class="note">桌面总览 · UI 更新管线</span></a>
+<a href="runtime_annotated.c"><strong>runtime_annotated.c</strong><br/><span class="note">objc Runtime API 中文注释</span></a>
+</div>
+</section>
+</div>
+</body></html>

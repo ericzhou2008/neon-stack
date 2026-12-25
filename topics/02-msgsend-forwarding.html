@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+<title>专题 · msgSend · 缓存 · 转发</title>
+<link rel="stylesheet" href="../assets/site.css"/>
+</head>
+<body class="track-oc">
+<button class="fab" id="fab" type="button">目录</button>
+<nav class="side" id="side"><div class="t">目录</div>
+<div class="g">本篇</div>
+<a href="#msgsend">2. objc_msgSend 与方法查找</a>
+<a class="sub" href="#oc-msgsend">[obj foo:bar] 编译成什么</a>
+<a class="sub" href="#oc-cache">方法缓存：快路径为什么快</a>
+<a class="sub" href="#oc-forward">完整慢路径：resolve → target → forwardInvocation</a>
+<a class="sub" href="#oc-proxy">NSProxy：专为转发设计的根类</a>
+<div class="g">专题</div>
+<a href="01-isa-class-metaclass.html">isa · 类 / 元类</a>
+<a href="02-msgsend-forwarding.html">msgSend · 缓存 · 转发</a>
+<a href="03-runtime-api.html">Runtime API 实战</a>
+<a href="04-kvc.html">KVC 精讲</a>
+<a href="05-kvo.html">KVO 精讲</a>
+<a href="06-runloop-engineering.html">RunLoop · 性能 · 工程</a>
+<a href="../tutorial-advanced.html">高级总入口</a>
+<a href="../index.html">笔记首页</a></nav>
+<main class="main"><header>
+<p class="crumb"><a href="../index.html">霓虹栈</a> / <a href="../tutorial-advanced.html">高级</a> / msgSend · 缓存 · 转发</p>
+<div class="tag oc">Objective-C · Deep Dive</div>
+<h1>msgSend · 缓存 · 转发</h1>
+<p class="lead">objc_msgSend 快慢路径、方法缓存、resolve / forwardingTarget / forwardInvocation、NSProxy。</p>
+<div class="banner oc">建议按侧栏知识点顺序阅读；关联胶囊会跳到其它专题或教程页。</div>
+<div class="navrow">
+<a class="" href="../tutorial-beginner.html">初级教程</a>
+<a class="" href="../tutorial-intermediate.html">进阶教程</a>
+<a class="on" href="../tutorial-advanced.html">高级教程</a>
+<a href="../index.html">笔记首页</a>
+</div>
+</header>
+<section class="block" id="msgsend"><h2>2. objc_msgSend 与方法查找（精讲）<span class="pill">4 点</span></h2><div class="diagram"><svg viewBox="0 0 660 160" xmlns="http://www.w3.org/2000/svg">
+<text x="20" y="22" font-size="13" font-weight="700">objc_msgSend 查找路径（简化）</text>
+<rect x="20" y="40" width="100" height="40" rx="8" fill="#ffedd5" stroke="#c2410c"/><text x="70" y="65" text-anchor="middle" font-size="11">msgSend</text>
+<path d="M125 60 H155" stroke="#57534e"/>
+<rect x="155" y="40" width="100" height="40" rx="8" fill="#dbeafe" stroke="#2563eb"/><text x="205" y="65" text-anchor="middle" font-size="11">方法缓存</text>
+<path d="M260 60 H290" stroke="#57534e"/>
+<rect x="290" y="25" width="110" height="30" rx="6" fill="#dcfce7" stroke="#16a34a"/><text x="345" y="45" text-anchor="middle" font-size="11">命中 → IMP</text>
+<rect x="290" y="65" width="110" height="30" rx="6" fill="#fef3c7" stroke="#b45309"/><text x="345" y="85" text-anchor="middle" font-size="11">未命中↓</text>
+<path d="M405 80 H435" stroke="#57534e"/>
+<rect x="435" y="55" width="100" height="40" rx="8" fill="#f3e8ff" stroke="#7c3aed"/><text x="485" y="80" text-anchor="middle" font-size="11">类/父类方法表</text>
+<path d="M540 75 H570" stroke="#57534e"/>
+<rect x="570" y="40" width="80" height="70" rx="8" fill="#fee2e2" stroke="#b91c1c"/>
+<text x="610" y="65" text-anchor="middle" font-size="10">仍无：</text>
+<text x="610" y="82" text-anchor="middle" font-size="10">转发</text>
+<text x="610" y="98" text-anchor="middle" font-size="10">resolve…</text>
+</svg></div><article class="kp" id="oc-msgsend"><div class="hd"><div class="ico">📨</div><div style="flex:1"><h3>[obj foo:bar] 编译成什么</h3><div class="usage"><strong>用法场景：</strong>消息发送，不是 C++ 那种固定 vtable 偏移那么简单。</div><div class="explain"><strong>说明：</strong><p>编译器把 [obj foo:x] 变成 objc_msgSend(obj, @selector(foo:), x)（有返回结构体等变体 msgSend_stret 等，架构相关）。</p><p>SEL 本质是 C 字符串映射到唯一指针；IMP 是函数指针，原型大致 void (*)(id, SEL, ...)。</p><p>动态性换来：可在运行时改方法、转发、换实现——也带来崩溃点（找不到方法、错误类型）。</p></div><div class="lab">示例</div><pre>SEL sel = @selector(setName:);
+IMP imp = [person methodForSelector:sel];
+typedef void (*SetNameIMP)(id, SEL, NSString *);
+((SetNameIMP)imp)(person, sel, @"Ada");
+
+// 等价于：
+[person setName:@"Ada"];</pre><div class="rel"><strong>关联知识点：</strong><a href="#oc-cache">缓存</a><a href="#oc-forward">转发</a><a href="01-isa-class-metaclass.html#oc-isa">isa</a></div></div></div></article><article class="kp" id="oc-cache"><div class="hd"><div class="ico">⚡</div><div style="flex:1"><h3>方法缓存：快路径为什么快</h3><div class="usage"><strong>用法场景：</strong>类对象上有 cache，把 SEL→IMP 热点缓存起来。</div><div class="explain"><strong>说明：</strong><p>msgSend 汇编入口会先查 cache（开放寻址一类实现，细节随 Runtime 版本变）。命中则直接跳 IMP。</p><p>未命中再走 lookUpImpOrForward：遍历本类方法列表、父类……找到则写入 cache。</p><p>方法列表变更（Category 加载、swizzle、动态 addMethod）会涉及 cache 清空/重建，这也是 swizzle 要在 +load/dispatch_once 里谨慎做的原因之一。</p></div><div class="lab">示例</div><pre>// 观察：同一消息连调，热路径走 cache（Instruments / 日志仅作示意）
+for (int i = 0; i &lt; 1000; i++) {
+    [person name]; // 第二次起多半直接 cache 命中
+}
+
+// 动态改实现后，旧 cache 不能继续用错误 IMP
+method_exchangeImplementations(m1, m2); // Runtime 会处理相关缓存一致性</pre><div class="rel"><strong>关联知识点：</strong><a href="#oc-msgsend">msgSend</a><a href="03-runtime-api.html#oc-swizzle">Swizzle</a><a href="#oc-forward">转发</a></div></div></div></article><article class="kp" id="oc-forward"><div class="hd"><div class="ico">🔭</div><div style="flex:1"><h3>完整慢路径：resolve → target → forwardInvocation</h3><div class="usage"><strong>用法场景：</strong>找不到 IMP 时的三道闸。</div><div class="explain"><strong>说明：</strong><p>1) +resolveInstanceMethod: / +resolveClassMethod: 你可 class_addMethod 后返回 YES。</p><p>2) -forwardingTargetForSelector: 把消息转给另一个对象（快，不造 NSInvocation）。</p><p>3) -methodSignatureForSelector: + -forwardInvocation: 完整转发（可改参数、多路分发、做空实现防崩）。</p><p>都失败则 doesNotRecognizeSelector: 崩溃。</p></div><div class="tip">💡 消息转发很重（尤其 NSInvocation）。热路径不要靠转发「补方法」。</div><div class="lab">示例</div><pre>@implementation SmartProxy {
+    id _real;
+}
+- (instancetype)initWithReal:(id)real { if (self=[super init]) _real=real; return self; }
+
++ (BOOL)resolveInstanceMethod:(SEL)sel {
+    if (sel == @selector(ping)) {
+        class_addMethod(self, sel, (IMP)pingIMP, "v@:");
+        return YES;
+    }
+    return [super resolveInstanceMethod:sel];
+}
+
+- (id)forwardingTargetForSelector:(SEL)aSelector {
+    if ([_real respondsToSelector:aSelector]) return _real;
+    return [super forwardingTargetForSelector:aSelector];
+}
+
+- (NSMethodSignature *)methodSignatureForSelector:(SEL)aSelector {
+    return [_real methodSignatureForSelector:aSelector]
+        ?: [NSMethodSignature signatureWithObjCTypes:"v@:"];
+}
+- (void)forwardInvocation:(NSInvocation *)anInvocation {
+    if ([_real respondsToSelector:anInvocation.selector]) {
+        [anInvocation invokeWithTarget:_real];
+    }
+}
+@end</pre><div class="rel"><strong>关联知识点：</strong><a href="#oc-msgsend">msgSend</a><a href="#oc-proxy">NSProxy</a><a href="03-runtime-api.html#oc-swizzle">Swizzle</a></div></div></div></article><article class="kp" id="oc-proxy"><div class="hd"><div class="ico">🎭</div><div style="flex:1"><h3>NSProxy：专为转发设计的根类</h3><div class="usage"><strong>用法场景：</strong>不继承 NSObject 那套沉重行为，适合做 AOP/多继承模拟。</div><div class="explain"><strong>说明：</strong><p>NSProxy 实现了消息转发相关基础设施。常用作远程代理、日志探针、线程切换代理。</p></div><div class="lab">示例</div><pre>@interface LogProxy : NSProxy
+@property (nonatomic, strong) id target;
+@end
+@implementation LogProxy
++ (instancetype)proxyWithTarget:(id)t {
+    LogProxy *p = [LogProxy alloc];
+    p.target = t; return p;
+}
+- (NSMethodSignature *)methodSignatureForSelector:(SEL)sel {
+    return [self.target methodSignatureForSelector:sel];
+}
+- (void)forwardInvocation:(NSInvocation *)inv {
+    NSLog(@"-&gt; %@", NSStringFromSelector(inv.selector));
+    [inv invokeWithTarget:self.target];
+}
+- (BOOL)respondsToSelector:(SEL)aSelector {
+    return [self.target respondsToSelector:aSelector];
+}
+@end</pre><div class="rel"><strong>关联知识点：</strong><a href="#oc-forward">转发链</a><a href="#oc-msgsend">消息</a></div></div></div></article></section>
+</main>
+<script src="../assets/site.js"></script>
+</body></html>

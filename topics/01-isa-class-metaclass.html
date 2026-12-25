@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+<title>专题 · isa · 类 / 元类</title>
+<link rel="stylesheet" href="../assets/site.css"/>
+</head>
+<body class="track-oc">
+<button class="fab" id="fab" type="button">目录</button>
+<nav class="side" id="side"><div class="t">目录</div>
+<div class="g">本篇</div>
+<a href="#isa">1. isa 指针与类/元类体系</a>
+<a class="sub" href="#oc-isa">对象里到底有什么：isa 打头</a>
+<a class="sub" href="#oc-meta">Class 与 MetaClass：两套「方法仓库」</a>
+<a class="sub" href="#oc-ro-rw">class_ro_t / class_rw_t（读写分离直觉）</a>
+<a class="sub" href="#oc-tagged">Tagged Pointer 与小对象</a>
+<a href="#isa-deep">1b. isa 位域 · super · 类型编码</a>
+<a class="sub" href="#oc-isa-bits">non-pointer isa 位域在干什么</a>
+<a class="sub" href="#oc-super">[super foo] 与 objc_msgSendSuper</a>
+<a class="sub" href="#oc-encoding">Type Encoding：方法签名字符串</a>
+<a class="sub" href="#oc-life">对象生命周期：alloc → init → retain/release → dealloc</a>
+<div class="g">专题</div>
+<a href="01-isa-class-metaclass.html">isa · 类 / 元类</a>
+<a href="02-msgsend-forwarding.html">msgSend · 缓存 · 转发</a>
+<a href="03-runtime-api.html">Runtime API 实战</a>
+<a href="04-kvc.html">KVC 精讲</a>
+<a href="05-kvo.html">KVO 精讲</a>
+<a href="06-runloop-engineering.html">RunLoop · 性能 · 工程</a>
+<a href="../tutorial-advanced.html">高级总入口</a>
+<a href="../index.html">笔记首页</a></nav>
+<main class="main"><header>
+<p class="crumb"><a href="../index.html">霓虹栈</a> / <a href="../tutorial-advanced.html">高级</a> / isa · 类 / 元类</p>
+<div class="tag oc">Objective-C · Deep Dive</div>
+<h1>isa · 类 / 元类</h1>
+<p class="lead">从对象布局、isa 词源、non-pointer isa，到类与元类、ro/rw、super、类型编码。</p>
+<div class="banner oc">建议按侧栏知识点顺序阅读；关联胶囊会跳到其它专题或教程页。</div>
+<div class="navrow">
+<a class="" href="../tutorial-beginner.html">初级教程</a>
+<a class="" href="../tutorial-intermediate.html">进阶教程</a>
+<a class="on" href="../tutorial-advanced.html">高级教程</a>
+<a href="../index.html">笔记首页</a>
+</div>
+</header>
+<section class="block" id="isa"><h2>1. isa 指针与类/元类体系（精讲）<span class="pill">4 点</span></h2><div class="diagram"><svg viewBox="0 0 640 220" xmlns="http://www.w3.org/2000/svg">
+<text x="20" y="24" font-size="14" font-weight="700" fill="#1c1917">对象内存布局（概念）</text>
+<rect x="20" y="40" width="200" height="160" rx="10" fill="#fff7ed" stroke="#c2410c"/>
+<text x="120" y="65" text-anchor="middle" font-size="13" font-weight="700">实例对象 obj</text>
+<rect x="40" y="80" width="160" height="36" rx="6" fill="#ffedd5" stroke="#c2410c"/>
+<text x="120" y="103" text-anchor="middle" font-size="12">isa → Class</text>
+<rect x="40" y="126" width="160" height="28" rx="6" fill="#fef3c7" stroke="#b45309"/>
+<text x="120" y="145" text-anchor="middle" font-size="11">实例变量 ivars…</text>
+<rect x="40" y="162" width="160" height="24" rx="6" fill="#fef3c7" stroke="#b45309"/>
+<text x="120" y="178" text-anchor="middle" font-size="11">…</text>
+<path d="M230 98 H280" stroke="#57534e" marker-end="url(#m)"/>
+<defs><marker id="m" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#57534e"/></marker></defs>
+<rect x="290" y="40" width="150" height="70" rx="10" fill="#ecfdf5" stroke="#059669"/>
+<text x="365" y="70" text-anchor="middle" font-size="12" font-weight="700">Class</text>
+<text x="365" y="90" text-anchor="middle" font-size="11">方法列表 / 缓存</text>
+<path d="M440 75 H490" stroke="#57534e" marker-end="url(#m)"/>
+<rect x="490" y="40" width="130" height="70" rx="10" fill="#eff6ff" stroke="#2563eb"/>
+<text x="555" y="70" text-anchor="middle" font-size="12" font-weight="700">MetaClass</text>
+<text x="555" y="90" text-anchor="middle" font-size="11">+类方法</text>
+<path d="M365 110 V140 H555 V110" fill="none" stroke="#a8a29e" stroke-dasharray="4 3"/>
+<text x="460" y="155" text-anchor="middle" font-size="11" fill="#57534e">类的 isa → 元类；元类的 isa → 根元类</text>
+<text x="460" y="175" text-anchor="middle" font-size="11" fill="#57534e">superclass 链：子类 → 父类 → NSObject</text>
+</svg></div><article class="kp" id="oc-isa"><div class="hd"><div class="ico">🪞</div><div style="flex:1"><h3>对象里到底有什么：isa 打头</h3><div class="usage"><strong>用法场景：</strong>每个 OC 对象实例的首个字段就是 isa，指向它的类对象。</div><div class="explain"><strong>说明：</strong><p><strong>命名：</strong>isa 不是 Instruction Set Architecture 那种字母缩写，而是英文短语 <em>is a</em>（「是一个」）——表示「这个对象 <em>is a</em> 某某类」。例如 car is a Vehicle，对应实例的 isa 指向其 Class。</p><p>可以把实例想成：一块堆内存，开头是 isa，后面是按声明顺序排布的实例变量。向对象发消息时，Runtime 先通过 isa 找到类，再找方法。</p><p>现代 64 位系统上 isa 往往是「非指针 isa」（non-pointer isa）：一个机器字里既编码类指针，也塞了其它位域（如是否有关联对象、deallocing 等）。调试时用 object_getClass 比直接读 isa 位型更安全。</p><p>Swift 的 NSObject 子类实例同样有 isa；纯 Swift 原生类走另一套元数据，不要混为一谈。</p></div><div class="tip">💡 不要在业务里手动改 isa（除非你非常清楚在做什么，如某些黑科技）。KVO 正是改 isa 指向中间类。</div><div class="lab">示例</div><pre>// 概念结构（非真实头文件一字不差，便于记忆）
+struct objc_object {
+    Class isa;          // 实际可能是带位域的 isa_t
+};
+
+// 拿到真正的类（会处理 tagged pointer / 非指针 isa）
+Class cls = object_getClass(obj);
+Class cls2 = [obj class];          // 可能被你自己 hook；KVO 后也可能变
+
+NSLog(@"class=%@ meta=%@", cls, object_getClass(cls));</pre><div class="rel"><strong>关联知识点：</strong><a href="#oc-meta">类与元类</a><a href="02-msgsend-forwarding.html#oc-msgsend">msgSend</a><a href="05-kvo.html#oc-kvo">KVO</a></div></div></div></article><article class="kp" id="oc-meta"><div class="hd"><div class="ico">🏛️</div><div style="flex:1"><h3>Class 与 MetaClass：两套「方法仓库」</h3><div class="usage"><strong>用法场景：</strong>实例方法在类上；类方法在元类上。</div><div class="explain"><strong>说明：</strong><p>发 [obj foo]：用 obj.isa（类）查实例方法 foo。发 [Person foo]：Person 是类对象，它的 isa 指向元类，在元类里查 +foo。</p><p>继承：类的 superclass 指向父类；元类的 superclass 指向父类的元类。根元类的 superclass 指向根类（NSObject），形成闭环，保证 [NSObject class] 一类消息能走通。</p><p>object_getClass([Person class]) 得到元类；class_isMetaClass 可判断。</p></div><div class="lab">示例</div><pre>Class personCls = [Person class];
+Class meta = object_getClass(personCls);
+NSLog(@"isMeta=%d", class_isMetaClass(meta));
+NSLog(@"super=%@", class_getSuperclass(personCls));
+NSLog(@"meta.super=%@", class_getSuperclass(meta));
+
+// 实例方法 vs 类方法落点
+[personInstance sayHi];   // 查 Person 及其 superclass 链
+[Person shared];          // 查 Person 的 meta 及其 superclass 链</pre><div class="rel"><strong>关联知识点：</strong><a href="#oc-isa">isa</a><a href="02-msgsend-forwarding.html#oc-msgsend">查找路径</a><a href="#oc-ro-rw">ro/rw</a></div></div></div></article><article class="kp" id="oc-ro-rw"><div class="hd"><div class="ico">🧬</div><div style="flex:1"><h3>class_ro_t / class_rw_t（读写分离直觉）</h3><div class="usage"><strong>用法场景：</strong>只读编译期信息 vs 运行期可改信息。</div><div class="explain"><strong>说明：</strong><p>粗理解：ro（read-only）里是编译生成的方法列表、协议、ivar 布局等；rw（read-write）在运行时创建，可挂分类方法、弱化的属性信息等。</p><p>这解释了：为什么 Category 能加方法（挂到运行时列表），却不能给类加实例变量（ivar 布局在 ro，改它会破坏已分配对象）。关联对象是另一条存储通道。</p></div><div class="lab">示例</div><pre>// 运行时动态加方法（写到可写侧）
+#import &lt;objc/runtime.h&gt;
+
+void helloIMP(id self, SEL _cmd) {
+    NSLog(@"hello from IMP");
+}
+
+BOOL ok = class_addMethod([Person class],
+                          @selector(hello),
+                          (IMP)helloIMP,
+                          "v@:");
+NSLog(@"add=%d", ok);
+[person hello];</pre><div class="rel"><strong>关联知识点：</strong><a href="03-runtime-api.html#oc-category">Category</a><a href="03-runtime-api.html#oc-assoc">关联对象</a><a href="03-runtime-api.html#oc-swizzle">Swizzle</a></div></div></div></article><article class="kp" id="oc-tagged"><div class="hd"><div class="ico">📌</div><div style="flex:1"><h3>Tagged Pointer 与小对象</h3><div class="usage"><strong>用法场景：</strong>不是所有 id 都指向真堆对象。</div><div class="explain"><strong>说明：</strong><p>NSNumber、部分 NSString/NSDate 等可能把值编码进指针位，不再单独堆分配。对这类对象乱读 isa/成员会翻车。</p><p>判断：_objc_isTaggedPointer 一类私有 API 仅供理解；业务用公开 API。</p></div><div class="lab">示例</div><pre>NSNumber *n = @1;
+NSLog(@"%p %@", n, [n class]); // 地址可能看起来「奇怪」
+// 永远用 object_getClass / 消息，不要当普通 C 结构体解引用</pre><div class="rel"><strong>关联知识点：</strong><a href="#oc-isa">isa</a><a href="02-msgsend-forwarding.html#oc-msgsend">msgSend</a></div></div></div></article></section>
+<section class="block" id="isa-deep"><h2>1b. isa 位域 · super · 类型编码（再深一层）<span class="pill">4 点</span></h2><article class="kp" id="oc-isa-bits"><div class="hd"><div class="ico">🧮</div><div style="flex:1"><h3>non-pointer isa 位域在干什么</h3><div class="usage"><strong>用法场景：</strong>一个指针字里塞类地址 + 标志位。</div><div class="explain"><strong>说明：</strong><p>64 位 Runtime 常把 isa 做成位域结构：一部分比特是类指针（对齐后足够区分类），其余比特标记 has_assoc、has_cxx_dtor、weakly_referenced、deallocating、magic 等。</p><p>好处：少一次侧表查询就能知道「有没有关联对象 / 是否被弱引用」。坏处：不能把 isa 当普通 Class* 乱解引用。</p><p>调试请用 object_getClass / object_setClass；业务几乎永不直接碰 isa 位型。</p></div><div class="lab">示例</div><pre>// 概念（版本相关，勿当 ABI 保证）
+// isa_t {
+//   uintptr_t nonpointer : 1;
+//   uintptr_t has_assoc  : 1;
+//   uintptr_t has_cxx_dtor : 1;
+//   uintptr_t shiftcls   : N;  // 类指针
+//   uintptr_t magic      : …;
+//   uintptr_t weakly_referenced : 1;
+//   uintptr_t deallocating : 1;
+//   …
+// }
+
+Class cls = object_getClass(obj);
+object_setClass(obj, [Other class]); // 极少使用；KVO 内部会用类似手段</pre><div class="rel"><strong>关联知识点：</strong><a href="#oc-isa">isa 总览</a><a href="03-runtime-api.html#oc-assoc">关联对象标志</a><a href="05-kvo.html#oc-kvo-isa">KVO 改 isa</a></div></div></div></article><article class="kp" id="oc-super"><div class="hd"><div class="ico">⬆️</div><div style="flex:1"><h3>[super foo] 与 objc_msgSendSuper</h3><div class="usage"><strong>用法场景：</strong>从父类开始查，而不是从本类 cache。</div><div class="explain"><strong>说明：</strong><p>编译器生成 objc_msgSendSuper，参数带 objc_super { receiver, super_class }。查找从 super_class 起，但 self 仍是子类实例——这点面试常考。</p><p>因此父类方法里的 self 仍是子类；若父类调到子类重写方法，可能形成「意外多态」。</p></div><div class="lab">示例</div><pre>- (void)viewDidLoad {
+    [super viewDidLoad]; // msgSendSuper，从 UIViewController 起查
+    // self 仍是 MyVC*
+}
+
+// 错误示范：用 [self.class.superclass …] 手搓，容易踩坑
+// 正确：永远用语言的 super 语法</pre><div class="rel"><strong>关联知识点：</strong><a href="02-msgsend-forwarding.html#oc-msgsend">msgSend</a><a href="#oc-meta">继承链</a></div></div></div></article><article class="kp" id="oc-encoding"><div class="hd"><div class="ico">🔤</div><div style="flex:1"><h3>Type Encoding：方法签名字符串</h3><div class="usage"><strong>用法场景：</strong>v@: / @"NSString" 等，Runtime 与 NSInvocation 依赖它。</div><div class="explain"><strong>说明：</strong><p>method_getTypeEncoding 返回编码：返回值 + self(@) + _cmd(:) + 参数。错误编码会导致调用栈错乱。</p><p>动态 addMethod / forwardInvocation 时必须给对签名。</p></div><div class="lab">示例</div><pre>Method m = class_getInstanceMethod([Person class], @selector(setName:));
+NSLog(@"%s", method_getTypeEncoding(m)); // 常见：v@:@
+
+// 手工：
+// v  void 返回
+// @  id (self)
+// :  SEL (_cmd)
+// @  NSString* 参数
+
+NSMethodSignature *sig = [person methodSignatureForSelector:@selector(setName:)];
+NSLog(@"args=%lu", (unsigned long)sig.numberOfArguments);</pre><div class="rel"><strong>关联知识点：</strong><a href="02-msgsend-forwarding.html#oc-forward">转发</a><a href="03-runtime-api.html#oc-swizzle">Swizzle</a><a href="03-runtime-api.html#oc-list">遍历 Method</a></div></div></div></article><article class="kp" id="oc-life"><div class="hd"><div class="ico">🧱</div><div style="flex:1"><h3>对象生命周期：alloc → init → retain/release → dealloc</h3><div class="usage"><strong>用法场景：</strong>与 ARC 插入的 runtime 调用对应。</div><div class="explain"><strong>说明：</strong><p>alloc 分配并清零，isa 设好；init 约定返回可用实例（可返回别的对象）。</p><p>ARC 在合适位置插入 objc_retain / objc_release / objc_storeStrong / objc_loadWeak 等。</p><p>dealloc：先自己的资源，再 [super dealloc]（ARC 下写 -dealloc 只清资源，不调 super 的显式写法由编译器处理）。</p></div><div class="lab">示例</div><pre>- (instancetype)initWithName:(NSString *)name {
+    self = [super init];
+    if (self) {
+        _name = [name copy];
+    }
+    return self;
+}
+- (void)dealloc {
+    // 清 timer / 观察者 / 通知
+    // ARC: 不要 [super dealloc]
+}</pre><div class="rel"><strong>关联知识点：</strong><a href="#oc-isa">isa</a><a href="05-kvo.html#oc-kvo">dealloc 里 removeObserver</a><a href="03-runtime-api.html#oc-assoc">关联对象随对象释放</a></div></div></div></article></section>
+</main>
+<script src="../assets/site.js"></script>
+</body></html>

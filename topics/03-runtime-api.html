@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+<title>专题 · Runtime API 实战</title>
+<link rel="stylesheet" href="../assets/site.css"/>
+</head>
+<body class="track-oc">
+<button class="fab" id="fab" type="button">目录</button>
+<nav class="side" id="side"><div class="t">目录</div>
+<div class="g">本篇</div>
+<a href="#runtime-api">3. Runtime API 实战</a>
+<a class="sub" href="#oc-swizzle">Method Swizzling 正确姿势</a>
+<a class="sub" href="#oc-assoc">关联对象：Category 的「伪属性」存储</a>
+<a class="sub" href="#oc-load">+load / +initialize 时机</a>
+<a class="sub" href="#oc-category">Category 与方法覆盖真相</a>
+<a class="sub" href="#oc-list">遍历方法 / 属性 / 协议（调试利器）</a>
+<div class="g">专题</div>
+<a href="01-isa-class-metaclass.html">isa · 类 / 元类</a>
+<a href="02-msgsend-forwarding.html">msgSend · 缓存 · 转发</a>
+<a href="03-runtime-api.html">Runtime API 实战</a>
+<a href="04-kvc.html">KVC 精讲</a>
+<a href="05-kvo.html">KVO 精讲</a>
+<a href="06-runloop-engineering.html">RunLoop · 性能 · 工程</a>
+<a href="../tutorial-advanced.html">高级总入口</a>
+<a href="../index.html">笔记首页</a></nav>
+<main class="main"><header>
+<p class="crumb"><a href="../index.html">霓虹栈</a> / <a href="../tutorial-advanced.html">高级</a> / Runtime API 实战</p>
+<div class="tag oc">Objective-C · Deep Dive</div>
+<h1>Runtime API 实战</h1>
+<p class="lead">Swizzle、关联对象、+load/+initialize、Category、方法/属性遍历；对照 runtime_annotated.c。</p>
+<div class="banner oc">对照阅读：<a href="../runtime_annotated.c">runtime_annotated.c</a>（公开 API 中文注释版）。</div>
+<div class="navrow">
+<a class="" href="../tutorial-beginner.html">初级教程</a>
+<a class="" href="../tutorial-intermediate.html">进阶教程</a>
+<a class="on" href="../tutorial-advanced.html">高级教程</a>
+<a href="../index.html">笔记首页</a>
+</div>
+</header>
+<section class="block" id="runtime-api"><h2>3. Runtime API 实战（加厚）<span class="pill">5 点</span></h2>
+<p class="lead" style="margin:0 0 12px">公开 API 逐条注释（用途 / 场景 / 举例）见同目录教学文件 <code>runtime_annotated.c</code>（对照系统头文件 <code>&lt;objc/runtime.h&gt;</code>；现代 objc4 实现不在单一 runtime.c）。</p><article class="kp" id="oc-swizzle"><div class="hd"><div class="ico">🧭</div><div style="flex:1"><h3>Method Swizzling 正确姿势</h3><div class="usage"><strong>用法场景：</strong>交换 IMP；用于埋点、Hook 生命周期。</div><div class="explain"><strong>说明：</strong><p>在 +load 里 dispatch_once 做一次。先 class_addMethod 再 exchange，可处理父类实现、子类未重写的情况。</p><p>务必调用原始实现（交换后的「对方」），否则系统链路断掉。注意与 Category、多库同时 swizzle 的冲突。</p></div><div class="lab">示例</div><pre>#import &lt;objc/runtime.h&gt;
+
+@implementation UIViewController (PageTrack)
++ (void)load {
+    static dispatch_once_t onceToken;
+    dispatch_once(&amp;onceToken, ^{
+        Class cls = [self class];
+        SEL original = @selector(viewDidAppear:);
+        SEL swizzled = @selector(md_viewDidAppear:);
+        Method m1 = class_getInstanceMethod(cls, original);
+        Method m2 = class_getInstanceMethod(cls, swizzled);
+        BOOL added = class_addMethod(cls, original,
+                                    method_getImplementation(m2),
+                                    method_getTypeEncoding(m2));
+        if (added) {
+            class_replaceMethod(cls, swizzled,
+                                method_getImplementation(m1),
+                                method_getTypeEncoding(m1));
+        } else {
+            method_exchangeImplementations(m1, m2);
+        }
+    });
+}
+- (void)md_viewDidAppear:(BOOL)animated {
+    [self md_viewDidAppear:animated]; // 实际调到原始 IMP
+    NSLog(@"track %@", NSStringFromClass(self.class));
+}
+@end</pre><div class="rel"><strong>关联知识点：</strong><a href="02-msgsend-forwarding.html#oc-cache">缓存</a><a href="#oc-load">+load</a><a href="02-msgsend-forwarding.html#oc-msgsend">msgSend</a></div></div></div></article><article class="kp" id="oc-assoc"><div class="hd"><div class="ico">🔗</div><div style="flex:1"><h3>关联对象：Category 的「伪属性」存储</h3><div class="usage"><strong>用法场景：</strong>objc_setAssociatedObject / get。</div><div class="explain"><strong>说明：</strong><p>分类不能加 ivar，因为会改变实例布局。关联对象存在 Runtime 全局侧表：对象 → key → value，策略有 ASSIGN/RETAIN/COPY 及 ATOMIC 变体。</p><p>对象 dealloc 时 Runtime 会清关联。弱引用策略（WEAK）在值释放后自动置 nil（版本相关，使用前查文档）。</p></div><div class="lab">示例</div><pre>static const void *kNameKey = &amp;kNameKey;
+
+@implementation UIView (MDName)
+- (void)setMd_name:(NSString *)md_name {
+    objc_setAssociatedObject(self, kNameKey, md_name, OBJC_ASSOCIATION_COPY_NONATOMIC);
+}
+- (NSString *)md_name {
+    return objc_getAssociatedObject(self, kNameKey);
+}
+@end
+
+view.md_name = @"header";
+NSLog(@"%@", view.md_name);</pre><div class="rel"><strong>关联知识点：</strong><a href="#oc-category">Category</a><a href="01-isa-class-metaclass.html#oc-ro-rw">不能加 ivar 的原因</a><a href="01-isa-class-metaclass.html#oc-isa">对象身份</a></div></div></div></article><article class="kp" id="oc-load"><div class="hd"><div class="ico">📥</div><div style="flex:1"><h3>+load / +initialize 时机</h3><div class="usage"><strong>用法场景：</strong>库加载 vs 类首次使用。</div><div class="explain"><strong>说明：</strong><p>+load：镜像加载时调用，主类、分类各自调用，不走继承消息派发；适合 swizzle。</p><p>+initialize：类第一次收到消息前由 Runtime 触发，会沿继承调用，需用 class==self 防子类重复。不要在里面做重活。</p></div><div class="lab">示例</div><pre>+ (void)initialize {
+    if (self == [Person class]) {
+        // 仅 Person 自己
+    }
+}
++ (void)load {
+    // 每个实现各调用一次（含分类）
+}</pre><div class="rel"><strong>关联知识点：</strong><a href="#oc-swizzle">Swizzle</a><a href="#oc-category">Category</a></div></div></div></article><article class="kp" id="oc-category"><div class="hd"><div class="ico">🧩</div><div style="flex:1"><h3>Category 与方法覆盖真相</h3><div class="usage"><strong>用法场景：</strong>分类方法会进入类方法列表；同名谁胜出看加载顺序。</div><div class="explain"><strong>说明：</strong><p>同名实例方法，后加载分类可「覆盖」前面的（本质是列表顺序）。不要依赖未定义顺序。</p><p>分类里加 @property 只生成声明，不生成 ivar 与成员方法实现，除非 @dynamic + 关联对象，或手写 getter/setter。</p></div><div class="lab">示例</div><pre>@interface NSString (Trim)
+- (NSString *)md_trim;
+@property (nonatomic, copy) NSString *md_tag; // 仅声明！
+@end
+
+@implementation NSString (Trim)
+- (NSString *)md_trim {
+    return [self stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceAndNewlineCharacterSet];
+}
+@dynamic md_tag;
+- (NSString *)md_tag { return objc_getAssociatedObject(self, @selector(md_tag)); }
+- (void)setMd_tag:(NSString *)md_tag {
+    objc_setAssociatedObject(self, @selector(md_tag), md_tag, OBJC_ASSOCIATION_COPY_NONATOMIC);
+}
+@end</pre><div class="rel"><strong>关联知识点：</strong><a href="#oc-assoc">关联对象</a><a href="01-isa-class-metaclass.html#oc-ro-rw">ro/rw</a><a href="#oc-load">+load</a></div></div></div></article><article class="kp" id="oc-list"><div class="hd"><div class="ico">🧾</div><div style="flex:1"><h3>遍历方法 / 属性 / 协议（调试利器）</h3><div class="usage"><strong>用法场景：</strong>class_copyMethodList 等；记得 free。</div><div class="explain"><strong>说明：</strong><p>这些 API 用于调试、模型映射、自动归档。生产热路径别频繁 copy 列表。</p></div><div class="lab">示例</div><pre>unsigned int count = 0;
+Method *methods = class_copyMethodList([Person class], &amp;count);
+for (unsigned int i = 0; i &lt; count; i++) {
+    SEL sel = method_getName(methods[i]);
+    NSLog(@"%@", NSStringFromSelector(sel));
+}
+free(methods);
+
+objc_property_t *props = class_copyPropertyList([Person class], &amp;count);
+for (unsigned int i = 0; i &lt; count; i++) {
+    NSLog(@"%s", property_getName(props[i]));
+}
+free(props);</pre><div class="rel"><strong>关联知识点：</strong><a href="04-kvc.html#oc-kvc">KVC 自动映射</a><a href="02-msgsend-forwarding.html#oc-msgsend">Method/IMP</a></div></div></div></article></section>
+</main>
+<script src="../assets/site.js"></script>
+</body></html>

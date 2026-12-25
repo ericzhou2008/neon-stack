@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+<title>专题 · KVC 精讲</title>
+<link rel="stylesheet" href="../assets/site.css"/>
+</head>
+<body class="track-oc">
+<button class="fab" id="fab" type="button">目录</button>
+<nav class="side" id="side"><div class="t">目录</div>
+<div class="g">本篇</div>
+<a href="#kvc">4. KVC 用法 · 原理 · 实现直觉</a>
+<a class="sub" href="#oc-kvc">KVC 用法全家桶</a>
+<a class="sub" href="#oc-kvc-search">KVC 读取查找顺序（原理）</a>
+<a class="sub" href="#oc-dict-model">字典转模型与 KVC 坑</a>
+<a href="#kvc-more">4b. KVC 再展开：集合 · 校验 · 运算符</a>
+<a class="sub" href="#oc-kvc-coll">可变集合代理：KVC 合规增删</a>
+<a class="sub" href="#oc-kvc-ops">集合运算符速查</a>
+<a class="sub" href="#oc-kvc-valid">validateValue:forKey:error:</a>
+<a class="sub" href="#oc-kvc-diy">KVC 迷你实现草稿（教学用）</a>
+<div class="g">专题</div>
+<a href="01-isa-class-metaclass.html">isa · 类 / 元类</a>
+<a href="02-msgsend-forwarding.html">msgSend · 缓存 · 转发</a>
+<a href="03-runtime-api.html">Runtime API 实战</a>
+<a href="04-kvc.html">KVC 精讲</a>
+<a href="05-kvo.html">KVO 精讲</a>
+<a href="06-runloop-engineering.html">RunLoop · 性能 · 工程</a>
+<a href="../tutorial-advanced.html">高级总入口</a>
+<a href="../index.html">笔记首页</a></nav>
+<main class="main"><header>
+<p class="crumb"><a href="../index.html">霓虹栈</a> / <a href="../tutorial-advanced.html">高级</a> / KVC 精讲</p>
+<div class="tag oc">Objective-C · Deep Dive</div>
+<h1>KVC 精讲</h1>
+<p class="lead">用法全家桶、查找顺序、字典转模型、集合代理、校验与运算符、教学伪实现。</p>
+<div class="banner oc">建议按侧栏知识点顺序阅读；关联胶囊会跳到其它专题或教程页。</div>
+<div class="navrow">
+<a class="" href="../tutorial-beginner.html">初级教程</a>
+<a class="" href="../tutorial-intermediate.html">进阶教程</a>
+<a class="on" href="../tutorial-advanced.html">高级教程</a>
+<a href="../index.html">笔记首页</a>
+</div>
+</header>
+<section class="block" id="kvc"><h2>4. KVC 用法 · 原理 · 实现直觉（精讲）<span class="pill">3 点</span></h2><article class="kp" id="oc-kvc"><div class="hd"><div class="ico">🔑</div><div style="flex:1"><h3>KVC 用法全家桶</h3><div class="usage"><strong>用法场景：</strong>valueForKey / setValue:forKey / keyPath / 集合运算符。</div><div class="explain"><strong>说明：</strong><p>KVC 用字符串访问属性，适合字典转模型、通用表单、运行时拼路径。keyPath 用点分路径钻取。</p><p>集合运算符：@avg/@sum/@count/@max/@min/@distinctUnionOfObjects 等，作用于集合属性。</p><p>设 nil 给非对象标量会走 setNilValueForKey:（默认抛异常，可重写）。</p></div><div class="lab">示例</div><pre>Person *p = [Person new];
+[p setValue:@"Ada" forKey:@"name"];
+[p setValue:@18 forKey:@"age"];
+NSString *name = [p valueForKey:@"name"];
+NSNumber *age = [p valueForKeyPath:@"profile.age"]; // 钻取
+
+NSArray *people = @[p1, p2, p3];
+NSNumber *avg = [people valueForKeyPath:@"@avg.age"];
+NSArray *names = [people valueForKeyPath:@"@unionOfObjects.name"];
+
+// 字典转模型经典
+- (instancetype)initWithDictionary:(NSDictionary *)dict {
+    if (self = [super init]) {
+        [self setValuesForKeysWithDictionary:dict]; // 注意未识别 key
+    }
+    return self;
+}
+- (void)setValue:(id)value forUndefinedKey:(NSString *)key {
+    // 忽略服务器多余字段
+}
+- (id)valueForUndefinedKey:(NSString *)key { return nil; }</pre><div class="rel"><strong>关联知识点：</strong><a href="#oc-kvc-search">查找顺序</a><a href="05-kvo.html#oc-kvo">KVO</a><a href="#oc-dict-model">字典转模型</a></div></div></div></article><article class="kp" id="oc-kvc-search"><div class="hd"><div class="ico">🔍</div><div style="flex:1"><h3>KVC 读取查找顺序（原理）</h3><div class="usage"><strong>用法场景：</strong>valueForKey: 并不是简单直接读 ivar。</div><div class="explain"><strong>说明：</strong><p>读取 key 时大致顺序（简化）：</p><p>1) 找 getter：getKey / key / isKey / _key 等方法；</p><p>2) 若 accessInstanceVariablesDirectly 为 YES（默认），再找 ivar：_key / _isKey / key / isKey；</p><p>3) 否则 valueForUndefinedKey:。</p><p>写入 setValue:forKey:：找 setKey: / _setKey:，再尝试直接写 ivar，否则 setUndefinedKey:。</p><p>可变集合有特殊代理对象（mutableArrayValueForKey:）以保持 KVO 合规。</p></div><div class="tip">💡 KVC 绕过你对可见性的心理预期：私有 ivar 也可能被读到。不要把敏感逻辑只藏在「没公开属性」里。</div><div class="lab">示例</div><pre>@implementation Person
+@dynamic name; // 演示：可配合手动实现
+
+- (BOOL)accessInstanceVariablesDirectly {
+    return YES; // 默认 YES；改 NO 则禁止 KVC 直达 ivar
+}
+
+// 手动 getter 会被 KVC 优先找到
+- (NSString *)name { return _name; }
+- (void)setName:(NSString *)name { _name = [name copy]; }
+@end
+
+// 伪代码直觉（非苹果源码）
+id KVC_Get(id obj, NSString *key) {
+    SEL g1 = NSSelectorFromString(key);
+    if ([obj respondsToSelector:g1]) return [obj performSelector:g1];
+    // … getKey / isKey …
+    if ([obj.class accessInstanceVariablesDirectly]) {
+        // ivar_getOffset + offset 读内存（Runtime 真身更复杂）
+    }
+    return [obj valueForUndefinedKey:key];
+}</pre><div class="rel"><strong>关联知识点：</strong><a href="#oc-kvc">用法</a><a href="05-kvo.html#oc-kvo">KVO 依赖合规访问器</a><a href="01-isa-class-metaclass.html#oc-isa">对象布局</a></div></div></div></article><article class="kp" id="oc-dict-model"><div class="hd"><div class="ico">📦</div><div style="flex:1"><h3>字典转模型与 KVC 坑</h3><div class="usage"><strong>用法场景：</strong>setValuesForKeysWithDictionary: 方便但不智能。</div><div class="explain"><strong>说明：</strong><p>类型不匹配、下划线 key、嵌套模型都要自己处理。生产多用 YYModel/JSONModel/Mantle 或手写映射表。</p><p>NSNull 与 nil：JSON 的 null 常成 NSNull，塞进属性前要过滤。</p></div><div class="lab">示例</div><pre>- (void)setValue:(id)value forKey:(NSString *)key {
+    if ([value isKindOfClass:[NSNull class]]) value = nil;
+    [super setValue:value forKey:key];
+}
+
+// 嵌套：
+- (void)setProfile:(id)profile {
+    if ([profile isKindOfClass:[NSDictionary class]]) {
+        _profile = [[Profile alloc] initWithDictionary:profile];
+    } else {
+        _profile = profile;
+    }
+}</pre><div class="rel"><strong>关联知识点：</strong><a href="#oc-kvc">KVC</a><a href="#oc-kvc-search">查找顺序</a></div></div></div></article></section>
+<section class="block" id="kvc-more"><h2>4b. KVC 再展开：集合 · 校验 · 运算符<span class="pill">4 点</span></h2><article class="kp" id="oc-kvc-coll"><div class="hd"><div class="ico">📚</div><div style="flex:1"><h3>可变集合代理：KVC 合规增删</h3><div class="usage"><strong>用法场景：</strong>mutableArrayValueForKey: / mutableSetValueForKey:。</div><div class="explain"><strong>说明：</strong><p>直接 [self.friends addObject:] 若 friends 是 NSMutableArray 属性，不一定走 KVO。</p><p>用 mutableArrayValueForKey:@"friends" 拿到的代理会在增删时发正确的 KVO 变更（kind/indexes）。</p><p>也可实现 countOf&lt;Key&gt; / objectIn&lt;Key&gt;AtIndex: / insertObject:in&lt;Key&gt;AtIndex: 等有序访问器。</p></div><div class="lab">示例</div><pre>// 推荐：
+NSMutableArray *proxy = [self mutableArrayValueForKey:@"friends"];
+[proxy addObject:friend];
+[proxy removeObjectAtIndex:0];
+
+// 有序访问器示例（可替代真实数组存储）
+- (NSUInteger)countOfFriends { return _friends.count; }
+- (id)objectInFriendsAtIndex:(NSUInteger)index { return _friends[index]; }
+- (void)insertObject:(id)obj inFriendsAtIndex:(NSUInteger)index {
+    [_friends insertObject:obj atIndex:index];
+}
+- (void)removeObjectFromFriendsAtIndex:(NSUInteger)index {
+    [_friends removeObjectAtIndex:index];
+}</pre><div class="rel"><strong>关联知识点：</strong><a href="05-kvo.html#oc-kvo">KVO</a><a href="#oc-kvc">KVC</a><a href="05-kvo.html#oc-kvo-manual">手动通知</a></div></div></div></article><article class="kp" id="oc-kvc-ops"><div class="hd"><div class="ico">∑</div><div style="flex:1"><h3>集合运算符速查</h3><div class="usage"><strong>用法场景：</strong>@avg @sum @count @max @min @distinctUnionOfObjects …</div><div class="explain"><strong>说明：</strong><p>左侧是集合，右侧是运算符再加点属性。嵌套集合用 @distinctUnionOfArrays / @unionOfArrays。</p></div><div class="lab">示例</div><pre>NSArray *arr = @[
+  @{@"age":@20, @"tags":@[@"a",@"b"]},
+  @{@"age":@30, @"tags":@[@"b",@"c"]},
+];
+NSLog(@"%@", [arr valueForKeyPath:@"@count"]);
+NSLog(@"%@", [arr valueForKeyPath:@"@avg.age"]);
+NSLog(@"%@", [arr valueForKeyPath:@"@sum.age"]);
+NSLog(@"%@", [arr valueForKeyPath:@"@max.age"]);
+NSLog(@"%@", [arr valueForKeyPath:@"@distinctUnionOfObjects.tags"]); // 注意结构
+NSLog(@"%@", [arr valueForKeyPath:@"@unionOfArrays.tags"]);</pre><div class="rel"><strong>关联知识点：</strong><a href="#oc-kvc">KVC 用法</a><a href="#oc-kvc-search">查找顺序</a></div></div></div></article><article class="kp" id="oc-kvc-valid"><div class="hd"><div class="ico">✅</div><div style="flex:1"><h3>validateValue:forKey:error:</h3><div class="usage"><strong>用法场景：</strong>写入前校验；表单/模型层可用。</div><div class="explain"><strong>说明：</strong><p>可实现 -validate&lt;Key&gt;:error:。setValue:forKey: 默认不自动调校验，需自己调用 validateValue:forKey:error:。</p></div><div class="lab">示例</div><pre>- (BOOL)validateAge:(id *)ioValue error:(NSError **)outError {
+    NSNumber *n = *ioValue;
+    if (n.integerValue &lt; 0) {
+        if (outError) {
+            *outError = [NSError errorWithDomain:@"Person" code:1
+                userInfo:@{NSLocalizedDescriptionKey:@"age &lt; 0"}];
+        }
+        return NO;
+    }
+    return YES;
+}
+
+id v = @(-1);
+NSError *err;
+if ([p validateValue:&amp;v forKey:@"age" error:&amp;err]) {
+    [p setValue:v forKey:@"age"];
+} else {
+    NSLog(@"%@", err);
+}</pre><div class="rel"><strong>关联知识点：</strong><a href="#oc-kvc">KVC</a><a href="#oc-dict-model">字典转模型</a></div></div></div></article><article class="kp" id="oc-kvc-diy"><div class="hd"><div class="ico">🧪</div><div style="flex:1"><h3>KVC 迷你实现草稿（教学用）</h3><div class="usage"><strong>用法场景：</strong>帮助建立「查找 getter → ivar」心智模型。</div><div class="explain"><strong>说明：</strong><p>真实 Foundation 实现远更复杂（类型转换、装箱、键路径递归、集合运算符解析）。下面只演示 key 一层、对象类型。</p></div><div class="tip">💡 生产环境用系统 KVC；此草稿仅用于理解与面试讲解。</div><div class="lab">示例</div><pre>#import &lt;objc/runtime.h&gt;
+
+static id MDValueForKey(id obj, NSString *key) {
+    // 1) getter: key
+    SEL sel = NSSelectorFromString(key);
+    if ([obj respondsToSelector:sel]) {
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Warc-performSelector-leaks"
+        return [obj performSelector:sel];
+#pragma clang diagnostic pop
+    }
+    // 2) getKey
+    NSString *getSel = [NSString stringWithFormat:@"get%@",
+        [key stringByReplacingCharactersInRange:NSMakeRange(0,1)
+        withString:key.uppercaseString]];
+    // … 省略 isKey / _key …
+
+    // 3) ivar
+    if ([object_getClass(obj) accessInstanceVariablesDirectly]) {
+        NSString *ivarName = [@"_" stringByAppendingString:key];
+        Ivar iv = class_getInstanceVariable(object_getClass(obj), ivarName.UTF8String);
+        if (iv) return object_getIvar(obj, iv);
+    }
+    return [obj valueForUndefinedKey:key];
+}</pre><div class="rel"><strong>关联知识点：</strong><a href="#oc-kvc-search">官方查找顺序</a><a href="05-kvo.html#oc-kvo-diy">KVO 伪实现</a></div></div></div></article></section>
+</main>
+<script src="../assets/site.js"></script>
+</body></html>

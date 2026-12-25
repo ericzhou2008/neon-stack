@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+<title>专题 · KVO 精讲</title>
+<link rel="stylesheet" href="../assets/site.css"/>
+</head>
+<body class="track-oc">
+<button class="fab" id="fab" type="button">目录</button>
+<nav class="side" id="side"><div class="t">目录</div>
+<div class="g">本篇</div>
+<a href="#kvo">5. KVO 用法 · 原理 · 实现直觉</a>
+<a class="sub" href="#oc-kvo">KVO 标准用法与必踩坑</a>
+<a class="sub" href="#oc-kvo-isa">底层原理：isa-swizzling 动态子类</a>
+<a class="sub" href="#oc-kvo-manual">手动开关与依赖 key</a>
+<a class="sub" href="#oc-kvo-crash">KVO 崩溃清单</a>
+<a href="#kvo-more">5b. KVO 再展开：伪实现 · 对比 · 调试</a>
+<a class="sub" href="#oc-kvo-diy">KVO 动态子类伪实现（完整草稿）</a>
+<a class="sub" href="#oc-kvo-vs">KVO vs 通知 vs 委托 vs 回调 Block</a>
+<a class="sub" href="#oc-kvo-debug">调试：确认是否进了 NSKVONotifying_</a>
+<div class="g">专题</div>
+<a href="01-isa-class-metaclass.html">isa · 类 / 元类</a>
+<a href="02-msgsend-forwarding.html">msgSend · 缓存 · 转发</a>
+<a href="03-runtime-api.html">Runtime API 实战</a>
+<a href="04-kvc.html">KVC 精讲</a>
+<a href="05-kvo.html">KVO 精讲</a>
+<a href="06-runloop-engineering.html">RunLoop · 性能 · 工程</a>
+<a href="../tutorial-advanced.html">高级总入口</a>
+<a href="../index.html">笔记首页</a></nav>
+<main class="main"><header>
+<p class="crumb"><a href="../index.html">霓虹栈</a> / <a href="../tutorial-advanced.html">高级</a> / KVO 精讲</p>
+<div class="tag oc">Objective-C · Deep Dive</div>
+<h1>KVO 精讲</h1>
+<p class="lead">用法、isa-swizzling、手动通知、崩溃清单、伪实现与调试对照。</p>
+<div class="banner oc">建议按侧栏知识点顺序阅读；关联胶囊会跳到其它专题或教程页。</div>
+<div class="navrow">
+<a class="" href="../tutorial-beginner.html">初级教程</a>
+<a class="" href="../tutorial-intermediate.html">进阶教程</a>
+<a class="on" href="../tutorial-advanced.html">高级教程</a>
+<a href="../index.html">笔记首页</a>
+</div>
+</header>
+<section class="block" id="kvo"><h2>5. KVO 用法 · 原理 · 实现直觉（精讲）<span class="pill">4 点</span></h2><div class="diagram"><svg viewBox="0 0 620 180" xmlns="http://www.w3.org/2000/svg">
+<text x="20" y="22" font-size="13" font-weight="700">KVO isa-swizzling（概念）</text>
+<rect x="30" y="50" width="120" height="50" rx="8" fill="#ffedd5" stroke="#c2410c"/><text x="90" y="80" text-anchor="middle" font-size="12">Person 实例</text>
+<path d="M155 75 H200" stroke="#57534e"/>
+<text x="175" y="68" font-size="10" fill="#57534e">观察前</text>
+<rect x="200" y="50" width="140" height="50" rx="8" fill="#ecfdf5" stroke="#059669"/><text x="270" y="80" text-anchor="middle" font-size="12">isa → Person</text>
+<path d="M270 110 V130" stroke="#57534e"/>
+<text x="280" y="145" font-size="11">addObserver 之后</text>
+<path d="M350 75 H390" stroke="#57534e"/>
+<rect x="390" y="40" width="200" height="70" rx="8" fill="#eff6ff" stroke="#2563eb"/>
+<text x="490" y="65" text-anchor="middle" font-size="12">isa → NSKVONotifying_Person</text>
+<text x="490" y="88" text-anchor="middle" font-size="11">重写 setter → will/didChange</text>
+</svg></div><article class="kp" id="oc-kvo"><div class="hd"><div class="ico">👁️</div><div style="flex:1"><h3>KVO 标准用法与必踩坑</h3><div class="usage"><strong>用法场景：</strong>addObserver → 改值 → observeValue… → removeObserver。</div><div class="explain"><strong>说明：</strong><p>必须成对移除，否则崩溃/野指针。iOS 11+ 对部分场景更宽容，但仍应按规则写。</p><p>观察的是「合规的属性写入」。直接改 _ivar 通常不触发；改集合要用 mutableArrayValueForKey: 或手动 will/didChange。</p><p>context 指针用于区分基类与子类观察同一 key。options 控制 Old/New/Initial/Prior。</p></div><div class="tip">💡 Block 观察可用 KVOController 等封装，避免写错 remove。Swift 更推荐 Combine/Observation。</div><div class="lab">示例</div><pre>@interface Watcher : NSObject
+@property (nonatomic, strong) Person *person;
+@end
+@implementation Watcher
+- (void)start {
+    [self.person addObserver:self
+                  forKeyPath:@"name"
+                     options:NSKeyValueObservingOptionNew | NSKeyValueObservingOptionOld
+                     context:NULL];
+}
+- (void)observeValueForKeyPath:(NSString *)keyPath
+                      ofObject:(id)object
+                        change:(NSDictionary&lt;NSKeyValueChangeKey,id&gt; *)change
+                       context:(void *)context {
+    if ([keyPath isEqualToString:@"name"]) {
+        NSLog(@"%@ -&gt; %@", change[NSKeyValueChangeOldKey], change[NSKeyValueChangeNewKey]);
+    } else {
+        [super observeValueForKeyPath:keyPath ofObject:object change:change context:context];
+    }
+}
+- (void)dealloc {
+    [_person removeObserver:self forKeyPath:@"name"];
+}
+@end
+
+// 触发：
+person.name = @"Bob";          // 走 setter → KVO
+// person-&gt;_name = @"X";       // 通常不触发！</pre><div class="rel"><strong>关联知识点：</strong><a href="#oc-kvo-isa">isa-swizzling</a><a href="04-kvc.html#oc-kvc">KVC</a><a href="#oc-kvo-manual">手动通知</a></div></div></div></article><article class="kp" id="oc-kvo-isa"><div class="hd"><div class="ico">🧬</div><div style="flex:1"><h3>底层原理：isa-swizzling 动态子类</h3><div class="usage"><strong>用法场景：</strong>Runtime 临时创建 NSKVONotifying_Class。</div><div class="explain"><strong>说明：</strong><p>第一次对某 key 添加观察时，Runtime 可能：</p><p>1) 创建名为 NSKVONotifying_Person 的子类；</p><p>2) 重写被观察属性的 setter：内部 willChangeValueForKey: → 调原 setter → didChangeValueForKey:；</p><p>3) 重写 class 方法，让 [obj class] 仍返回 Person（隐藏中间类）；</p><p>4) 把对象的 isa 改指向这个子类。</p><p>所以 object_getClass(obj) 与 [obj class] 在 KVO 后可能不同——这是面试高频点。</p><p>同时可能重写 dealloc，在安全时机拆观察相关状态。</p></div><div class="lab">示例</div><pre>Person *p = [Person new];
+NSLog(@"before %@ / %@", [p class], object_getClass(p));
+[p addObserver:self forKeyPath:@"name" options:0 context:NULL];
+NSLog(@"after  %@ / %@", [p class], object_getClass(p));
+// 典型输出：
+// before Person / Person
+// after  Person / NSKVONotifying_Person
+
+// 伪实现直觉（示意，非苹果源码）
+void KVO_Setter(id self, SEL _cmd, id value) {
+    NSString *key = /* 从 setName: 推导 name */;
+    [self willChangeValueForKey:key];
+    // 调原始 IMP
+    OriginalSetName(self, _cmd, value);
+    [self didChangeValueForKey:key];
+}</pre><div class="rel"><strong>关联知识点：</strong><a href="01-isa-class-metaclass.html#oc-isa">isa</a><a href="#oc-kvo">用法</a><a href="03-runtime-api.html#oc-swizzle">与手动 swizzle 的区别</a></div></div></div></article><article class="kp" id="oc-kvo-manual"><div class="hd"><div class="ico">🛠️</div><div style="flex:1"><h3>手动开关与依赖 key</h3><div class="usage"><strong>用法场景：</strong>自定义存储、计算属性、集合变化。</div><div class="explain"><strong>说明：</strong><p>若你绕过 setter 写 ivar，需包 willChangeValueForKey: / didChangeValueForKey:。</p><p>计算属性依赖其它 key：实现 +keyPathsForValuesAffecting&lt;Key&gt;。</p><p>自动通知可用 +automaticallyNotifiesObserversOf&lt;Key&gt; 返回 NO 后完全手动控制。</p></div><div class="lab">示例</div><pre>@implementation Person
++ (BOOL)automaticallyNotifiesObserversOfName { return NO; }
+
+- (void)setName:(NSString *)name {
+    if (name == _name || [name isEqualToString:_name]) return;
+    [self willChangeValueForKey:@"name"];
+    _name = [name copy];
+    [self didChangeValueForKey:@"name"];
+}
+
++ (NSSet&lt;NSString *&gt; *)keyPathsForValuesAffectingFullName {
+    return [NSSet setWithObjects:@"firstName", @"lastName", nil];
+}
+- (NSString *)fullName {
+    return [NSString stringWithFormat:@"%@ %@", self.firstName, self.lastName];
+}
+
+// 集合：
+[[self mutableArrayValueForKey:@"friends"] addObject:f];
+@end</pre><div class="rel"><strong>关联知识点：</strong><a href="#oc-kvo">用法</a><a href="#oc-kvo-isa">原理</a><a href="04-kvc.html#oc-kvc">mutableArrayValueForKey</a></div></div></div></article><article class="kp" id="oc-kvo-crash"><div class="hd"><div class="ico">❌</div><div style="flex:1"><h3>KVO 崩溃清单</h3><div class="usage"><strong>用法场景：</strong>重复 remove、观察已释放对象、错误 keyPath。</div><div class="explain"><strong>说明：</strong><p>用 context、弱观察者封装、或系统 block-based API（若可用）降低出错率。Swift/Combine 可减少手写 KVO。</p></div><div class="lab">示例</div><pre>// 防御式移除
+@try {
+    [obj removeObserver:self forKeyPath:@"name"];
+} @catch (__unused NSException *e) {}
+// 更好：自己记账「是否已添加」</pre><div class="rel"><strong>关联知识点：</strong><a href="#oc-kvo">用法</a><a href="#oc-kvo-isa">原理</a></div></div></div></article></section>
+<section class="block" id="kvo-more"><h2>5b. KVO 再展开：伪实现 · 对比 · 调试<span class="pill">3 点</span></h2><article class="kp" id="oc-kvo-diy"><div class="hd"><div class="ico">🧱</div><div style="flex:1"><h3>KVO 动态子类伪实现（完整草稿）</h3><div class="usage"><strong>用法场景：</strong>面试可手画的最小闭环。</div><div class="explain"><strong>说明：</strong><p>步骤：拼子类名 → objc_allocateClassPair → 重写 setter / class / dealloc → objc_registerClassPair → object_setClass。</p><p>真实实现还有观察者链表、option 位、自动/手动通知开关、线程与崩溃防护等。</p></div><div class="lab">示例</div><pre>// 教学伪代码（不可当生产库）
+Class MDMakeKVOSubclass(Class base, NSString *key) {
+    NSString *name = [NSString stringWithFormat:@"MDKVONotifying_%s", class_getName(base)];
+    Class sub = objc_getClass(name.UTF8String);
+    if (sub) return sub;
+    sub = objc_allocateClassPair(base, name.UTF8String, 0);
+
+    NSString *cap = [key stringByReplacingCharactersInRange:NSMakeRange(0,1)
+                     withString:[[key substringToIndex:1] uppercaseString]];
+    SEL setter = NSSelectorFromString([NSString stringWithFormat:@"set%@:", cap]);
+    Method m = class_getInstanceMethod(base, setter);
+    IMP orig = method_getImplementation(m);
+    const char *types = method_getTypeEncoding(m);
+
+    IMP newImp = imp_implementationWithBlock(^(id self, id value) {
+        [self willChangeValueForKey:key];
+        ((void(*)(id,SEL,id))orig)(self, setter, value);
+        [self didChangeValueForKey:key];
+    });
+    class_addMethod(sub, setter, newImp, types);
+
+    // 隐藏中间类：
+    class_addMethod(sub, @selector(class),
+        imp_implementationWithBlock(^Class(id self){ return base; }), "#@:");
+
+    objc_registerClassPair(sub);
+    return sub;
+}
+
+void MDAddObserver(id obj, NSString *key) {
+    Class sub = MDMakeKVOSubclass(object_getClass(obj), key);
+    object_setClass(obj, sub);
+}</pre><div class="rel"><strong>关联知识点：</strong><a href="#oc-kvo-isa">原理</a><a href="01-isa-class-metaclass.html#oc-isa">isa</a><a href="03-runtime-api.html#oc-swizzle">与 Swizzle 对比</a></div></div></div></article><article class="kp" id="oc-kvo-vs"><div class="hd"><div class="ico">⚖️</div><div style="flex:1"><h3>KVO vs 通知 vs 委托 vs 回调 Block</h3><div class="usage"><strong>用法场景：</strong>选对解耦工具。</div><div class="explain"><strong>说明：</strong><p>KVO：观察属性变化，一对多，字符串 key，易写错，适合系统控件/模型字段。</p><p>NotificationCenter：事件广播，更自由，也更易泄漏与难追。</p><p>delegate：一对一清晰契约；Block：轻量完成回调。</p><p>Swift 新代码优先 Combine / Observation / async 流。</p></div><div class="lab">示例</div><pre>// 委托
+@protocol LoaderDelegate &lt;NSObject&gt;
+- (void)loaderDidFinish:(NSData *)data;
+@end
+
+// 通知
+[[NSNotificationCenter defaultCenter] postNotificationName:@"UserDidLogin" object:nil];
+
+// KVO
+[user addObserver:self forKeyPath:@"token" options:0 context:NULL];</pre><div class="rel"><strong>关联知识点：</strong><a href="#oc-kvo">KVO</a><a href="04-kvc.html#oc-kvc">KVC</a></div></div></div></article><article class="kp" id="oc-kvo-debug"><div class="hd"><div class="ico">🔎</div><div style="flex:1"><h3>调试：确认是否进了 NSKVONotifying_</h3><div class="usage"><strong>用法场景：</strong>lldb / object_getClass / 方法列表。</div><div class="explain"><strong>说明：</strong><p>若 setter 被你写成直接改 ivar，或属性非 objc 动态，观察会「假死」。Swift 属性要 @objc dynamic。</p></div><div class="lab">示例</div><pre>po object_getClass(person)
+// 期望：NSKVONotifying_Person（已观察时）
+
+// 断点：-[NSObject(NSKeyValueObserving) willChangeValueForKey:]
+// 检查 call stack 是否经过你的 setName:
+
+// Swift:
+// @objc dynamic var name: String</pre><div class="rel"><strong>关联知识点：</strong><a href="#oc-kvo-isa">isa-swizzling</a><a href="06-runloop-engineering.html#oc-bridge">混编</a><a href="#oc-kvo-crash">崩溃</a></div></div></div></article></section>
+</main>
+<script src="../assets/site.js"></script>
+</body></html>
