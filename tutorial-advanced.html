@@ -2,30 +2,32 @@
 <html lang="zh-CN"><head><meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
 <title>iOS 高级教程 · 专题入口 + Swift</title>
+<script>(function(){try{var d=document.documentElement,t=localStorage.getItem('neon-stack-theme');if(t!=='dark'&&t!=='light'){t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}d.setAttribute('data-theme',t);var q=new URLSearchParams(location.search).get('lang'),s=localStorage.getItem('neon-stack-lang'),l=(q==='sw'||q==='oc')?q:(s==='sw'||s==='oc')?s:'oc';d.setAttribute('data-lang',l)}catch(e){}})();</script>
 <link rel="stylesheet" href="assets/site.css"/>
 </head>
 <body class="">
 <button class="fab" id="fab" type="button">目录</button>
 <nav class="side" id="side"><div class="t">目录</div>
-<div class="g">OC 专题</div>
-<a href="topics/01-isa-class-metaclass.html">01 isa / 元类</a>
-<a href="topics/02-msgsend-forwarding.html">02 msgSend</a>
-<a href="topics/03-runtime-api.html">03 Runtime API</a>
-<a href="topics/04-kvc.html">04 KVC</a>
-<a href="topics/05-kvo.html">05 KVO</a>
-<a href="topics/06-runloop-engineering.html">06 RunLoop</a>
-<div class="g">Swift 深水</div>
-<a href="#swa-lang">1. 语言深水</a>
-<a href="#swa-conc">2. 并发深水</a>
-<a href="#swa-swiftui">3. SwiftUI / 互操作</a>
-<a href="#swa-arch">4. 架构 · 测试 · Runtime 交界</a>
+<div class="g" data-lang-nav="oc">OC 专题</div>
+<a data-lang-nav="oc" href="topics/01-isa-class-metaclass.html">01 isa / 元类</a>
+<a data-lang-nav="oc" href="topics/02-msgsend-forwarding.html">02 msgSend</a>
+<a data-lang-nav="oc" href="topics/03-runtime-api.html">03 Runtime API</a>
+<a data-lang-nav="oc" href="runtime-annotated.html">Runtime 注释</a>
+<a data-lang-nav="oc" href="topics/04-kvc.html">04 KVC</a>
+<a data-lang-nav="oc" href="topics/05-kvo.html">05 KVO</a>
+<a data-lang-nav="oc" href="topics/06-runloop-engineering.html">06 RunLoop</a>
+<div class="g" data-lang-nav="sw">Swift 深水</div>
+<a data-lang-nav="sw" href="#swa-lang">1. 语言深水</a>
+<a data-lang-nav="sw" href="#swa-conc">2. 并发深水</a>
+<a data-lang-nav="sw" href="#swa-swiftui">3. SwiftUI / 互操作</a>
+<a data-lang-nav="sw" href="#swa-arch">4. 架构 · 测试 · Runtime 交界</a>
 <a href="index.html">笔记首页</a></nav>
 <main class="main"><header>
 <p class="crumb"><a href="index.html">霓虹栈</a> / 高级教程</p>
 <div class="tag p">iOS Learning · Advanced</div>
 <h1>iOS 高级教程（专题入口 + Swift 深水）</h1>
 <p class="lead">OC Runtime / KVC / KVO 等已拆成专题精读；Swift 语言深水、并发、SwiftUI 与架构仍在本页。</p>
-<div class="banner oc">OC 深水请走右侧/下方<strong>专题</strong>；本页保留 Swift 高级全文，并作为高级总入口。</div>
+<div class="banner oc">上方切换 <strong>Objective-C / Swift</strong>（同分轨刷新）。OC 侧含专题与 <a href="runtime-annotated.html">Runtime 注释</a>。</div>
 <div class="navrow">
 <a class="" href="tutorial-beginner.html">初级教程</a>
 <a class="" href="tutorial-intermediate.html">进阶教程</a>
@@ -34,12 +36,18 @@
 </div>
 </header>
 
-<section class="block" id="oc-hub"><h2>Objective-C 深水 · 专题入口<span class="pill">6 篇</span></h2>
+<div class="langtabs" data-switch="track">
+<a class="on" href="?lang=oc" data-lang="oc">Objective-C</a>
+<a class="sw" href="?lang=sw" data-lang="sw">Swift</a>
+</div>
+<div class="track is-active" id="track-oc">
+<section class="block" id="oc-hub"><h2>Objective-C 深水 · 专题入口<span class="pill">7 项</span></h2>
 <p class="note" style="margin:0 0 12px;color:var(--muted)">原 OC 高级单页过厚，已按主题拆成 topics 专题页（颗粒度对齐 Flutter 的分阶段教程 + 专题精读）。</p>
 <div class="grid">
 <a class="oc" href="topics/01-isa-class-metaclass.html"><span class="badge oc">专题 01</span><br/><strong>isa · 类 / 元类</strong><br/><span class="note">对象布局 / non-pointer isa / ro·rw</span></a>
 <a class="oc" href="topics/02-msgsend-forwarding.html"><span class="badge oc">专题 02</span><br/><strong>msgSend · 缓存 · 转发</strong><br/><span class="note">快慢路径 / NSProxy</span></a>
 <a class="oc" href="topics/03-runtime-api.html"><span class="badge oc">专题 03</span><br/><strong>Runtime API 实战</strong><br/><span class="note">Swizzle / 关联对象 / Category</span></a>
+<a class="oc" href="runtime-annotated.html"><span class="badge oc">注释</span><br/><strong>Runtime API 注释</strong><br/><span class="note">网页可读 · 可跳转 · 对照 runtime.h</span></a>
 <a class="oc" href="topics/04-kvc.html"><span class="badge oc">专题 04</span><br/><strong>KVC 精讲</strong><br/><span class="note">查找顺序 / 集合 / 校验</span></a>
 <a class="oc" href="topics/05-kvo.html"><span class="badge oc">专题 05</span><br/><strong>KVO 精讲</strong><br/><span class="note">isa-swizzling / 伪实现</span></a>
 <a class="oc" href="topics/06-runloop-engineering.html"><span class="badge oc">专题 06</span><br/><strong>RunLoop · 工程</strong><br/><span class="note">性能 / 混编 / 面试收束</span></a>
@@ -55,6 +63,7 @@
 <a href="topics/05-kvo.html#oc-kvo-diy">KVO 伪实现</a>
 </div>
 </section>
+</div>
 <div class="track" id="track-sw">
 <div class="track-label"><span class="chip sw">Swift · 高级</span></div>
 <section class="block" id="swa-lang"><h2>1. 语言深水<span class="pill">6 点</span></h2><article class="kp" id="swa-pw"><div class="hd"><div class="ico">🧰</div><div style="flex:1"><h3>Property Wrapper</h3><div class="usage"><strong>用法场景：</strong>wrappedValue / projectedValue。</div><div class="explain"><strong>说明：</strong><p>@Published @State 同类。</p></div><div class="lab">示例</div><pre>@propertyWrapper struct Clamped {

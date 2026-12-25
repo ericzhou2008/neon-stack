@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+<title>Runtime API 注释 · 霓虹栈</title>
+<script>(function(){try{var t=localStorage.getItem('neon-stack-theme');if(t!=='dark'&&t!=='light'){t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}document.documentElement.setAttribute('data-theme',t)}catch(e){}})();</script>
+<link rel="stylesheet" href="assets/site.css"/>
+
+<style>
+.ref-hero{padding:8px 2px 4px}
+.ref-kicker{font-family:var(--mono);font-size:11px;letter-spacing:.14em;color:var(--muted);margin:0 0 8px}
+.ref-hero h3{margin:0 0 8px;font-size:18px}
+.ref-hero p{margin:0;color:var(--muted);font-size:14px;line-height:1.7}
+.sec-blurb{margin:-4px 0 14px;color:var(--muted);font-size:13.5px}
+.api-card{border-left:3px solid var(--oc)}
+.api-name{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px;margin:0 0 8px}
+.api-name code{font-size:14px;font-weight:700;background:var(--code-bg);color:var(--ink);padding:4px 8px;border-radius:8px}
+.api-sub{font-size:13px;color:var(--muted)}
+.api-card .usage{background:color-mix(in srgb,var(--chip-bg) 55%,transparent);border-radius:8px;padding:8px 10px}
+.api-card .ico{font-size:14px;color:var(--oc);background:transparent;border:1px solid var(--line)}
+.toc-jump{display:flex;flex-wrap:wrap;gap:8px;row-gap:8px;margin:10px 0 0;max-width:min(75%,48rem);box-sizing:border-box}
+.toc-jump a{font-size:12.5px;text-decoration:none;color:var(--chip-ink);background:var(--chip-bg);border:1px solid var(--chip-line);border-radius:999px;padding:6px 10px}
+.toc-jump a:hover{filter:brightness(1.06)}
+@media(max-width:640px){.toc-jump{max-width:100%}}
+</style>
+
+</head>
+<body class="track-oc">
+<button class="fab" id="fab" type="button">目录</button>
+<nav class="side" id="side"><div class="t">目录</div>
+<div class="g">导读</div>
+<a href="#intro">导读 · isa</a>
+<div class="g">章节</div>
+<a href="#types">核心类型</a>
+<a class="sub" href="#method-c3a4">Method</a>
+<a class="sub" href="#ivar-e930">Ivar</a>
+<a class="sub" href="#category-34d2">Category</a>
+<a class="sub" href="#objc_property_t-7b74">objc_property_t</a>
+<a class="sub" href="#struct-23a0">struct objc_method_descr…</a>
+<a class="sub" href="#objc_property_attribute_t-f98d">objc_property_attribute_…</a>
+<a href="#instance">对象级 API</a>
+<a class="sub" href="#object_getclass-ca6f">object_getClass(obj)</a>
+<a class="sub" href="#object_setclass-12f7">object_setClass(obj, cls)</a>
+<a class="sub" href="#object_isclass-42d1">object_isClass(obj)</a>
+<a class="sub" href="#object_getivar-ee45">object_getIvar…</a>
+<a class="sub" href="#object_getinstancevariable-691e">object_getInstanceVariab…</a>
+<a class="sub" href="#object_copy-c9e1">object_copy / object_dis…</a>
+<a href="#get-class">获取 Class</a>
+<a class="sub" href="#objc_getclass-2ae3">objc_getClass(name)</a>
+<a class="sub" href="#objc_lookupclass-3c20">objc_lookUpClass(name)</a>
+<a class="sub" href="#objc_getrequiredclass-e0b8">objc_getRequiredClass(na…</a>
+<a class="sub" href="#objc_getmetaclass-17d3">objc_getMetaClass(name)</a>
+<a class="sub" href="#objc_getclasslist-0d44">objc_getClassList…</a>
+<a class="sub" href="#objc_enumerateclasses-f777">objc_enumerateClasses(...)</a>
+<a href="#class-query">Class 查询</a>
+<a class="sub" href="#class_getname-a0cd">class_getName(cls)</a>
+<a class="sub" href="#class_ismetaclass-459f">class_isMetaClass(cls)</a>
+<a class="sub" href="#class_getsuperclass-100d">class_getSuperclass(cls)</a>
+<a class="sub" href="#class_getinstancesize-15d4">class_getInstanceSize(cls)</a>
+<a class="sub" href="#class_getinstancevariable-d06d">class_getInstanceVariable…</a>
+<a class="sub" href="#class_getinstancemethod-ec79">class_getInstanceMethod…</a>
+<a class="sub" href="#class_getmethodimplementation-d6f2">class_getMethodImplement…</a>
+<a class="sub" href="#class_respondstoselector-0ed8">class_respondsToSelector…</a>
+<a class="sub" href="#class_copymethodlist-817f">class_copyMethodList(cls…</a>
+<a class="sub" href="#class_conformstoprotocol-5258">class_conformsToProtocol…</a>
+<a class="sub" href="#class_getproperty-78ab">class_getProperty…</a>
+<a class="sub" href="#class_getivarlayout-9d2c">class_getIvarLayout…</a>
+<a href="#class-mutate">Class 修改</a>
+<a class="sub" href="#class_addmethod-1450">class_addMethod(cls, nam…</a>
+<a class="sub" href="#class_replacemethod-77ca">class_replaceMethod(cls,…</a>
+<a class="sub" href="#class_addivar-960d">class_addIvar(cls, name,…</a>
+<a class="sub" href="#class_addprotocol-3fac">class_addProtocol…</a>
+<a class="sub" href="#class_setsuperclass-aafe">class_setSuperclass</a>
+<a href="#class-create">动态创建类</a>
+<a class="sub" href="#objc_allocateclasspair-a4b9">objc_allocateClassPair(s…</a>
+<a class="sub" href="#class_createinstance-bccf">class_createInstance…</a>
+<a class="sub" href="#objc_duplicateclass-6bf7">objc_duplicateClass…</a>
+<a href="#method">Method 操作</a>
+<a class="sub" href="#method_getname-4f2a">method_getName…</a>
+<a class="sub" href="#method_getnumberofarguments-54e8">method_getNumberOfArgume…</a>
+<a class="sub" href="#method_setimplementation-824b">method_setImplementation…</a>
+<a class="sub" href="#method_exchangeimplementations-c495">method_exchangeImplement…</a>
+<a href="#ivar-prop">Ivar / Property</a>
+<a class="sub" href="#ivar_getname-c94b">ivar_getName…</a>
+<a class="sub" href="#property_getname-75cb">property_getName…</a>
+<a href="#protocol">Protocol</a>
+<a class="sub" href="#objc_getprotocol-a722">objc_getProtocol…</a>
+<a class="sub" href="#objc_allocateprotocol-08e0">objc_allocateProtocol…</a>
+<a href="#sel">SEL</a>
+<a class="sub" href="#sel_registername-c870">sel_registerName…</a>
+<a href="#assoc">关联对象</a>
+<a class="sub" href="#objc_associationpolicy-643e">objc_AssociationPolicy A…</a>
+<a href="#weak-block">弱引用 / Block→IMP</a>
+<a class="sub" href="#objc_loadweak-d62d">objc_loadWeak…</a>
+<a class="sub" href="#imp_implementationwithblock-613b">imp_implementationWithBl…</a>
+<a href="#forward-image">转发钩子 / 镜像</a>
+<a class="sub" href="#objc_setforwardhandler-2131">objc_setForwardHandler</a>
+<a class="sub" href="#objc_enumerationmutation-5284">objc_enumerationMutation…</a>
+<a class="sub" href="#class_getimagename-9d17">class_getImageName…</a>
+<a class="sub" href="#objc_sethook_getimagename-8ee1">objc_setHook_getImageName…</a>
+<a href="#msgsend-path">isa 与消息路径</a>
+<a class="sub" href="#item-eeed">典型路径： [person setName:@&quot;…</a>
+<a href="#abi-intuition">结构直觉</a>
+<a class="sub" href="#item-764e">教学向（非保证与当前 ABI 一字不差）：</a>
+<div class="g">附录</div>
+<a href="#demo">可运行示意</a>
+<a href="index.html">笔记首页</a></nav>
+<main class="main"><header>
+<p class="crumb"><a href="index.html">霓虹栈</a> / <a href="tutorial-advanced.html?lang=oc">高级 · OC</a> / Runtime 注释</p>
+<div class="tag oc">Objective-C · Annotated Reference</div>
+<h1>Runtime 公开 API 注释</h1>
+<p class="lead">把 <code>runtime.h</code> 里常用接口整理成可跳转的阅读页：用途、场景、举例。右侧目录可直达章节与单条 API。</p>
+<div class="langtabs" data-switch="page">
+<a class="on" href="runtime-annotated.html">注释网页</a>
+<a class="sw" href="runtime-source.html">源码 .c</a>
+</div>
+<div class="banner oc">深水专题：<a href="topics/03-runtime-api.html">Runtime API 实战</a> · <a href="topics/01-isa-class-metaclass.html">isa / 元类</a> · <a href="topics/02-msgsend-forwarding.html">msgSend</a>
+<span style="opacity:.75"> · 原始注释文件 <a href="runtime_annotated.c">.c 源码</a></span></div>
+<div class="navrow">
+<a href="tutorial-beginner.html">初级</a>
+<a href="tutorial-intermediate.html">进阶</a>
+<a href="tutorial-advanced.html?lang=oc">高级 · OC</a>
+<a class="on" href="runtime-annotated.html">Runtime 注释</a>
+<a href="index.html">首页</a>
+</div>
+<div class="toc-jump"><a href="#types">核心类型</a><a href="#instance">对象级 API</a><a href="#get-class">获取 Class</a><a href="#class-query">Class 查询</a><a href="#class-mutate">Class 修改</a><a href="#class-create">动态创建类</a><a href="#method">Method 操作</a><a href="#ivar-prop">Ivar / Property</a><a href="#protocol">Protocol</a><a href="#sel">SEL</a><a href="#assoc">关联对象</a><a href="#weak-block">弱引用 / Block→IMP</a><a href="#forward-image">转发钩子 / 镜像</a><a href="#msgsend-path">isa 与消息路径</a><a href="#abi-intuition">结构直觉</a><a href="#demo">示意</a></div>
+</header>
+
+<section class="block" id="intro">
+<h2>导读</h2>
+<div class="ref-hero">
+  <p class="ref-kicker">OBJC / RUNTIME.H · ANNOTATED</p>
+  <h3>公开 API 中文注释（教学向）</h3>
+  <p>不是可链接实现，而是对照 <code>&lt;objc/runtime.h&gt;</code> 的「用途 / 场景 / 举例」笔记。现代 objc4 已无单一 runtime.c，实现散落在 objc-runtime.mm 等文件中。</p>
+</div>
+<article class="kp" id="isa-name">
+<div class="hd"><div class="ico">🪞</div><div style="flex:1">
+<h3>isa 为什么叫 isa？</h3>
+<div class="explain">
+<p><strong>不是</strong> Instruction Set Architecture 那种缩写，而是英文短语 <em>is a</em>（「是一个」）：对象 <em>is a</em> Person → <code>isa</code> 指向 Person 类对象。</p>
+<p>64 位上常为 non-pointer isa（类指针 + 标志位）。业务请用 <code>object_getClass</code>，不要手解 isa。</p>
+</div>
+<div class="lab">概念布局</div>
+<pre>struct objc_object { isa_t isa; /* 其后才是各 ivar */ };
+// [obj msg] → objc_msgSend → isa → Class → cache / 方法列表 → IMP</pre>
+<div class="rel"><strong>关联跳转：</strong>
+<a href="topics/01-isa-class-metaclass.html#oc-isa">专题 · isa</a>
+<a href="topics/02-msgsend-forwarding.html#oc-msgsend">msgSend</a>
+<a href="#instance">对象级 API</a>
+</div>
+</div></div>
+</article>
+</section>
+<section class="block" id="types">
+<h2>核心类型 <span class="pill">6</span></h2>
+<p class="sec-blurb">不透明句柄：Method / Ivar / Property…</p>
+<article class="kp api-card" id="method-c3a4">
+<div class="hd"><div class="ico">◇</div><div style="flex:1">
+<div class="api-name"><code>Method</code><span class="api-sub">方法的运行时描述句柄（不透明指针）</span></div><div class="usage"><strong>用途</strong> 拿到 SEL、IMP、类型编码；做 swizzle / 动态替换。</div><div class="explain"><strong>哪里用</strong><p>Method Swizzling、AOP 埋点、调试打印方法列表。</p></div><div class="lab">举例</div><pre>  Method m = class_getInstanceMethod([UIViewController class], @selector(viewDidLoad));
+  IMP imp = method_getImplementation(m);</pre>
+<div class="rel"><strong>关联跳转</strong> <a href="topics/03-runtime-api.html">Runtime API 专题</a></div>
+</div></div>
+</article>
+<article class="kp api-card" id="ivar-e930">
+<div class="hd"><div class="ico">◇</div><div style="flex:1">
+<div class="api-name"><code>Ivar</code><span class="api-sub">实例变量描述</span></div><div class="usage"><strong>用途</strong> 名字、类型编码、相对对象起始地址的 offset。</div><div class="explain"><strong>哪里用</strong><p>字典转模型、归档、调试内存布局；一般业务优先用属性访问器/KVC。</p></div><div class="lab">举例</div><pre>  Ivar iv = class_getInstanceVariable([Person class], &quot;_name&quot;);
+  ptrdiff_t off = ivar_getOffset(iv);</pre>
+<div class="rel"><strong>关联跳转</strong> <a href="topics/03-runtime-api.html">Runtime API 专题</a></div>
+</div></div>
+</article>
+<article class="kp api-card" id="category-34d2">
+<div class="hd"><div class="ico">◇</div><div style="flex:1">
+<div class="api-name"><code>Category</code><span class="api-sub">分类描述（公开 API 中较少直接操作 Category 指针）</span></div><div class="usage"><strong>用途</strong> Runtime 内部挂分类方法；业务侧多用 +load / 分类语法，很少拿 Category*。</div>
+<div class="rel"><strong>关联跳转</strong> <a href="topics/03-runtime-api.html">Runtime API 专题</a></div>
+</div></div>
+</article>
+<article class="kp api-card" id="objc_property_t-7b74">
+<div class="hd"><div class="ico">◇</div><div style="flex:1">
+<div class="api-name"><code>objc_property_t</code><span class="api-sub">@property 的运行时描述</span></div><div class="usage"><strong>用途</strong> 属性名、特性串（T@&quot;NSString&quot;,C,N,V_name 等）。</div><div class="explain"><strong>哪里用</strong><p>模型映射、自动归档、调试。</p></div><div class="lab">举例</div><pre>  objc_property_t p = class_getProperty([Person class], &quot;name&quot;);
+  NSLog(@&quot;%s&quot;, property_getAttributes(p));</pre>
+<div class="rel"><strong>关联跳转</strong> <a href="topics/03-runtime-api.html">Runtime API 专题</a></div>
+</div></div>
+</article>
+<article class="kp api-card" id="struct-23a0">
+<div class="hd"><div class="ico">◇</div><div style="flex:1">
+<div class="api-name"><code>struct objc_method_description { SEL name; char *types; }</code></div><div class="usage"><strong>用途</strong> 协议里声明的方法「只有名字+编码，没有 IMP」。</div><div class="explain"><strong>哪里用</strong><p>检查协议是否声明某方法、动态协议构建。</p></div>
+<div class="rel"><strong>关联跳转</strong> <a href="topics/03-runtime-api.html">Runtime API 专题</a></div>
+</div></div>
+</article>
+<article class="kp api-card" id="objc_property_attribute_t-f98d">
+<div class="hd"><div class="ico">◇</div><div style="flex:1">
+<div class="api-name"><code>objc_property_attribute_t { name, value }</code></div><div class="usage"><strong>用途</strong> 拆开属性特性（T=类型, N=nonatomic, C=copy, &amp;=strong, W=weak, V=ivar名…）。</div><div class="explain"><strong>哪里用</strong><p>动态 class_addProperty / 解析 attributes。</p></div>
+<div class="rel"><strong>关联跳转</strong> <a href="topics/03-runtime-api.html">Runtime API 专题</a></div>
+</div></div>
+</article>
+</section><section class="block" id="instance">
+<h2>对象级 API <span class="pill">6</span></h2>
+<p class="sec-blurb">object_getClass / setClass / Ivar 读写</p>
+<article class="kp api-card" id="object_getclass-ca6f">
+<div class="hd"><div class="ico">◇</div><div style="flex:1">
+<div class="api-name"><code>object_getClass(obj)</code></div><div class="usage"><strong>用途</strong> 读对象真实 Class（跟随 isa，处理 tagged / non-pointer isa）。</div><div class="explain"><strong>哪里用</strong><p>KVO 后看真实类是否变成 NSKVONotifying_XXX；与 [obj class] 对比。</p></div><div class="lab">举例</div><pre>  Class real = object_getClass(person);      // 可能是 NSKVONotifying_Person
+  Class reported = [person class];           // 仍可能报 Person（KVO 重写了 +class/-class）</pre>
+<div class="rel"><strong>关联跳转</strong> <a href="topics/01-isa-class-metaclass.html#oc-isa">isa</a><a href="topics/05-kvo.html#oc-kvo-isa">KVO·isa</a></div>
+</div></div>
+</article>
+<article class="kp api-card" id="object_setclass-12f7">
+<div class="hd"><div class="ico">◇</div><div style="flex:1">
+<div class="api-name"><code>object_setClass(obj, cls)</code></div><div class="usage"><strong>用途</strong> 改对象的 isa，指向另一个类（必须布局兼容！）。</div><div class="explain"><strong>哪里用</strong><p>KVO isa-swizzling 内部；某些动态子类黑科技。业务慎用。</p></div><div class="lab">举例</div><pre>  object_setClass(obj, NSClassFromString(@&quot;NSKVONotifying_Person&quot;));</pre>
+<div class="rel"><strong>关联跳转</strong> <a href="topics/01-isa-class-metaclass.html#oc-isa">isa</a><a href="topics/05-kvo.html#oc-kvo-isa">KVO·isa</a></div>
+</div></div>
+</article>
+<article class="kp api-card" id="object_isclass-42d1">
+<div class="hd"><div class="ico">◇</div><div style="flex:1">
+<div class="api-name"><code>object_isClass(obj)</code></div><div class="usage"><strong>用途</strong> 判断 obj 本身是不是类/元类对象（不是实例）。</div><div class="explain"><strong>哪里用</strong><p>通用工具函数里区分「传进来的是实例还是 Class」。</p></div><div class="lab">举例</div><pre>  if (object_isClass(obj)) { /* 当作 Class 处理</pre>
+<div class="rel"><strong>关联跳转</strong> <a href="topics/01-isa-class-metaclass.html#oc-isa">isa</a><a href="topics/05-kvo.html#oc-kvo-isa">KVO·isa</a></div>
+</div></div>
+</article>
+<article class="kp api-card" id="object_getivar-ee45">
+<div class="hd"><div class="ico">◇</div><div style="flex:1">
+<div class="api-name"><code>object_getIvar / object_setIvar / object_setIvarWithStrongDefault</code></div><div class="usage"><strong>用途</strong> 按 Ivar 句柄读写成员；已知 Ivar 时比按名字的 API 快。</div><div class="explain"><strong>哪里用</strong><p>绕过 setter 的底层读写（注意：不触发 KVO；ARC 语义见文档）。</p></div><div class="lab">举例</div><pre>  Ivar iv = class_getInstanceVariable([Person class], &quot;_age&quot;);
+  object_setIvar(p, iv, @(18));
+  id v = object_getIvar(p, iv);</pre>
+<div class="rel"><strong>关联跳转</strong> <a href="topics/01-isa-class-metaclass.html#oc-isa">isa</a><a href="topics/05-kvo.html#oc-kvo-isa">KVO·isa</a></div>
+</div></div>
+</article>
+<article class="kp api-card" id="object_getinstancevariable-691e">
+<div class="hd"><div class="ico">◇</div><div style="flex:1">
+<div class="api-name"><code>object_getInstanceVariable / object_setInstanceVariable*</code></div><div class="usage"><strong>用途</strong> 按 C 字符串名字读写 ivar（内部会先查 Ivar）。</div><div class="explain"><strong>哪里用</strong><p>老代码、脚本式反射；新代码优先 getIvar + 缓存 Ivar。</p></div><div class="tip">💡 ARC 下部分符号不可用（OBJC_ARC_UNAVAILABLE）。</div>
+<div class="rel"><strong>关联跳转</strong> <a href="topics/01-isa-class-metaclass.html#oc-isa">isa</a><a href="topics/05-kvo.html#oc-kvo-isa">KVO·isa</a></div>
+</div></div>
+</article>
+<article class="kp api-card" id="object_copy-c9e1">
+<div class="hd"><div class="ico">◇</div><div style="flex:1">
+<div class="api-name"><code>object_copy / object_dispose</code></div><div class="usage"><strong>用途</strong> 手动拷贝/销毁（MRC 时代）；ARC 下基本不用，且标为 ARC unavailable。</div>
+<div class="rel"><strong>关联跳转</strong> <a href="topics/01-isa-class-metaclass.html#oc-isa">isa</a><a href="topics/05-kvo.html#oc-kvo-isa">KVO·isa</a></div>
+</div></div>
+</article>
+</section><section class="block" id="get-class">
+<h2>获取 Class <span class="pill">6</span></h2>
+<p class="sec-blurb">按名取类、元类、类列表</p>
+<article class="kp api-card" id="objc_getclass-2ae3">
+<div class="hd"><div class="ico">◇</div><div style="flex:1">
+<div class="api-name"><code>objc_getClass(name)</code></div><div class="usage"><strong>用途</strong> 按名字取已注册类；不存在通常返回 nil（实现上可能触发加载回调）。</div><div class="explain"><strong>哪里用</strong><p>字符串类名工厂、插件、路由。</p></div><div class="lab">举例</div><pre>  Class cls = objc_getClass(&quot;Person&quot;);
+  id obj = [[cls alloc] init];</pre>
+<div class="rel"><strong>关联跳转</strong> <a href="topics/01-isa-class-metaclass.html#oc-meta">类与元类</a></div>
+</div></div>
+</article>
+<article class="kp api-card" id="objc_lookupclass-3c20">
+<div class="hd"><div class="ico">◇</div><div style="flex:1">
+<div class="api-name"><code>objc_lookUpClass(name)</code></div><div class="usage"><strong>用途</strong> 只查已加载类，不触发 +initialize / 加载副作用（相对更「安静」）。</div><div class="explain"><strong>哪里用</strong><p>探测类是否存在。</p></div>
+<div class="rel"><strong>关联跳转</strong> <a href="topics/01-isa-class-metaclass.html#oc-meta">类与元类</a></div>
+</div></div>
+</article>
+<article class="kp api-card" id="objc_getrequiredclass-e0b8">
+<div class="hd"><div class="ico">◇</div><div style="flex:1">
+<div class="api-name"><code>objc_getRequiredClass(name)</code></div><div class="usage"><strong>用途</strong> 必须存在，否则直接 abort —— 框架断言用。</div>
+<div class="rel"><strong>关联跳转</strong> <a href="topics/01-isa-class-metaclass.html#oc-meta">类与元类</a></div>
+</div></div>
+</article>
+<article class="kp api-card" id="objc_getmetaclass-17d3">
+<div class="hd"><div class="ico">◇</div><div style="flex:1">
+<div class="api-name"><code>objc_getMetaClass(name)</code></div><div class="usage"><strong>用途</strong> 取元类（存放 + 类方法）。</div><div class="explain"><strong>哪里用</strong><p>给类方法做 swizzle：应操作 meta class。</p></div><div class="lab">举例</div><pre>  Class meta = objc_getMetaClass(&quot;Person&quot;);
+  Method m = class_getClassMethod([Person class], @selector(shared));
+  // 或 class_getInstanceMethod(meta, @selector(shared));</pre>
+<div class="rel"><strong>关联跳转</strong> <a href="topics/01-isa-class-metaclass.html#oc-meta">类与元类</a></div>
+</div></div>
+</article>
+<article class="kp api-card" id="objc_getclasslist-0d44">
+<div class="hd"><div class="ico">◇</div><div style="flex:1">
+<div class="api-name"><code>objc_getClassList / objc_copyClassList</code></div><div class="usage"><strong>用途</strong> 枚举进程内已注册类。</div><div class="explain"><strong>哪里用</strong><p>调试、统计、自动化测试注入；热路径别频繁调用。</p></div><div class="lab">举例</div><pre>  unsigned int n = 0;
+  Class *list = objc_copyClassList(&amp;n);
+  for (unsigned i = 0; i &lt; n; i++) NSLog(@&quot;%s&quot;, class_getName(list[i]));
+  free(list);</pre>
+<div class="rel"><strong>关联跳转</strong> <a href="topics/01-isa-class-metaclass.html#oc-meta">类与元类</a></div>
+</div></div>
+</article>
+<article class="kp api-card" id="objc_enumerateclasses-f777">
+<div class="hd"><div class="ico">◇</div><div style="flex:1">
+<div class="api-name"><code>objc_enumerateClasses(...)</code></div><div class="usage"><strong>用途</strong> 按镜像/名前缀等条件枚举类（较新 API）。</div><div class="explain"><strong>哪里用</strong><p>工具链、大规模扫描。</p></div>
+<div class="rel"><strong>关联跳转</strong> <a href="topics/01-isa-class-metaclass.html#oc-meta">类与元类</a></div>
+</div></div>
+</article>
+</section><section class="block" id="class-query">
+<h2>Class 查询 <span class="pill">12</span></h2>
+<p class="sec-blurb">方法、属性、协议、布局查询</p>
+<article class="kp api-card" id="class_getname-a0cd">
+<div class="hd"><div class="ico">◇</div><div style="flex:1">
+<div class="api-name"><code>class_getName(cls)</code></div><div class="usage"><strong>用途</strong> 类名 C 字符串。</div><div class="lab">举例</div><pre>NSLog(@&quot;%s&quot;, class_getName([self class]));</pre>
+<div class="rel"><strong>关联跳转</strong> <a href="topics/03-runtime-api.html#oc-list">遍历列表</a></div>
+</div></div>
+</article>
+<article class="kp api-card" id="class_ismetaclass-459f">
+<div class="hd"><div class="ico">◇</div><div style="flex:1">
+<div class="api-name"><code>class_isMetaClass(cls)</code></div><div class="usage"><strong>用途</strong> 是否元类。</div><div class="lab">举例</div><pre>class_isMetaClass(object_getClass([Person class])); // YES</pre>
+<div class="rel"><strong>关联跳转</strong> <a href="topics/03-runtime-api.html#oc-list">遍历列表</a></div>
+</div></div>
+</article>
+<article class="kp api-card" id="class_getsuperclass-100d">
+<div class="hd"><div class="ico">◇</div><div style="flex:1">
+<div class="api-name"><code>class_getSuperclass(cls)</code></div><div class="usage"><strong>用途</strong> 父类；根类返回 Nil。</div><div class="explain"><strong>哪里用</strong><p>手动沿继承链查找；理解 [super ...] 与 superclass 链。</p></div>
+<div class="rel"><strong>关联跳转</strong> <a href="topics/03-runtime-api.html#oc-list">遍历列表</a></div>
+</div></div>
+</article>
+<article class="kp api-card" id="class_getinstancesize-15d4">
+<div class="hd"><div class="ico">◇</div><div style="flex:1">
+<div class="api-name"><code>class_getInstanceSize(cls)</code></div><div class="usage"><strong>用途</strong> 实例字节数（含对齐），alloc 按此分配。</div><div class="explain"><strong>哪里用</strong><p>理解为何 Category 不能加 ivar（会改变已编译好的布局/大小约定）。</p></div>
+<div class="rel"><strong>关联跳转</strong> <a href="topics/03-runtime-api.html#oc-list">遍历列表</a></div>
+</div></div>
+</article>
+<article class="kp api-card" id="class_getinstancevariable-d06d">
+<div class="hd"><div class="ico">◇</div><div style="flex:1">
+<div class="api-name"><code>class_getInstanceVariable / class_getClassVariable / class_copyIvarList</code></div><div class="usage"><strong>用途</strong> 查/枚举 ivar（copy* 系列返回的缓冲要 free）。</div><div class="lab">举例</div><pre>  unsigned int c = 0;
+  Ivar *ivars = class_copyIvarList([Person class], &amp;c);
+  free(ivars);</pre>
+<div class="rel"><strong>关联跳转</strong> <a href="topics/03-runtime-api.html#oc-list">遍历列表</a></div>
+</div></div>
+</article>
+<article class="kp api-card" id="class_getinstancemethod-ec79">
+<div class="hd"><div class="ico">◇</div><div style="flex:1">
+<div class="api-name"><code>class_getInstanceMethod / class_getClassMethod</code></div><div class="usage"><strong>用途</strong> 沿继承链找 Method（含父类实现）。</div><div class="explain"><strong>哪里用</strong><p>swizzle 前取 Method；注意「找到的可能是父类的 Method」。</p></div><div class="lab">举例</div><pre>  Method m = class_getInstanceMethod([MyVC class], @selector(viewDidLoad));</pre>
+<div class="rel"><strong>关联跳转</strong> <a href="topics/03-runtime-api.html#oc-list">遍历列表</a></div>
+</div></div>
+</article>
+<article class="kp api-card" id="class_getmethodimplementation-d6f2">
+<div class="hd"><div class="ico">◇</div><div style="flex:1">
+<div class="api-name"><code>class_getMethodImplementation / class_getMethodImplementation_stret</code></div><div class="usage"><strong>用途</strong> 直接拿 IMP（可能是 _objc_msgForward 转发入口）。</div><div class="explain"><strong>哪里用</strong><p>性能敏感的反复调用、确认是否进入转发。</p></div>
+<div class="rel"><strong>关联跳转</strong> <a href="topics/03-runtime-api.html#oc-list">遍历列表</a></div>
+</div></div>
+</article>
+<article class="kp api-card" id="class_respondstoselector-0ed8">
+<div class="hd"><div class="ico">◇</div><div style="flex:1">
+<div class="api-name"><code>class_respondsToSelector(cls, sel)</code></div><div class="usage"><strong>用途</strong> 类是否能响应（查方法列表，不等同于实例转发后「最终能处理」的全部情况）。</div>
+<div class="rel"><strong>关联跳转</strong> <a href="topics/03-runtime-api.html#oc-list">遍历列表</a></div>
+</div></div>
+</article>
+<article class="kp api-card" id="class_copymethodlist-817f">
+<div class="hd"><div class="ico">◇</div><div style="flex:1">
+<div class="api-name"><code>class_copyMethodList(cls, &amp;count)</code></div><div class="usage"><strong>用途</strong> 只拷贝「本类」方法，不含父类！</div><div class="explain"><strong>哪里用</strong><p>打印本类方法、与父类对比。</p></div><div class="lab">举例</div><pre>见笔记 topics / tutorial-advanced #oc-list</pre>
+<div class="rel"><strong>关联跳转</strong> <a href="topics/03-runtime-api.html#oc-list">遍历列表</a></div>
+</div></div>
+</article>
+<article class="kp api-card" id="class_conformstoprotocol-5258">
+<div class="hd"><div class="ico">◇</div><div style="flex:1">
+<div class="api-name"><code>class_conformsToProtocol / class_copyProtocolList</code></div><div class="usage"><strong>用途</strong> 协议遵循关系。</div>
+<div class="rel"><strong>关联跳转</strong> <a href="topics/03-runtime-api.html#oc-list">遍历列表</a></div>
+</div></div>
+</article>
+<article class="kp api-card" id="class_getproperty-78ab">
+<div class="hd"><div class="ico">◇</div><div style="flex:1">
+<div class="api-name"><code>class_getProperty / class_copyPropertyList</code></div><div class="usage"><strong>用途</strong> 属性反射（同样主要是本类声明的）。</div>
+<div class="rel"><strong>关联跳转</strong> <a href="topics/03-runtime-api.html#oc-list">遍历列表</a></div>
+</div></div>
+</article>
+<article class="kp api-card" id="class_getivarlayout-9d2c">
+<div class="hd"><div class="ico">◇</div><div style="flex:1">
+<div class="api-name"><code>class_getIvarLayout / class_getWeakIvarLayout</code></div><div class="usage"><strong>用途</strong> GC/ARC 相关的强/弱 ivar 位图布局（底层，业务极少直接用）。</div>
+<div class="rel"><strong>关联跳转</strong> <a href="topics/03-runtime-api.html#oc-list">遍历列表</a></div>
+</div></div>
+</article>
+</section><section class="block" id="class-mutate">
+<h2>Class 修改 <span class="pill">5</span></h2>
+<p class="sec-blurb">动态加方法 / 属性 / 协议</p>
+<article class="kp api-card" id="class_addmethod-1450">
+<div class="hd"><div class="ico">◇</div><div style="flex:1">
+<div class="api-name"><code>class_addMethod(cls, name, imp, types)</code></div><div class="usage"><strong>用途</strong> 本类没有该 SEL 时添加；已有则失败返回 NO。</div><div class="explain"><strong>哪里用</strong><p>swizzle 标准模板（先 add 再 replace，处理「方法在父类」的情况）。</p></div><div class="lab">举例</div><pre>  class_addMethod(cls, @selector(foo), (IMP)myFoo, &quot;v@:&quot;);</pre>
+<div class="rel"><strong>关联跳转</strong> <a href="topics/03-runtime-api.html#oc-swizzle">Swizzle</a></div>
+</div></div>
+</article>
+<article class="kp api-card" id="class_replacemethod-77ca">
+<div class="hd"><div class="ico">◇</div><div style="flex:1">
+<div class="api-name"><code>class_replaceMethod(cls, name, imp, types)</code></div><div class="usage"><strong>用途</strong> 有则换 IMP，无则等价 addMethod。</div><div class="explain"><strong>哪里用</strong><p>强制挂上实现。</p></div>
+<div class="rel"><strong>关联跳转</strong> <a href="topics/03-runtime-api.html#oc-swizzle">Swizzle</a></div>
+</div></div>
+</article>
+<article class="kp api-card" id="class_addivar-960d">
+<div class="hd"><div class="ico">◇</div><div style="flex:1">
+<div class="api-name"><code>class_addIvar(cls, name, size, alignment, types)</code></div><div class="usage"><strong>用途</strong> 仅能在 objc_allocateClassPair 之后、objc_registerClassPair 之前调用。</div><div class="explain"><strong>哪里用</strong><p>完全动态创建的类；已存在的类（含 Category）不能加 ivar。</p></div>
+<div class="rel"><strong>关联跳转</strong> <a href="topics/03-runtime-api.html#oc-swizzle">Swizzle</a></div>
+</div></div>
+</article>
+<article class="kp api-card" id="class_addprotocol-3fac">
+<div class="hd"><div class="ico">◇</div><div style="flex:1">
+<div class="api-name"><code>class_addProtocol / class_addProperty / class_replaceProperty</code></div><div class="usage"><strong>用途</strong> 运行时给类挂协议或属性元数据（属性仍通常要自己提供 getter/setter）。</div>
+<div class="rel"><strong>关联跳转</strong> <a href="topics/03-runtime-api.html#oc-swizzle">Swizzle</a></div>
+</div></div>
+</article>
+<article class="kp api-card" id="class_setsuperclass-aafe">
+<div class="hd"><div class="ico">◇</div><div style="flex:1">
+<div class="api-name"><code>class_setSuperclass</code><span class="api-sub">已废弃/危险，不要在生产使用</span></div>
+<div class="rel"><strong>关联跳转</strong> <a href="topics/03-runtime-api.html#oc-swizzle">Swizzle</a></div>
+</div></div>
+</article>
+</section><section class="block" id="class-create">
+<h2>动态创建类 <span class="pill">3</span></h2>
+<p class="sec-blurb">allocate / register / dispose</p>
+<article class="kp api-card" id="objc_allocateclasspair-a4b9">
+<div class="hd"><div class="ico">◇</div><div style="flex:1">
+<div class="api-name"><code>objc_allocateClassPair(super, name, extraBytes) objc_registerClassPair(cls) objc_disposeClassPair(cls)</code></div><div class="usage"><strong>用途</strong> 运行时造子类：allocate → addMethod/addIvar/addProtocol → register。</div><div class="explain"><strong>哪里用</strong><p>KVO 原理同类手法；JSPatch/热修思想实验；教学 Demo。</p></div><div class="lab">举例</div><pre>  Class sub = objc_allocateClassPair([NSObject class], &quot;DynPerson&quot;, 0);
+  class_addMethod(sub, @selector(hello), (IMP)dyn_hello, &quot;v@:&quot;);
+  objc_registerClassPair(sub);
+  id o = [sub new];
+  [o hello];</pre>
+<div class="rel"><strong>关联跳转</strong> <a href="topics/05-kvo.html#oc-kvo-diy">KVO 伪实现</a></div>
+</div></div>
+</article>
+<article class="kp api-card" id="class_createinstance-bccf">
+<div class="hd"><div class="ico">◇</div><div style="flex:1">
+<div class="api-name"><code>class_createInstance / objc_constructInstance / objc_destructInstance</code></div><div class="usage"><strong>用途</strong> 更底层的实例构造/析构（通常用 [[Cls alloc] init]）。</div>
+<div class="rel"><strong>关联跳转</strong> <a href="topics/05-kvo.html#oc-kvo-diy">KVO 伪实现</a></div>
+</div></div>
+</article>
+<article class="kp api-card" id="objc_duplicateclass-6bf7">
+<div class="hd"><div class="ico">◇</div><div style="flex:1">
+<div class="api-name"><code>objc_duplicateClass / objc_getFutureClass</code></div><div class="usage"><strong>用途</strong> 复制类、占位未来类（框架/桥接场景，业务少见）。</div>
+<div class="rel"><strong>关联跳转</strong> <a href="topics/05-kvo.html#oc-kvo-diy">KVO 伪实现</a></div>
+</div></div>
+</article>
+</section><section class="block" id="method">
+<h2>Method 操作 <span class="pill">4</span></h2>
+<p class="sec-blurb">IMP 读写与 exchange</p>
+<article class="kp api-card" id="method_getname-4f2a">
+<div class="hd"><div class="ico">◇</div><div style="flex:1">
+<div class="api-name"><code>method_getName / method_getImplementation / method_getTypeEncoding</code></div><div class="usage"><strong>用途</strong> SEL / IMP / 编码串（如 &quot;v@:@&quot;）。</div><div class="lab">举例</div><pre>  SEL s = method_getName(m);
+  const char *t = method_getTypeEncoding(m);</pre>
+<div class="rel"><strong>关联跳转</strong> <a href="topics/03-runtime-api.html#oc-swizzle">Swizzle</a><a href="topics/02-msgsend-forwarding.html">msgSend</a></div>
+</div></div>
+</article>
+<article class="kp api-card" id="method_getnumberofarguments-54e8">
+<div class="hd"><div class="ico">◇</div><div style="flex:1">
+<div class="api-name"><code>method_getNumberOfArguments / method_copyReturnType / method_copyArgumentType method_getReturnType / method_getArgumentType / method_getDescription</code></div><div class="usage"><strong>用途</strong> 解析签名；动态调用、NSInvocation 辅助。</div><div class="tip">💡 copy* 返回的 C 字符串要 free。</div>
+<div class="rel"><strong>关联跳转</strong> <a href="topics/03-runtime-api.html#oc-swizzle">Swizzle</a><a href="topics/02-msgsend-forwarding.html">msgSend</a></div>
+</div></div>
+</article>
+<article class="kp api-card" id="method_setimplementation-824b">
+<div class="hd"><div class="ico">◇</div><div style="flex:1">
+<div class="api-name"><code>method_setImplementation(m, imp)</code></div><div class="usage"><strong>用途</strong> 直接改 Method 的 IMP，返回旧 IMP。</div><div class="explain"><strong>哪里用</strong><p>Hook；记得处理缓存失效问题（Runtime 一般会处理）。</p></div>
+<div class="rel"><strong>关联跳转</strong> <a href="topics/03-runtime-api.html#oc-swizzle">Swizzle</a><a href="topics/02-msgsend-forwarding.html">msgSend</a></div>
+</div></div>
+</article>
+<article class="kp api-card" id="method_exchangeimplementations-c495">
+<div class="hd"><div class="ico">◇</div><div style="flex:1">
+<div class="api-name"><code>method_exchangeImplementations(m1, m2)</code></div><div class="usage"><strong>用途</strong> 交换两个 Method 的 IMP —— Swizzle 最常见写法。</div><div class="explain"><strong>哪里用</strong><p>+load + dispatch_once 里交换。</p></div><div class="lab">举例</div><pre>  method_exchangeImplementations(
+   class_getInstanceMethod(cls, @selector(viewDidAppear:)),
+   class_getInstanceMethod(cls, @selector(md_viewDidAppear:)));
+  // 交换后 [self md_viewDidAppear:] 实际进原实现</pre>
+<div class="rel"><strong>关联跳转</strong> <a href="topics/03-runtime-api.html#oc-swizzle">Swizzle</a><a href="topics/02-msgsend-forwarding.html">msgSend</a></div>
+</div></div>
+</article>
+</section><section class="block" id="ivar-prop">
+<h2>Ivar / Property <span class="pill">2</span></h2>
+<p class="sec-blurb">偏移、类型编码、属性特性</p>
+<article class="kp api-card" id="ivar_getname-c94b">
+<div class="hd"><div class="ico">◇</div><div style="flex:1">
+<div class="api-name"><code>ivar_getName / ivar_getTypeEncoding / ivar_getOffset</code></div><div class="usage"><strong>用途</strong> 成员名、类型、字节偏移（自己算指针时用；对象内布局敏感）。</div>
+<div class="rel"><strong>关联跳转</strong> <a href="topics/04-kvc.html">KVC</a></div>
+</div></div>
+</article>
+<article class="kp api-card" id="property_getname-75cb">
+<div class="hd"><div class="ico">◇</div><div style="flex:1">
+<div class="api-name"><code>property_getName / property_getAttributes property_copyAttributeList / property_copyAttributeValue</code></div><div class="usage"><strong>用途</strong> 解析 @property；attributes 例：T@&quot;NSString&quot;,C,N,V_name</div><div class="lab">举例</div><pre>  NSLog(@&quot;%s&quot;, property_getAttributes(class_getProperty(cls, &quot;name&quot;)));</pre>
+<div class="rel"><strong>关联跳转</strong> <a href="topics/04-kvc.html">KVC</a></div>
+</div></div>
+</article>
+</section><section class="block" id="protocol">
+<h2>Protocol <span class="pill">2</span></h2>
+<p class="sec-blurb">协议反射与动态构建</p>
+<article class="kp api-card" id="objc_getprotocol-a722">
+<div class="hd"><div class="ico">◇</div><div style="flex:1">
+<div class="api-name"><code>objc_getProtocol / objc_copyProtocolList protocol_getName / protocol_isEqual / protocol_conformsToProtocol protocol_getMethodDescription / protocol_copyMethodDescriptionList protocol_getProperty / protocol_copyPropertyList(2) / protocol_copyProtocolList</code></div><div class="usage"><strong>用途</strong> 协议反射与动态构建协议。</div><div class="explain"><strong>哪里用</strong><p>检查可选方法、模块化接口发现。</p></div>
+
+</div></div>
+</article>
+<article class="kp api-card" id="objc_allocateprotocol-08e0">
+<div class="hd"><div class="ico">◇</div><div style="flex:1">
+<div class="api-name"><code>objc_allocateProtocol / objc_registerProtocol protocol_addMethodDescription / protocol_addProtocol / protocol_addProperty</code></div><div class="usage"><strong>用途</strong> 运行时创建协议（先 allocate，填充，再 register；之后不可改）。</div>
+
+</div></div>
+</article>
+</section><section class="block" id="sel">
+<h2>SEL <span class="pill">1</span></h2>
+<p class="sec-blurb">字符串与选择子互转</p>
+<article class="kp api-card" id="sel_registername-c870">
+<div class="hd"><div class="ico">◇</div><div style="flex:1">
+<div class="api-name"><code>sel_registerName / sel_getName / sel_isEqual 等（部分在 objc.h）</code></div><div class="usage"><strong>用途</strong> 字符串 ↔ SEL；SEL 在进程内对同名唯一。</div><div class="lab">举例</div><pre>  SEL sel = sel_registerName(&quot;setName:&quot;);
+  BOOL eq = sel_isEqual(sel, @selector(setName:));</pre>
+<div class="rel"><strong>关联跳转</strong> <a href="topics/02-msgsend-forwarding.html#oc-msgsend">msgSend</a></div>
+</div></div>
+</article>
+</section><section class="block" id="assoc">
+<h2>关联对象 <span class="pill">1</span></h2>
+<p class="sec-blurb">Category 伪属性侧表</p>
+<article class="kp api-card" id="objc_associationpolicy-643e">
+<div class="hd"><div class="ico">◇</div><div style="flex:1">
+<div class="api-name"><code>objc_AssociationPolicy ASSIGN / RETAIN_NONATOMIC / COPY_NONATOMIC / RETAIN / COPY</code></div><div class="usage"><strong>用途</strong> 侧表存储策略，模拟 Category「属性」。 objc_setAssociatedObject(obj, key, value, policy) objc_getAssociatedObject(obj, key) objc_removeAssociatedObjects(obj)  // 清空该对象全部关联，慎用</div><div class="explain"><strong>哪里用</strong><p>Category 伪属性、临时绑定上下文、挂观察者辅助数据。</p></div><div class="lab">举例</div><pre>  static const void *kKey = &amp;kKey;
+  objc_setAssociatedObject(view, kKey, @&quot;header&quot;, OBJC_ASSOCIATION_COPY_NONATOMIC);
+  NSString *v = objc_getAssociatedObject(view, kKey);</pre>
+<div class="rel"><strong>关联跳转</strong> <a href="topics/03-runtime-api.html#oc-assoc">关联对象</a></div>
+</div></div>
+</article>
+</section><section class="block" id="weak-block">
+<h2>弱引用 / Block→IMP <span class="pill">2</span></h2>
+<p class="sec-blurb">objc_loadWeak · imp_implementationWithBlock</p>
+<article class="kp api-card" id="objc_loadweak-d62d">
+<div class="hd"><div class="ico">◇</div><div style="flex:1">
+<div class="api-name"><code>objc_loadWeak / objc_storeWeak</code></div><div class="usage"><strong>用途</strong> __weak 的底层读写（编译器生成调用）；业务几乎不直接写。</div>
+
+</div></div>
+</article>
+<article class="kp api-card" id="imp_implementationwithblock-613b">
+<div class="hd"><div class="ico">◇</div><div style="flex:1">
+<div class="api-name"><code>imp_implementationWithBlock / imp_getBlock / imp_removeBlock</code></div><div class="usage"><strong>用途</strong> 把 block 变成 IMP，再 class_addMethod。</div><div class="explain"><strong>哪里用</strong><p>动态方法、消息转发里临时补实现。</p></div><div class="lab">举例</div><pre>  IMP imp = imp_implementationWithBlock(^(id self, NSString *n){ NSLog(@&quot;%@&quot;, n); });
+  class_addMethod(cls, @selector(setName:), imp, &quot;v@:@&quot;);</pre>
+
+</div></div>
+</article>
+</section><section class="block" id="forward-image">
+<h2>转发钩子 / 镜像 <span class="pill">4</span></h2>
+<p class="sec-blurb">Forward · Image · Hook</p>
+<article class="kp api-card" id="objc_setforwardhandler-2131">
+<div class="hd"><div class="ico">◇</div><div style="flex:1">
+<div class="api-name"><code>objc_setForwardHandler</code></div><div class="usage"><strong>用途</strong> 自定义 _objc_msgForward 行为（极底层）。</div>
+<div class="rel"><strong>关联跳转</strong> <a href="topics/02-msgsend-forwarding.html#oc-forward">转发</a></div>
+</div></div>
+</article>
+<article class="kp api-card" id="objc_enumerationmutation-5284">
+<div class="hd"><div class="ico">◇</div><div style="flex:1">
+<div class="api-name"><code>objc_enumerationMutation / objc_setEnumerationMutationHandler</code></div><div class="usage"><strong>用途</strong> fast enumeration 时集合被变会崩；可设 handler。</div>
+<div class="rel"><strong>关联跳转</strong> <a href="topics/02-msgsend-forwarding.html#oc-forward">转发</a></div>
+</div></div>
+</article>
+<article class="kp api-card" id="class_getimagename-9d17">
+<div class="hd"><div class="ico">◇</div><div style="flex:1">
+<div class="api-name"><code>class_getImageName / objc_copyImageNames / objc_copyClassNamesForImage</code></div><div class="usage"><strong>用途</strong> 类属于哪个 dylib/镜像；插件、排查重复符号。</div>
+<div class="rel"><strong>关联跳转</strong> <a href="topics/02-msgsend-forwarding.html#oc-forward">转发</a></div>
+</div></div>
+</article>
+<article class="kp api-card" id="objc_sethook_getimagename-8ee1">
+<div class="hd"><div class="ico">◇</div><div style="flex:1">
+<div class="api-name"><code>objc_setHook_getImageName / objc_setHook_getClass / objc_addLoadImageFunc</code></div><div class="usage"><strong>用途</strong> Runtime hook（调试/工具）；应用层谨慎。</div>
+<div class="rel"><strong>关联跳转</strong> <a href="topics/02-msgsend-forwarding.html#oc-forward">转发</a></div>
+</div></div>
+</article>
+</section><section class="block" id="msgsend-path">
+<h2>isa 与消息路径 <span class="pill">1</span></h2>
+<p class="sec-blurb">从 isa 到 IMP 的串联</p>
+<article class="kp api-card" id="item-eeed">
+<div class="hd"><div class="ico">◇</div><div style="flex:1">
+<div class="api-name"><code>典型路径： [person setName:@&quot;Ada&quot;] → objc_msgSend(person, @selector(setName:), @&quot;Ada&quot;) → 从 person 的 isa 得到 Class → 查 cache → 未命中则 lookUpImpOrForward（本类方法列表→父类…） → 找到则写入 cache 并跳 IMP；否则进入转发： resolveInstanceMethod: → forwardingTargetForSelector: → methodSignature/forwardInvocation:</code></div><div class="lab">说明</div><pre>相关公开入口多在 &lt;objc/message.h&gt;：objc_msgSend / objc_msgSendSuper 等。</pre>
+<div class="rel"><strong>关联跳转</strong> <a href="topics/02-msgsend-forwarding.html#oc-msgsend">msgSend</a><a href="topics/01-isa-class-metaclass.html#oc-isa">isa</a></div>
+</div></div>
+</article>
+</section><section class="block" id="abi-intuition">
+<h2>结构直觉 <span class="pill">1</span></h2>
+<p class="sec-blurb">object / class / ro / rw</p>
+<article class="kp api-card" id="item-764e">
+<div class="hd"><div class="ico">◇</div><div style="flex:1">
+<div class="api-name"><code>教学向（非保证与当前 ABI 一字不差）：</code></div><div class="lab">说明</div><pre>objc_object { isa_t isa; }
+objc_class  {
+  Class isa;           // 类的 isa → 元类
+  Class superclass;
+  cache_t cache;       // SEL→IMP 热点缓存
+  class_data_bits_t bits; // 指向 class_rw_t …
+}
+class_ro_t：编译期只读（方法列表初值、ivar 布局、属性、协议…）
+class_rw_t：运行期可写（分类方法合并、后挂信息…）
+
+这解释了：
+- 为何能 Category 加方法（进 rw）却不能加 ivar（布局在 ro / 已分配对象）
+- 为何 KVO 要新建子类并 object_setClass（改 isa）</pre>
+<div class="rel"><strong>关联跳转</strong> <a href="topics/01-isa-class-metaclass.html#oc-ro-rw">ro/rw</a><a href="topics/05-kvo.html#oc-kvo-isa">KVO</a></div>
+</div></div>
+</article>
+</section><section class="block" id="demo">
+<h2>附录 · 最小可运行示意</h2>
+<article class="kp api-card" id="demo-code">
+<div class="hd"><div class="ico">🧪</div><div style="flex:1">
+<div class="api-name"><code>demo()</code><span class="api-sub">请放进 App 试跑，勿直接编译注释文件</span></div>
+<div class="lab">示例</div>
+<pre>#import &lt;Foundation/Foundation.h&gt;
+#import &lt;objc/runtime.h&gt;
+
+@interface Person : NSObject
+@property (nonatomic, copy) NSString *name;
+@end
+@implementation Person
+@end
+
+static void demo(void) {
+    Person *p = [Person new];
+    NSLog(@&quot;class=%@ real=%@&quot;, [p class], object_getClass(p));
+
+    unsigned int n = 0;
+    objc_property_t *props = class_copyPropertyList([Person class], &amp;n);
+    for (unsigned i = 0; i &lt; n; i++) {
+        NSLog(@&quot;prop %s attrs=%s&quot;, property_getName(props[i]), property_getAttributes(props[i]));
+    }
+    free(props);
+
+    static const void *k = &amp;k;
+    objc_setAssociatedObject(p, k, @&quot;tag&quot;, OBJC_ASSOCIATION_COPY_NONATOMIC);
+    NSLog(@&quot;assoc=%@&quot;, objc_getAssociatedObject(p, k));
+}</pre>
+<div class="rel"><strong>关联跳转</strong>
+<a href="#instance">对象级 API</a>
+<a href="#assoc">关联对象</a>
+<a href="topics/03-runtime-api.html">Runtime 专题</a>
+</div>
+</div></div>
+</article>
+</section>
+</main>
+<script src="assets/site.js"></script>
+</body></html>

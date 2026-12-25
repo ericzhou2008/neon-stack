@@ -2,29 +2,30 @@
 <html lang="zh-CN"><head><meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
 <title>iOS 初级教程 · OC / Swift</title>
+<script>(function(){try{var d=document.documentElement,t=localStorage.getItem('neon-stack-theme');if(t!=='dark'&&t!=='light'){t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}d.setAttribute('data-theme',t);var q=new URLSearchParams(location.search).get('lang'),s=localStorage.getItem('neon-stack-lang'),l=(q==='sw'||q==='oc')?q:(s==='sw'||s==='oc')?s:'oc';d.setAttribute('data-lang',l)}catch(e){}})();</script>
 <link rel="stylesheet" href="assets/site.css"/>
 </head>
 <body class="">
 <button class="fab" id="fab" type="button">目录</button>
 <nav class="side" id="side"><div class="t">目录</div>
 <div class="g">跳转</div>
-<a href="#track-oc">🍊 Objective-C</a>
-<a href="#track-sw">🐦 Swift</a>
-<div class="g">OC 章节</div>
-<a href="#intro">0. 入门图景</a>
-<a href="#syntax">1. 语法与类型</a>
-<a href="#oop">2. 面向对象</a>
-<a href="#mem">3. 内存与 ARC</a>
-<a href="#ui">4. UIKit</a>
-<a href="#block">5. Block</a>
-<a href="#net">6. 网络与持久化</a>
-<div class="g">Swift 章节</div>
-<a href="#swb-base">0. 语法底座</a>
-<a href="#swb-opt">1. Optional 精讲</a>
-<a href="#swb-oop">2. 类型系统</a>
-<a href="#swb-err">3. 错误处理</a>
-<a href="#swb-async-lite">3b. 闭包与异步入门</a>
-<a href="#swb-ui">4. UIKit with Swift</a>
+<a href="?lang=oc" data-lang-nav="oc">🍊 Objective-C</a>
+<a href="?lang=sw" data-lang-nav="sw">🐦 Swift</a>
+<div class="g" data-lang-nav="oc">OC 章节</div>
+<a data-lang-nav="oc" href="#intro">0. 入门图景</a>
+<a data-lang-nav="oc" href="#syntax">1. 语法与类型</a>
+<a data-lang-nav="oc" href="#oop">2. 面向对象</a>
+<a data-lang-nav="oc" href="#mem">3. 内存与 ARC</a>
+<a data-lang-nav="oc" href="#ui">4. UIKit</a>
+<a data-lang-nav="oc" href="#block">5. Block</a>
+<a data-lang-nav="oc" href="#net">6. 网络与持久化</a>
+<div class="g" data-lang-nav="sw">Swift 章节</div>
+<a data-lang-nav="sw" href="#swb-base">0. 语法底座</a>
+<a data-lang-nav="sw" href="#swb-opt">1. Optional 精讲</a>
+<a data-lang-nav="sw" href="#swb-oop">2. 类型系统</a>
+<a data-lang-nav="sw" href="#swb-err">3. 错误处理</a>
+<a data-lang-nav="sw" href="#swb-async-lite">3b. 闭包与异步入门</a>
+<a data-lang-nav="sw" href="#swb-ui">4. UIKit with Swift</a>
 <a href="index.html">笔记首页</a></nav>
 <main class="main"><header>
 <p class="crumb"><a href="index.html">霓虹栈</a> / 初级教程</p>
@@ -40,11 +41,11 @@
 </div>
 </header>
 
-<div class="langtabs">
-<a class="on" href="#track-oc">Objective-C</a>
-<a class="sw" href="#track-sw">Swift</a>
+<div class="langtabs" data-switch="track">
+<a class="on" href="?lang=oc" data-lang="oc">Objective-C</a>
+<a class="sw" href="?lang=sw" data-lang="sw">Swift</a>
 </div>
-<div class="track" id="track-oc">
+<div class="track is-active" id="track-oc">
 <div class="track-label"><span class="chip oc">Objective-C · 初级</span></div>
 <section class="block" id="intro"><h2>0. 入门图景<span class="pill">4 点</span></h2><article class="kp" id="ocb-place"><div class="hd"><div class="ico">📱</div><div style="flex:1"><h3>OC 在 iOS 中的位置</h3><div class="usage"><strong>用法场景：</strong>系统框架、老工程、Runtime 仍大量是 OC；Swift 混编日常。</div><div class="explain"><strong>说明：</strong><p>Objective-C = C + 动态消息。学语法是为了读系统头文件，并为高级 Runtime/KVC/KVO 打底。</p><p>Flutter 工程师回流：把「消息」想成动态版 method channel 查找。</p></div><div class="lab">示例</div><pre>#import &lt;Foundation/Foundation.h&gt;
 int main(int argc, const char * argv[]) {

@@ -2,6 +2,7 @@
 <html lang="zh-CN"><head><meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
 <title>专题 · Runtime API 实战</title>
+<script>(function(){try{var t=localStorage.getItem('neon-stack-theme');if(t!=='dark'&&t!=='light'){t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}document.documentElement.setAttribute('data-theme',t)}catch(e){}})();</script>
 <link rel="stylesheet" href="../assets/site.css"/>
 </head>
 <body class="track-oc">
@@ -27,8 +28,8 @@
 <p class="crumb"><a href="../index.html">霓虹栈</a> / <a href="../tutorial-advanced.html">高级</a> / Runtime API 实战</p>
 <div class="tag oc">Objective-C · Deep Dive</div>
 <h1>Runtime API 实战</h1>
-<p class="lead">Swizzle、关联对象、+load/+initialize、Category、方法/属性遍历；对照 runtime_annotated.c。</p>
-<div class="banner oc">对照阅读：<a href="../runtime_annotated.c">runtime_annotated.c</a>（公开 API 中文注释版）。</div>
+<p class="lead">Swizzle、关联对象、+load/+initialize、Category、方法/属性遍历；对照 <a href="../runtime-annotated.html">Runtime API 注释页</a>。</p>
+<div class="banner oc">对照阅读：<a href="../runtime-annotated.html">Runtime API 注释页</a>（公开 API 中文注释，可跳转）。亦可查看 <a href="../runtime_annotated.c">.c 源文件</a>。</div>
 <div class="navrow">
 <a class="" href="../tutorial-beginner.html">初级教程</a>
 <a class="" href="../tutorial-intermediate.html">进阶教程</a>
@@ -37,7 +38,7 @@
 </div>
 </header>
 <section class="block" id="runtime-api"><h2>3. Runtime API 实战（加厚）<span class="pill">5 点</span></h2>
-<p class="lead" style="margin:0 0 12px">公开 API 逐条注释（用途 / 场景 / 举例）见同目录教学文件 <code>runtime_annotated.c</code>（对照系统头文件 <code>&lt;objc/runtime.h&gt;</code>；现代 objc4 实现不在单一 runtime.c）。</p><article class="kp" id="oc-swizzle"><div class="hd"><div class="ico">🧭</div><div style="flex:1"><h3>Method Swizzling 正确姿势</h3><div class="usage"><strong>用法场景：</strong>交换 IMP；用于埋点、Hook 生命周期。</div><div class="explain"><strong>说明：</strong><p>在 +load 里 dispatch_once 做一次。先 class_addMethod 再 exchange，可处理父类实现、子类未重写的情况。</p><p>务必调用原始实现（交换后的「对方」），否则系统链路断掉。注意与 Category、多库同时 swizzle 的冲突。</p></div><div class="lab">示例</div><pre>#import &lt;objc/runtime.h&gt;
+<p class="lead" style="margin:0 0 12px">公开 API 逐条注释（用途 / 场景 / 举例）见 <a href="../runtime-annotated.html">Runtime API 注释页</a>（对照系统头文件 <code>&lt;objc/runtime.h&gt;</code>；现代 objc4 实现不在单一 runtime.c）。</p><article class="kp" id="oc-swizzle"><div class="hd"><div class="ico">🧭</div><div style="flex:1"><h3>Method Swizzling 正确姿势</h3><div class="usage"><strong>用法场景：</strong>交换 IMP；用于埋点、Hook 生命周期。</div><div class="explain"><strong>说明：</strong><p>在 +load 里 dispatch_once 做一次。先 class_addMethod 再 exchange，可处理父类实现、子类未重写的情况。</p><p>务必调用原始实现（交换后的「对方」），否则系统链路断掉。注意与 Category、多库同时 swizzle 的冲突。</p></div><div class="lab">示例</div><pre>#import &lt;objc/runtime.h&gt;
 
 @implementation UIViewController (PageTrack)
 + (void)load {
