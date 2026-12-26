@@ -1,48 +1,52 @@
 <!DOCTYPE html>
 <html lang="zh-CN"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
 <title>Flutter 深度笔记索引</title>
+<link rel="stylesheet" href="../assets/site.css"/>
+<script>(function(){try{var t=localStorage.getItem('neon-stack-theme');if(t!=='dark'&&t!=='light'){t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}document.documentElement.setAttribute('data-theme',t)}catch(e){}})();</script>
 <style>
-:root{--bg:#f4f1eb;--card:#fffdf8;--ink:#1c1917;--muted:#57534e;--line:#e4ddd2;--accent:#0f766e;--b:#1d4ed8;--o:#c2410c;--p:#7c3aed;--sans:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif}
-*{box-sizing:border-box}body{margin:0;font-family:var(--sans);background:radial-gradient(circle at 10% 0,#dbeafe,transparent 28%),radial-gradient(circle at 90% 10%,#f3e8ff,transparent 26%),var(--bg);color:var(--ink);line-height:1.65}
-.wrap{max-width:980px;margin:0 auto;padding:32px 18px 72px}
-h1{font-size:30px;margin:8px 0}.lead{color:var(--muted)}
-.block{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin:20px 0;box-shadow:0 12px 28px rgba(28,25,23,.06)}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
-.grid a{display:block;background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;text-decoration:none;color:var(--ink)}
-.grid a:hover{border-color:var(--accent);color:var(--accent)}
-.grid a.b{border-top:4px solid var(--b)}.grid a.o{border-top:4px solid var(--o)}.grid a.p{border-top:4px solid var(--p)}
-.badge{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
-.badge.b{color:var(--b)}.badge.o{color:var(--o)}.badge.p{color:var(--p)}
-h2{margin:0 0 12px;font-size:18px}
-</style></head><body>
+.grid a.fl{border-top:4px solid var(--fl)}
+.badge.fl{color:var(--fl)}
+</style>
+</head><body>
 <div class="wrap">
+<p class="crumb"><a href="../index.html">霓虹栈</a> / Flutter 笔记</p>
 <h1>Flutter 深度笔记</h1>
-<p class="lead">本地 HTML 学习包：分阶段教程 + 机制精读 + 状态库与 foundation 速查。</p>
+<p class="lead">分阶段教程 + 机制精读。完整面试题库与三棵树长文已挂在霓虹栈首页的「Flutter · 知识地图」。</p>
+
+<section class="block">
+<h2>从首页知识地图进入</h2>
+<div class="grid">
+<a class="fl" href="../index.html#flutter"><span class="badge fl">地图</span><br/><strong>Flutter 知识地图</strong><br/><span class="note">三棵树摘要 · 面试速跳 · 图文总览</span></a>
+<a class="fl" href="../flutter-three-trees.html"><span class="badge fl">机制</span><br/><strong>三棵树原理全文</strong><br/><span class="note">updateChild · GlobalKey · didUpdateWidget</span></a>
+<a class="fl" href="../flutter-senior-interview.html"><span class="badge fl">面试</span><br/><strong>高级工程师题库</strong><br/><span class="note">Isolate · 性能 · 直播 · 口述卡</span></a>
+</div>
+</section>
 
 <section class="block">
 <h2>Flutter 学习 · 分阶段教程</h2>
 <div class="grid">
-<a class="b" href="tutorial-beginner.html"><span class="badge b">初级教程</span><br/><strong>从零到能做小 App</strong><br/>环境 / Dart / Widget / 布局 / 路由 / 网络等 · 加厚：每知识点含用法、经典代码与图示</a>
-<a class="o" href="tutorial-intermediate.html"><span class="badge o">进阶教程</span><br/><strong>机制、状态与工程质量</strong><br/>三棵树 / Key / 状态库 / 性能 / 测试等 · 加厚：每知识点含用法、经典代码与图示</a>
-<a class="p" href="tutorial-advanced.html"><span class="badge p">高级教程</span><br/><strong>源码、引擎与工程化</strong><br/>RenderObject / Sliver / Engine / FFI / 架构等 · 加厚：每知识点含用法、经典代码与图示</a>
+<a class="b" href="tutorial-beginner.html"><span class="badge b">初级教程</span><br/><strong>从零到能做小 App</strong><br/><span class="note">环境 / Dart / Widget / 布局 / 路由 / 网络</span></a>
+<a class="o" href="tutorial-intermediate.html"><span class="badge o">进阶教程</span><br/><strong>机制、状态与工程质量</strong><br/><span class="note">三棵树 / Key / 状态库 / 性能 / 测试</span></a>
+<a class="p" href="tutorial-advanced.html"><span class="badge p">高级教程</span><br/><strong>源码、引擎与工程化</strong><br/><span class="note">RenderObject / Sliver / Engine / FFI / 架构</span></a>
 </div>
 </section>
 
 <section class="block">
 <h2>专题精读</h2>
 <div class="grid">
-<a href="01-state-management-provider-riverpod-bloc-getx.html"><strong>状态管理对比</strong><br/>Provider / Riverpod / Bloc / GetX</a>
-<a href="02-framework-dart-annotated.html"><strong>framework.dart 精讲</strong><br/>公开类型全文 + 关键行中文注释</a>
-<a href="foundation-guide/index.html"><strong>foundation 各类详解</strong><br/>92 个公开类型，每类一页</a>
-<a href="../flutter-three-trees.html"><strong>三棵树原理</strong><br/>桌面总览（UI 更新管线）</a>
+<a href="01-state-management-provider-riverpod-bloc-getx.html"><strong>状态管理对比</strong><br/><span class="note">Provider / Riverpod / Bloc / GetX</span></a>
+<a href="02-framework-dart-annotated.html"><strong>framework.dart 精讲</strong><br/><span class="note">公开类型全文 + 关键行中文注释</span></a>
+<a href="foundation-guide/index.html"><strong>foundation 各类详解</strong><br/><span class="note">92 个公开类型，每类一页</span></a>
+<a href="../flutter-three-trees.html"><strong>三棵树原理</strong><br/><span class="note">UI 更新管线 · 与面试题库互链</span></a>
 </div>
 </section>
 
 <section class="block">
-<h2>其它语言笔记</h2>
+<h2>其它</h2>
 <div class="grid">
-<a href="../index.html"><strong>霓虹栈 · 开发笔记</strong><br/>同构：首页 + 初/进/高 + Runtime 专题精读</a>
+<a href="../index.html"><strong>霓虹栈 · 开发笔记</strong><br/><span class="note">iOS + Flutter 总入口</span></a>
 </div>
 </section>
 </div>
+<script src="../assets/site.js"></script>
 </body></html>

@@ -31,6 +31,12 @@
   --nav-w: 220px;
 }
 * { box-sizing: border-box; }
+html, body, body * {
+  -webkit-user-select: text !important;
+  -moz-user-select: text !important;
+  -ms-user-select: text !important;
+  user-select: text !important;
+}
 html { scroll-behavior: smooth; }
 body {
   margin: 0;
@@ -251,13 +257,20 @@ footer.note { text-align: center; color: var(--muted); font-size: 12px; margin-t
   <div class="title">快速定位</div>
   <a href="#plain">口诀总览</a>
   <a href="#three">三棵树</a>
+  <a href="#three-deep">三棵树深度精讲</a>
+  <a class="sub" href="#three-deep-analogy">图纸·工头·施工队</a>
+  <a class="sub" href="#three-deep-setstate">setState 时三树怎么动</a>
+  <a class="sub" href="#three-deep-const">const 与三棵树</a>
+  <a class="sub" href="#three-deep-oral">30 秒口述 + 自检</a>
   <a href="#pipeline">UI 更新管线</a>
   <a class="sub" href="#pipeline-frame">一帧里发生什么</a>
   <a class="sub" href="#pipeline-setstate">setState 深解</a>
   <a class="sub" href="#pipeline-updatechild">updateChild</a>
+  <a class="sub" href="#pipeline-inflate">inflateWidget</a>
+  <a class="sub" href="#pipeline-stateful-update">StatefulElement.update</a>
   <a class="sub" href="#pipeline-layout">Layout/Paint</a>
-  <a class="sub" href="#pipeline-keys">Key 机制</a>
-  <a class="sub" href="#pipeline-owner">Build/PipelineOwner</a>
+  <a class="sub" href="#pipeline-keys">Key / GlobalKey 搬家</a>
+  <a class="sub" href="#pipeline-owner">BuildOwner / BuildScope</a>
   <a href="#uml">继承关系图</a>
   <a href="#classes">核心类 & 方法</a>
   <a class="sub" href="#c-widget">Widget 家族</a>
@@ -265,12 +278,21 @@ footer.note { text-align: center; color: var(--muted); font-size: 12px; margin-t
   <a class="sub" href="#c-render-w">RenderObjectWidget</a>
   <a class="sub" href="#c-inherited">InheritedWidget</a>
   <a class="sub" href="#c-flex">Flex / Row / Column</a>
+  <a class="sub" href="#c-build">BuildOwner / BuildScope</a>
+  <a class="sub" href="#c-callbacks">onBuildScheduled / scheduleRebuild</a>
+  <a class="sub" href="#c-rebuild-word">重建 vs 刷新 vs 更新</a>
   <a href="#layout-widgets">Row/Column/Stack</a>
   <a class="sub" href="#const-deep">const 深解</a>
   <a href="#provider">Provider</a>
   <a href="#riverpod">Riverpod</a>
+  <a href="#common-apis">常用方法</a>
+  <a class="sub" href="#api-identical">identical</a>
+  <a class="sub" href="#api-eq">== / hashCode</a>
+  <a class="sub" href="#api-foundation">foundation 工具</a>
+  <a class="sub" href="#api-schedule">帧与回调</a>
   <a href="#keywords">Dart 关键词</a>
   <a href="#annotations">@ 注解</a>
+  <a class="sub" href="#anno-pragma">@pragma 深讲</a>
   <a href="#faq">易混点</a>
 </nav>
 <div class="layout">
@@ -278,19 +300,26 @@ footer.note { text-align: center; color: var(--muted); font-size: 12px; margin-t
 
 <header class="hero">
 <div style="display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 8px">
+<a href="index.html" style="text-decoration:none;color:#0f766e;background:#ecfdf5;border:1px solid #99f6e4;border-radius:999px;padding:7px 12px;font-size:13px">霓虹栈首页</a>
+<a href="flutter-notes/index.html" style="text-decoration:none;color:#1c1917;background:#fff;border:1px solid #e4ddd2;border-radius:999px;padding:7px 12px;font-size:13px">Flutter 笔记</a>
 <a href="flutter-notes/tutorial-beginner.html" style="text-decoration:none;color:#1c1917;background:#fff;border:1px solid #e4ddd2;border-radius:999px;padding:7px 12px;font-size:13px">初级教程</a>
 <a href="flutter-notes/tutorial-intermediate.html" style="text-decoration:none;color:#1c1917;background:#fff;border:1px solid #e4ddd2;border-radius:999px;padding:7px 12px;font-size:13px">进阶教程</a>
 <a href="flutter-notes/tutorial-advanced.html" style="text-decoration:none;color:#1c1917;background:#fff;border:1px solid #e4ddd2;border-radius:999px;padding:7px 12px;font-size:13px">高级教程</a>
-<a href="flutter-notes/index.html" style="text-decoration:none;color:#0f766e;background:#ecfdf5;border:1px solid #99f6e4;border-radius:999px;padding:7px 12px;font-size:13px">笔记首页</a>
+<a href="flutter-senior-interview.html" style="text-decoration:none;color:#1c1917;background:#fff;border:1px solid #e4ddd2;border-radius:999px;padding:7px 12px;font-size:13px">高级面试题库</a>
 </div>
 
   <div class="tag">Flutter Framework · 深度图文笔记</div>
   <h1>三棵树、UI 更新、状态库与注解</h1>
   <p class="lead">
+    已汇总「图纸 / 工头 / 施工队」心智模型、<code>updateChild</code> / <code>inflateWidget</code>、
+    <code>StatefulElement.update</code>→<code>didUpdateWidget</code> 逐行、GlobalKey 搬家与面试口述；从
+    <a href="#three-deep">§2.5</a>、
+    <a href="#pipeline-updatechild">§3.3</a>、
+    <a href="#pipeline-stateful-update">§3.4.2</a> 读起最顺。
     面向小白能读懂、高级工程师能当速查手册的一页纸：
     Widget/Element/RenderObject 如何协作、一帧 UI 怎么刷、
     Provider / Riverpod 怎么取数与更新、Row/Column/Stack 与 const、
-    以及 framework.dart 里那些 <code>@protected</code> / <code>@mustCallSuper</code>。
+    以及常用方法（<code>identical</code> 等）与 <code>@pragma</code> / <code>@protected</code> 注解。
   </p>
   <div class="tabs">
     <a href="#pipeline">UI 更新管线</a>
@@ -298,6 +327,7 @@ footer.note { text-align: center; color: var(--muted); font-size: 12px; margin-t
     <a href="#provider">Provider</a>
     <a href="#riverpod">Riverpod</a>
     <a href="#layout-widgets">布局与 const</a>
+    <a href="#common-apis">常用方法</a>
     <a href="#annotations">@注解</a>
   </div>
 </header>
@@ -305,11 +335,16 @@ footer.note { text-align: center; color: var(--muted); font-size: 12px; margin-t
 <section class="block" id="plain">
   <h2>1. 口诀总览（先建立心智模型）</h2>
   <div class="plain big">
-    <span class="chip w">Widget</span> = 不可变「说明书」→
-    <span class="chip e">Element</span> = 长期活着的「管家」→
-    <span class="chip r">RenderObject</span> = 真正「量尺寸、画像素」的人；
-    <span class="chip s">State</span> = 管家口袋里的记事本；
+    <span class="chip w">Widget</span> = 不可变「图纸/说明书」→
+    <span class="chip e">Element</span> = 长期活着的「工头/管家」→
+    <span class="chip r">RenderObject</span> = 真正「量尺寸、画像素」的施工队；
+    <span class="chip s">State</span> = 工头口袋里的记事本；
     <span class="chip p">Provider</span> / <span class="chip rv">Riverpod</span> = 在树上更优雅地「传记事本 / 订阅变化」。
+  </div>
+  <div class="plain">
+    <strong>一句话收口：</strong>Widget 描述，Element 协调与复用，RenderObject 干活；
+    三棵树用「diff」把「便宜的频繁重建」和「昂贵的渲染对象」解耦。
+    更深拆解见 <a href="#three-deep">§2.5 深度精讲</a>。
   </div>
   <div class="callout">
     <div class="box"><span class="lvl-tag b">小白</span>你每次 <code>setState</code> 并不是立刻重画全屏，只是给管家贴「脏」标签，等下一帧统一处理。</div>
@@ -347,6 +382,208 @@ Text("hi")  Widget ──createElement──► StatelessElement ──► (子)
 MyPage() StatefulWidget ──► StatefulElement + State ──build──► 子 Widget 树 …
 Padding(...) SingleChildRenderObjectWidget ──► SingleChildRenderObjectElement ──► RenderPadding
 </div>
+
+  <table class="data">
+    <tr><th>树</th><th>是什么</th><th>职责</th><th>生命周期</th><th>贵不贵</th></tr>
+    <tr>
+      <td><span class="chip w">Widget</span></td>
+      <td>不可变的 UI 配置 / 蓝图</td>
+      <td>描述「我想长什么样」</td>
+      <td>短命：setState / 父 build 时常新建扔掉</td>
+      <td>便宜</td>
+    </tr>
+    <tr>
+      <td><span class="chip e">Element</span></td>
+      <td>Widget 在树上的「槽位实例」</td>
+      <td>挂树、diff、持 State、连接 RenderObject</td>
+      <td>长寿：尽量复用</td>
+      <td>中</td>
+    </tr>
+    <tr>
+      <td><span class="chip r">RenderObject</span></td>
+      <td>真正布局 / 绘制 / 命中测试的对象</td>
+      <td>layout · paint · hitTest</td>
+      <td>长寿：跟着 Element，尽量就地改属性</td>
+      <td>贵</td>
+    </tr>
+  </table>
+
+  <div class="callout">
+    <div class="box">
+      <span class="lvl-tag b">小白</span>
+      <strong>不是每个 Element 都有自己的 RenderObject。</strong>
+      <code>StatelessElement</code> / <code>StatefulElement</code> 主要管子树和 State；
+      只有 <code>RenderObjectElement</code>（如 Padding、Text 底层）才真正持有 RenderObject。
+    </div>
+    <div class="box">
+      <span class="lvl-tag a">进阶</span>
+      <strong>BuildContext ≈ 当前 Element。</strong>
+      你在 <code>build(context)</code> 里拿到的 context，就是这个槽位上的工头本人。
+      Widget∶Element 可一对多（同一配置用在多处）；有 RenderObject 时 Element∶RO 基本一对一。
+    </div>
+  </div>
+</section>
+
+<!-- ========== 深度精讲：汇总面试口述 + 源码路径 ========== -->
+<section class="block" id="three-deep">
+  <h2>2.5 三棵树深度精讲（图纸 · 工头 · 施工队）</h2>
+  <p class="lead" style="margin-top:0">
+    本节把「为什么要三棵树、setState 时谁动谁不动、const 为何省钱、面试怎么口述」摊开讲。
+    源码级 <code>updateChild</code> / <code>inflateWidget</code> / <code>GlobalKey</code> 见后面
+    <a href="#pipeline-updatechild">§3.3～3.4+</a>、<a href="#pipeline-keys">§3.8</a>。
+  </p>
+
+  <h3 id="three-deep-analogy">2.5.1 心智模型：图纸 / 工头 / 施工队</h3>
+  <div class="diagram">┌──────── Widget 树（图纸，便宜、易丢）────────┐
+│  Container → Padding → Text('你好')           │
+└───────────────┬──────────────────────────────┘
+                │ 配置（widget 字段）
+                ▼
+┌──────── Element 树（工头，长寿、管复用）──────┐
+│  Element → Element → Element                  │
+│  （StatefulElement 口袋里还揣着 State）        │
+└───────────────┬──────────────────────────────┘
+                │ 持有 / updateRenderObject
+                ▼
+┌──────── RenderObject 树（施工队，贵）─────────┐
+│  RenderPadding → RenderParagraph              │
+│  layout / paint / hitTest                     │
+└───────────────────────────────────────────────┘
+
+设计目标：图纸可以天天换；工头尽量不换人；施工队最贵——能改参数就别拆队重建。
+</div>
+
+  <h4>为什么要设计成三棵？</h4>
+  <div class="compare">
+    <div>
+      <h4>若没有这层拆分</h4>
+      <ul>
+        <li>只有一棵可变 UI 树 → 命令式改 DOM 式难推理</li>
+        <li>每次 setState 都 new RenderObject → layout/paint 必卡</li>
+      </ul>
+    </div>
+    <div>
+      <h4>现在的折中</h4>
+      <ul>
+        <li><strong>Widget 不可变</strong>：可狂建、可比较、可 const 规范化</li>
+        <li><strong>Element 做 diff</strong>：决定复用 / 更新 / 重建</li>
+        <li><strong>RenderObject 可变且贵</strong>：就地改 padding/text，少拆灶</li>
+      </ul>
+    </div>
+  </div>
+  <div class="plain">
+    可变状态放哪：业务状态多在 <code>State</code>（挂在 StatefulElement 上）；
+    布局/绘制状态在 <code>RenderObject</code>；Widget 自己尽量不塞可变字段。
+  </div>
+
+  <h3 id="three-deep-code">2.5.2 最小代码对照三层</h3>
+  <pre><span class="k">class</span> <span class="n">Hello</span> <span class="k">extends</span> StatelessWidget {
+  <span class="k">const</span> Hello({<span class="k">super</span>.key});
+  <span class="k">@override</span>
+  Widget build(BuildContext context) {
+    <span class="k">return</span> <span class="k">const</span> Padding(
+      padding: EdgeInsets.all(<span class="n">8</span>),
+      child: Text(<span class="s">'你好'</span>),
+    );
+  }
+}
+
+<span class="c">// 框架侧（概念，不是你手写）：</span>
+<span class="c">// 1) Widget.createElement() → 对应类型的 Element</span>
+<span class="c">// 2) Padding 这类 RenderObjectWidget：</span>
+<span class="c">//    createRenderObject() → RenderPadding</span>
+<span class="c">// 3) 下次 rebuild 若 Element 可复用：</span>
+<span class="c">//    updateRenderObject() → renderObject.padding = newPadding</span>
+</pre>
+
+  <h3 id="three-deep-setstate">2.5.3 一次 setState：三棵树谁动谁不动</h3>
+  <p>假设已挂树，第二次只改文字：</p>
+  <pre>setState(() =&gt; title = <span class="s">'你好呀'</span>);
+<span class="c">// build 返回：Padding(child: Text(title))</span>
+</pre>
+  <div class="timeline">
+    <div class="item">
+      <div class="lvl">WIDGET</div>
+      <strong>新建一批 Widget 图纸</strong>
+      旧的 Text/Padding 配置对象可被丢掉——很便宜。你以为「整页重建」，重建的主要是图纸。
+    </div>
+    <div class="item">
+      <div class="lvl">ELEMENT · DIFF</div>
+      <strong>工头拿新旧图纸对比</strong>
+      <code>Widget.canUpdate</code>：<code>runtimeType</code> 相同且 <code>key</code> 相同 → 同一工头留下，
+      调用 <code>element.update(newWidget)</code>；否则 deactivate 旧的，再 inflate 新的。
+    </div>
+    <div class="item">
+      <div class="lvl">RENDER</div>
+      <strong>施工队尽量就地改属性</strong>
+      例如 RenderParagraph 换文案、RenderPadding 换边距；不轻易 new 整个 RenderObject，也不必整棵推倒 layout（视脏标记而定）。
+    </div>
+  </div>
+
+  <div class="diagram">直播间点赞小场景
+
+setState(() =&gt; likeCount++);
+
+Column(
+  children: [
+    const Text('直播中'),       // const：常 identical → Element 直接跳过
+    Text('点赞 $likeCount'),  // 同类型同 key：复用 Element，更新文字
+    LikeButton(onTap: onLike), // 类型/key 不变：复用
+  ],
+)
+
+体感：按钮、文本的 Element/RenderObject 大多还在；
+只是把「点赞 10 → 点赞 11」写进原来的绘制对象。
+</div>
+
+  <h3 id="three-deep-const">2.5.4 const 为什么和三棵树有关</h3>
+  <div class="compare">
+    <div>
+      <h4>有 const</h4>
+      <pre style="margin:0">const Text(<span class="s">'直播中'</span>)
+<span class="c">// 编译期规范化：相同配置共用一个实例</span>
+<span class="c">// updateChild：child.widget == newWidget</span>
+<span class="c">// → 引用相等，子树常整段跳过</span></pre>
+    </div>
+    <div>
+      <h4>无 const</h4>
+      <pre style="margin:0">Text(<span class="s">'直播中'</span>)
+<span class="c">// 每次 build 都是新对象</span>
+<span class="c">// 即使文案一样，也要走 canUpdate</span>
+<span class="c">// + update / 往下比孩子</span></pre>
+    </div>
+  </div>
+  <div class="plain">
+    <span class="lvl-tag a">进阶</span>
+    <code>updateChild</code> 里最快路径是 <code>child.widget == newWidget</code>（identical）；
+    其次才是 <code>Widget.canUpdate</code> 后 <code>update</code>。
+    const + 规范化让你更容易打中第一条。详见 <a href="#const-deep">§6.3</a>、<a href="#api-identical">§9.1</a>。
+  </div>
+
+  <h3 id="three-deep-one-to-many">2.5.5 「一个 Widget 对多个 Element」</h3>
+  <pre><span class="k">final</span> star = <span class="k">const</span> Icon(Icons.star); <span class="c">// 同一份配置意象</span>
+Row(children: [star, star, star]);     <span class="c">// 三个槽位 → 通常三个 Element</span>
+</pre>
+  <p>
+    Widget 是<strong>描述</strong>；Element 是树上的<strong>一个坑位/实例</strong>。
+    同一配置可以出现在多处，每处有自己的 Element（及可能的 RenderObject）。
+  </p>
+
+  <h3 id="three-deep-oral">2.5.6 面试 30 秒口述 + 自检</h3>
+  <div class="plain big">
+    Flutter 用三棵树解耦：Widget 是不可变 UI 配置，便宜可频繁重建；
+    RenderObject 负责 layout/paint/hitTest，创建和布局都很贵；
+    中间 Element 长寿，持有当前 Widget 和 State，用 runtimeType+key 做 canUpdate，
+    能复用就只 updateRenderObject。const Widget 还能让同一实例直接跳过更新。
+  </div>
+  <table class="data">
+    <tr><th>考官问</th><th>你答</th></tr>
+    <tr><td>BuildContext 是什么？</td><td>当前 Element 的接口。</td></tr>
+    <tr><td>每个 Widget 都有 RenderObject 吗？</td><td>否；只有 RenderObjectWidget 那条线。</td></tr>
+    <tr><td>Key 干什么？</td><td>帮 Element 判断「是不是同一个槽位上的人」；GlobalKey 还能跨父搬家。</td></tr>
+    <tr><td>为什么 Widget 不可变？</td><td>配置可狂建、可比较；可变状态放到 State / RenderObject。</td></tr>
+    <tr><td>updateChild 三岔口？</td><td>identical 跳过 → canUpdate 则 update → 否则 deactivate + inflateWidget。</td></tr>
+  </table>
 </section>
 
 <section class="block" id="pipeline">
@@ -371,17 +608,17 @@ Padding(...) SingleChildRenderObjectWidget ──► SingleChildRenderObjectElem
 
   <div class="diagram">WidgetsBinding.drawFrame() 内部大致顺序（概念）
 
-1. buildScope          // BuildOwner：重建所有 dirty Element
-2. finalizeTree        // 清理 deactivated Element 等
-3. flushLayout         // PipelineOwner：从 dirty RenderObject 做 layout
+1. BuildOwner.buildScope(root)  // flush 根 Element 所属 BuildScope 的 dirty 列表
+2. finalizeTree                 // BuildOwner：卸载 inactive Element 等
+3. flushLayout                  // PipelineOwner：layout（其间 LayoutBuilder 可能再 buildScope）
 4. flushCompositingBits
-5. flushPaint          // 把需要重绘的 RenderObject paint 到 Layer
-6. composite / render  // 把 Layer 树交给 Engine，光栅化出屏
+5. flushPaint                   // 把需要重绘的 RenderObject paint 到 Layer
+6. composite / render           // Layer 树交给 Engine，光栅化出屏
 </div>
 
   <table class="data">
     <tr><th>阶段</th><th>谁主导</th><th>输入</th><th>输出</th><th>贵不贵</th></tr>
-    <tr><td>Build</td><td>BuildOwner + Element</td><td>dirty Elements</td><td>更新后的 Element/Widget 配置，可能 markNeedsLayout</td><td>中（Dart）</td></tr>
+    <tr><td>Build</td><td>BuildOwner + BuildScope + Element</td><td>某 BuildScope 的 dirty Elements</td><td>更新后的 Element/Widget 配置，可能 markNeedsLayout</td><td>中（Dart）</td></tr>
     <tr><td>Layout</td><td>PipelineOwner + RenderObject</td><td>constraints</td><td>size / 子 offset</td><td>较贵</td></tr>
     <tr><td>Paint</td><td>RenderObject + PaintingContext</td><td>offset</td><td>Layer / 绘制指令</td><td>较贵</td></tr>
     <tr><td>Composite / Raster</td><td>Engine (Skia/Impeller)</td><td>Layer tree</td><td>GPU 像素</td><td>最贵之一</td></tr>
@@ -397,17 +634,18 @@ Padding(...) SingleChildRenderObjectWidget ──► SingleChildRenderObjectElem
       <span class="lvl-tag b">小白</span>：改数据 + 喊一声「我脏了」。
     </div>
     <div class="item">
-      <div class="lvl">ELEMENT → BUILDOWNER</div>
+      <div class="lvl">ELEMENT → BUILDSCOPE → BUILDOWNER</div>
       <strong>② Element.markNeedsBuild()</strong>
-      若尚未 dirty：<code>_dirty = true</code>，把自己加入 <code>BuildOwner._dirtyElements</code>，并
-      <code>scheduleBuildFor</code> → 最终 <code>SchedulerBinding.scheduleFrame()</code>。
-      <span class="lvl-tag a">进阶</span>：同一帧多次 setState 通常只标一次脏、共一次 rebuild。
+      若尚未 dirty：<code>_dirty = true</code>，经 <code>BuildOwner.scheduleBuildFor</code>
+      把自己加入<strong>该 Element 所属</strong> <code>BuildScope._dirtyElements</code>；
+      首次有脏节点时触发 <code>onBuildScheduled</code> → <code>SchedulerBinding.scheduleFrame()</code>。
+      <span class="lvl-tag a">进阶</span>：同一帧多次 setState 通常只标一次脏、共一次 rebuild。脏列表挂在 <code>BuildScope</code> 上，不是 BuildOwner 自己长一个全局 list（现代 framework）。
     </div>
     <div class="item">
       <div class="lvl">FRAME CALLBACK</div>
-      <strong>③ 下一帧 drawFrame → buildScope</strong>
-      BuildOwner 按深度排序 dirty Elements（父先于子，避免重复），逐个
-      <code>rebuild()</code> → <code>performRebuild()</code>。
+      <strong>③ 下一帧 drawFrame → BuildOwner.buildScope(root)</strong>
+      取 <code>context.buildScope</code>，对其 dirty 列表按 <code>Element.depth</code> 排序（父先于子），
+      逐个 <code>rebuild()</code> → <code>performRebuild()</code>；其它 BuildScope 的脏节点本趟跳过。
     </div>
     <div class="item">
       <div class="lvl">COMPONENT ELEMENT</div>
@@ -436,36 +674,68 @@ Padding(...) SingleChildRenderObjectWidget ──► SingleChildRenderObjectElem
   </div>
 
   <h3 id="pipeline-updatechild">3.3 updateChild 决策表（框架差分的心脏）</h3>
-  <p>伪代码级理解 <code>Element.updateChild(child, newWidget, slot)</code>：</p>
-  <div class="diagram">if (newWidget == null) {
-  // 新配置没有这个孩子 → 卸掉旧 Element
-  deactivateChild(child); return null;
-}
-if (child != null) {
-  if (child.widget == newWidget) {
-    // 同一实例（常见于 const / 父没换这个引用）→ 几乎什么都不做
-    updateSlotForChild(...); return child;
+  <p>
+    源码：<code>Element.updateChild(Element? child, Widget? newWidget, Object? newSlot)</code>
+    （<code>framework.dart</code>）。这是 widgets 系统的核心：每次要<strong>增 / 改 / 删</strong>一个子节点，都走这里。
+  </p>
+  <table class="data">
+    <tr><th></th><th><code>newWidget == null</code></th><th><code>newWidget != null</code></th></tr>
+    <tr><th><code>child == null</code></th><td>什么都不做，返回 null</td><td><code>inflateWidget</code> → 新 Element</td></tr>
+    <tr><th><code>child != null</code></th><td><code>deactivateChild</code>，返回 null</td><td>能 update 则复用；否则 deactivate + inflate</td></tr>
+  </table>
+
+  <p>与当前 Flutter 源码对齐的决策顺序（概念精简）：</p>
+  <div class="diagram">Element? updateChild(child, newWidget, newSlot) {
+  if (newWidget == null) {
+    if (child != null) deactivateChild(child);
+    return null;
   }
-  if (Widget.canUpdate(child.widget, newWidget)) {
-    // runtimeType 相同 && key 相同 → 复用 Element，灌新配置
-    if (child.slot != slot) updateSlotForChild(...);
-    child.update(newWidget);   // Stateless/Stateful/RenderObject 各自实现
-    return child;
+
+  if (child != null) {
+    // ① 引用相等（const / 父仍传同一实例）——最快路径
+    if (child.widget == newWidget) {
+      if (child.slot != newSlot) updateSlotForChild(child, newSlot);
+      return child;  // 不 update、不 rebuild
+    }
+
+    // ② 类型+key 能对上 → 复用这个 Element
+    if (Widget.canUpdate(child.widget, newWidget)) {
+      if (child.slot != newSlot) updateSlotForChild(child, newSlot);
+      child.update(newWidget);  // 灌新配置；Stateful 还会 didUpdateWidget + rebuild
+      return child;
+    }
+
+    // ③ 对不上 → 旧工头走人（先 inactive，帧末才可能 unmount）
+    deactivateChild(child);
   }
-  // 类型或 key 对不上 → 旧的走人
-  deactivateChild(child);
+
+  // ④ 新建（或 GlobalKey 把 inactive 的人重新 activate 回来）
+  return inflateWidget(newWidget, newSlot);
 }
-// 新建
-return inflateWidget(newWidget, slot);  // createElement + mount
 </div>
 
   <table class="data">
     <tr><th>新旧关系</th><th>Element</th><th>State</th><th>RenderObject</th><th>典型场景</th></tr>
-    <tr><td>同一 Widget 实例</td><td>保留</td><td>保留</td><td>保留</td><td><code>const</code> 子树、引用没变</td></tr>
+    <tr><td>同一 Widget 实例 <code>==</code></td><td>保留，几乎空跑</td><td>保留</td><td>保留</td><td><code>const</code> 子树、引用没变</td></tr>
     <tr><td>canUpdate = true</td><td>复用 + update</td><td>复用，可能 didUpdateWidget</td><td>多半 updateRenderObject</td><td>Text 文案变了、Padding 边距变了</td></tr>
-    <tr><td>类型不同或 key 不同</td><td>销毁再建</td><td>旧 dispose，新 initState</td><td>常销毁再建</td><td>Container 换成 Text；列表项 key 变了</td></tr>
-    <tr><td>newWidget == null</td><td>卸载</td><td>dispose</td><td>卸掉</td><td>条件渲染从有到无</td></tr>
+    <tr><td>类型不同或 key 不同</td><td>deactivate；再 inflate</td><td>旧的稍后 dispose；新 initState</td><td>常拆再建（除非 GlobalKey 挪过来）</td><td>Container↔Text；列表项 key 变</td></tr>
+    <tr><td>newWidget == null</td><td>deactivate</td><td>帧末 finalize 时 dispose</td><td>detach</td><td>条件渲染从有到无</td></tr>
   </table>
+
+  <div class="callout">
+    <div class="box">
+      <span class="lvl-tag b">小白</span>
+      <code>slot</code> = 这个孩子在父里的「座位号」（多孩子时常用 <code>IndexedSlot</code>：索引 + 前一个兄弟）。
+      座位变了但人还是他 → <code>updateSlotForChild</code>，好让 RenderObject 在兄弟链表里挪位置。
+    </div>
+    <div class="box">
+      <span class="lvl-tag a">进阶</span>
+      <code>child.update(newWidget)</code> 基类只做 <code>_widget = newWidget</code>；
+      <code>StatelessElement.update</code> / <code>StatefulElement.update</code> 还会 <code>rebuild(force: true)</code>；
+      <code>RenderObjectElement.update</code> 会 <code>updateRenderObject</code> 再更新子。
+      Stateful 构造时有一句 <code>state._widget = widget</code>——State 始终通过 Element 拿到「当前配置」。
+    </div>
+  </div>
 
   <h3>3.4 Widget.canUpdate</h3>
   <pre><span class="k">static</span> <span class="k">bool</span> canUpdate(Widget oldWidget, Widget newWidget) {
@@ -474,8 +744,195 @@ return inflateWidget(newWidget, slot);  // createElement + mount
 }</pre>
   <p>
     <span class="lvl-tag b">小白</span>：同一种组件、同一个 key（或都没 key）→ 当成「还是这个坑位上的同一家伙」。
-    <span class="lvl-tag a">进阶</span>：GlobalKey 另有「挪位置复用 Element」的通道；LocalKey 主要用于同父兄弟间身份。
+    <span class="lvl-tag a">进阶</span>：只看类型和 key，<strong>不看</strong> child、color 等字段——字段差异交给 <code>update</code>。
+    GlobalKey 另有「挪位置复用 Element」的通道（见 inflateWidget）；LocalKey 主要用于同父兄弟间身份。
   </p>
+
+  <h3 id="pipeline-inflate">3.4.1 inflateWidget：新建，或把 GlobalKey 的人「接回来」</h3>
+  <p>
+    当 <code>updateChild</code> 决定「这里需要一个新 Element」时调用
+    <code>inflateWidget(newWidget, newSlot)</code>。它不是永远 <code>createElement</code>：
+  </p>
+  <div class="diagram">inflateWidget(newWidget, newSlot) {
+  // A. 若带 GlobalKey：先试着从「待灭名单」(inactive) 里把旧 Element 抢回来
+  if (newWidget.key is GlobalKey) {
+    newChild = _retakeInactiveElement(key, newWidget);
+    if (newChild != null) {
+      newChild._activateWithParent(this, newSlot);  // deactivate → active
+      return updateChild(newChild, newWidget, newSlot); // 再灌配置
+    }
+  }
+
+  // B. 普通路径：全新创建
+  newChild = newWidget.createElement();
+  newChild.mount(this, newSlot);  // Stateful：createState → initState → …
+  return newChild;
+}
+</div>
+  <div class="plain">
+    <strong>直白版：</strong>inflate = 「给这个坑位安排一个人」。
+    有 GlobalKey 时优先「把刚从别的坑位下来、还在休息室的那个人请回来」；
+    请不回来才现场招聘（createElement + mount）。
+    这就是 GlobalKey「带着 State 搬家」的源码入口。
+  </div>
+
+  <h3 id="pipeline-stateful-update">3.4.2 StatefulElement.update → didUpdateWidget（源码逐行）</h3>
+  <p>
+    场景：父组件 rebuild 后，仍给这个坑位一个<strong>同类型、同 key</strong>的新
+    <code>StatefulWidget</code> → <code>updateChild</code> 走 <code>canUpdate</code> →
+    调用到这里。Element 和 State <strong>都不换</strong>，只换「当前图纸」。
+  </p>
+
+  <h4>调用链先看一眼</h4>
+  <div class="diagram">父 Element.performRebuild
+  → build() 得到新子 Widget
+  → updateChild(旧 StatefulElement, 新 StatefulWidget, slot)
+  → Widget.canUpdate == true
+  → child.update(newWidget)          // 进入 StatefulElement.update
+       → Element.update：_widget = newWidget
+       → state._widget = newWidget   // State.widget getter 换新
+       → state.didUpdateWidget(old)  // 你可 override
+       → rebuild(force: true)        // 哪怕不 dirty 也强制再 build
+            → performRebuild
+                 → (若依赖变了) didChangeDependencies
+                 → ComponentElement.performRebuild
+                      → state.build(context) → 新子树
+                      → updateChild(...)     // 继续向下 diff
+</div>
+
+  <h4>源码（精简对齐 framework.dart）逐行</h4>
+  <pre><span class="c">// Element 基类：只换配置引用</span>
+<span class="k">void</span> update(covariant Widget newWidget) {
+  _widget = newWidget;  <span class="c">// 工头手里的「当前图纸」换成新的</span>
+}
+
+<span class="c">// StatefulElement</span>
+<span class="k">@override</span>
+<span class="k">void</span> update(StatefulWidget newWidget) {
+  <span class="k">super</span>.update(newWidget);           <span class="c">// ① Element._widget = newWidget</span>
+  <span class="k">assert</span>(widget == newWidget);
+
+  <span class="k">final</span> StatefulWidget oldWidget = state._widget!;  <span class="c">// ② 先留住旧图纸</span>
+  state._widget = widget <span class="k">as</span> StatefulWidget;         <span class="c">// ③ State 看见的 widget 换成新的</span>
+  <span class="c">// 注意：此时 state.widget 已经是 newWidget；</span>
+  <span class="c">// didUpdateWidget 的参数才是 oldWidget。</span>
+
+  state.didUpdateWidget(oldWidget);  <span class="c">// ④ 通知业务：配置变了</span>
+
+  rebuild(force: <span class="k">true</span>);             <span class="c">// ⑤ 强制再建一遍子树</span>
+}
+</pre>
+
+  <table class="data">
+    <tr><th>行 / 步骤</th><th>直白意思</th><th>为什么这么干</th></tr>
+    <tr>
+      <td>① <code>super.update</code></td>
+      <td>Element 自己的 <code>widget</code> 指向新配置</td>
+      <td>后续 <code>build</code>、<code>debug</code> 都读 Element.widget</td>
+    </tr>
+    <tr>
+      <td>② 取出 <code>oldWidget</code></td>
+      <td>从 <code>state._widget</code> 拿出「上一份图纸」</td>
+      <td>必须在改指针<strong>之前</strong>保存，否则 old 丢了</td>
+    </tr>
+    <tr>
+      <td>③ <code>state._widget = …</code></td>
+      <td>你写的 <code>widget.xxx</code> 立刻读到新值</td>
+      <td>State 不持有第二份配置，始终跟 Element 对齐</td>
+    </tr>
+    <tr>
+      <td>④ <code>didUpdateWidget(old)</code></td>
+      <td>给你同步「外部参数 → 内部状态」的钩子</td>
+      <td>例如父传入的 <code>userId</code> 变了，要重拉数据 / 换监听</td>
+    </tr>
+    <tr>
+      <td>⑤ <code>rebuild(force: true)</code></td>
+      <td>不管脏不脏，都再跑 <code>state.build</code></td>
+      <td>配置已变，子树描述必须按新 widget 重算；框架<strong>保证</strong> update 后一定会 build</td>
+    </tr>
+  </table>
+
+  <h4><code>rebuild(force: true)</code> 为何要 force？</h4>
+  <pre><span class="k">void</span> rebuild({<span class="k">bool</span> force = <span class="k">false</span>}) {
+  <span class="k">if</span> (_lifecycleState != active || (!_dirty &amp;&amp; !force)) {
+    <span class="k">return</span>;  <span class="c">// 不 dirty 且不 force → 直接返回</span>
+  }
+  performRebuild();
+}
+</pre>
+  <div class="plain">
+    父通过 <code>updateChild</code> 灌配置时，这个 StatefulElement <strong>未必</strong>被
+    <code>markNeedsBuild</code> 过（脏的是父，不是它）。
+    所以必须 <code>force: true</code>，否则可能只换了 <code>state._widget</code> 却不 build，UI 仍是旧子树。
+  </div>
+
+  <h4>你该在 <code>didUpdateWidget</code> 里做什么？</h4>
+  <pre><span class="k">@override</span>
+<span class="k">void</span> didUpdateWidget(covariant MyWidget oldWidget) {
+  <span class="k">super</span>.didUpdateWidget(oldWidget);  <span class="c">// 规范：先调 super</span>
+
+  <span class="k">if</span> (oldWidget.userId != widget.userId) {
+    <span class="c">// 父传入的配置变了 → 同步内部</span>
+    _reload(widget.userId);
+  }
+  <span class="c">// ❌ 不必 setState：框架紧接着就会 build</span>
+  <span class="c">// ❌ 不要写成 async：源码 debug 期会断言返回了 Future</span>
+}
+</pre>
+  <div class="callout">
+    <div class="box">
+      <span class="lvl-tag b">小白</span>
+      <code>initState</code>：人刚入职，做一次；
+      <code>didUpdateWidget</code>：还是这个人，但上级换了任务书；
+      <code>dispose</code>：人离职。
+    </div>
+    <div class="box">
+      <span class="lvl-tag a">进阶</span>
+      官方文档写明：框架在 <code>didUpdateWidget</code> <strong>之后总会 build</strong>，
+      因此在这里 <code>setState</code> 通常是多余的。
+      订阅类对象：在 didUpdateWidget 里对 old 退订、对 new 订阅（与 dispose 成对）。
+      对比 <code>didChangeDependencies</code>：那是 Inherited（Theme 等）变了；
+      didUpdateWidget 是<strong>自己这份 StatefulWidget 配置</strong>变了。
+    </div>
+  </div>
+
+  <h4>和 Stateless / RenderObject 的 update 对比</h4>
+  <table class="data">
+    <tr><th>Element 类型</th><th>update 时多做了什么</th></tr>
+    <tr>
+      <td><code>StatelessElement</code></td>
+      <td><code>super.update</code> → <code>rebuild(force: true)</code>（无 State，无 didUpdateWidget）</td>
+    </tr>
+    <tr>
+      <td><code>StatefulElement</code></td>
+      <td>换 <code>state._widget</code> → <code>didUpdateWidget</code> → <code>rebuild(force: true)</code></td>
+    </tr>
+    <tr>
+      <td><code>RenderObjectElement</code></td>
+      <td><code>updateRenderObject</code>（改施工队参数）→ 再 update 子节点；不走 State.build</td>
+    </tr>
+  </table>
+
+  <h4>直播间例子（父改了房间号）</h4>
+  <pre><span class="c">// 父</span>
+RoomPage(roomId: newId)  <span class="c">// 同类型、无 key 或同 key → Element 复用</span>
+
+<span class="c">// 子 State</span>
+<span class="k">@override</span>
+<span class="k">void</span> didUpdateWidget(covariant RoomPage oldWidget) {
+  <span class="k">super</span>.didUpdateWidget(oldWidget);
+  <span class="k">if</span> (oldWidget.roomId != widget.roomId) {
+    _leaveOldRoom(oldWidget.roomId);
+    _joinRoom(widget.roomId);  <span class="c">// 记事本逻辑换房，State 实例还在</span>
+  }
+}
+</pre>
+  <div class="plain">
+    若父写成 <code>key: ValueKey(roomId)</code> 且 id 变了 → <code>canUpdate == false</code> →
+    旧 Element/State dispose，新 State initState。两种策略都合法：
+    <strong>同 Element 换配置</strong>用 didUpdateWidget；
+    <strong>换人重来</strong>用改 key。
+  </div>
 
   <h3 id="pipeline-layout">3.5 Layout / Paint 如何被触发</h3>
   <div class="compare">
@@ -517,25 +974,126 @@ return inflateWidget(newWidget, slot);  // createElement + mount
   </ol>
   <div class="plain">Provider / 许多 Riverpod 的「听变化」本质上都站在这套依赖通知之上（或平行的监听机制）。</div>
 
-  <h3 id="pipeline-keys">3.8 GlobalKey / LocalKey 在更新中的角色</h3>
+  <h3 id="pipeline-keys">3.8 GlobalKey / LocalKey：身份、列表错位与「带着 State 搬家」</h3>
   <table class="data">
     <tr><th>Key 类型</th><th>作用</th><th>更新时行为</th></tr>
     <tr><td><code>ValueKey / ObjectKey / UniqueKey</code></td><td>同父兄弟间区分身份</td><td>参与 canUpdate；列表乱序时帮助「对上号」而不是按位置错位复用</td></tr>
-    <tr><td><code>GlobalKey</code></td><td>全 App 唯一；可 <code>currentContext / currentState</code></td><td>Element 可被从旧父挪到新父（deactivate → activate），保留 State</td></tr>
+    <tr><td><code>GlobalKey</code></td><td>全 App 唯一；可 <code>currentContext / currentState</code></td><td>Element 可从旧父挪到新父（deactivate → activate），<strong>保留 State</strong></td></tr>
   </table>
-  <div class="plain"><span class="lvl-tag a">进阶</span>MultiChild 的 <code>updateChildren</code> 会做：按 key 建字典 → 匹配旧 Element → 处理中间插入/删除/移动。无 key 的同类型兄弟只能「按索引硬配对」，所以 ListView 项务必稳定 key。</div>
 
-  <h3 id="pipeline-owner">3.9 BuildOwner 与 PipelineOwner 职责切分</h3>
+  <h4>LocalKey：为什么列表项要稳定 key？</h4>
+  <div class="diagram">无 key、同类型兄弟：只能按下标硬配对
+
+旧: [TextA, TextB, TextC]     下标 0 1 2
+新: [TextB, TextC, TextA]     下标 0 1 2
+→ Element0 被灌上 B 的配置，Element1 灌 C……状态/焦点全错位
+
+有 ValueKey(id)：
+updateChildren 按 key 建字典 → B 对上原来的 ElementB
+→ 人跟着身份走，而不是跟着下标走
+</div>
+  <div class="plain">
+    <span class="lvl-tag a">进阶</span>
+    MultiChild 的 <code>updateChildren</code>：按 key 建字典 → 匹配旧 Element → 处理插入/删除/移动，
+    并用 <code>IndexedSlot</code> 更新 slot，驱动 RenderObject 在兄弟链表里挪位。
+    ListView / 可重排列表务必稳定 key（不要用 index 当 key）。
+  </div>
+
+  <h4>GlobalKey 搬家：完整时间线（面试加分）</h4>
+  <p>
+    场景：同一个 <code>GlobalKey</code> 的 StatefulWidget，从树的位置 A 挪到位置 B
+    （例如切换左右栏、自定义 Overlay、某些导航过渡）。
+  </p>
+  <div class="timeline">
+    <div class="item">
+      <div class="lvl">旧父 updateChild</div>
+      <strong>① 旧位置不再需要这个孩子</strong>
+      旧父 <code>updateChild(oldChild, null, …)</code> 或差分时匹配不上 →
+      <code>deactivateChild</code>：Element 从树上摘下，RenderObject detach，
+      进入 BuildOwner 的 inactive 列表。此时 <strong>还没 dispose</strong>——人在「休息室」。
+    </div>
+    <div class="item">
+      <div class="lvl">新父 inflateWidget</div>
+      <strong>② 新位置需要带同一 GlobalKey 的 Widget</strong>
+      <code>inflateWidget</code> 发现 key 是 GlobalKey →
+      <code>_retakeInactiveElement</code> 把休息室里那个人认领回来 →
+      <code>_activateWithParent(newParent, newSlot)</code>。
+    </div>
+    <div class="item">
+      <div class="lvl">State 还在</div>
+      <strong>③ 同一个 Element + 同一个 State</strong>
+      不会走新的 <code>createState</code> / <code>initState</code>。
+      动画进度、输入焦点、滚动位置等记事本内容还在。
+      随后 <code>updateChild</code> 再灌新 Widget 配置；可能 <code>activate</code> /
+      <code>didChangeDependencies</code>。
+    </div>
+    <div class="item">
+      <div class="lvl">帧末</div>
+      <strong>④ 没人认领的 inactive</strong>
+      <code>BuildOwner.finalizeTree</code> 才会真正 unmount → State.dispose。
+      若同帧内已被 GlobalKey 接走，就不会被误杀。
+    </div>
+  </div>
+
+  <div class="diagram">GlobalKey 搬家（概念）
+
+位置 A                         休息室 (inactive)              位置 B
+┌─────────────┐                ┌──────────────┐             ┌─────────────┐
+│ Element+State│─deactivate──►│ 暂存，未 dispose│─retake──►│ 同一 Element │
+│ (GlobalKey K)│                │ Render 已 detach│  activate │ State 仍在   │
+└─────────────┘                └──────────────┘             └─────────────┘
+
+对比：若没有 GlobalKey，B 处只能 createElement + createState → 记事本清空重开。
+</div>
+
+  <div class="callout">
+    <div class="box">
+      <span class="lvl-tag b">小白</span>
+      GlobalKey 很重：全局唯一、查表、调试成本高。日常列表用 ValueKey 即可；
+      需要 <code>currentState</code> 或真要跨父保 State 时再用 GlobalKey。
+    </div>
+    <div class="box">
+      <span class="lvl-tag a">进阶</span>
+      <strong>不要</strong>在 build 里 <code>GlobalKey()</code> 现场 new——每次都是新钥匙，
+      等于主动扔掉旧 Element/State。钥匙应放在 State 字段里长期持有。
+      BuildOwner 内部有 <code>_globalKeyRegistry</code>；重复挂同一 key 会在 debug 断言炸掉。
+    </div>
+  </div>
+
+  <h4>和 StatefulElement 的一句对应</h4>
+  <pre><span class="c">// StatefulElement 构造（概念）</span>
+_state = widget.createState();
+state._element = <span class="k">this</span>;
+state._widget = widget;  <span class="c">// State 通过 Element 看见「当前图纸」</span>
+</pre>
+  <p>
+    搬家时复用的是整颗 <code>StatefulElement</code>（含其 <code>_state</code>），
+    所以 <code>state._widget</code> 会在后续 <code>update</code> 里换成新位置的配置，
+    但 State 实例本身不变——这就是「记事本跟着工头搬家」。
+  </p>
+
+  <h3 id="pipeline-owner">3.9 BuildOwner · BuildScope · PipelineOwner</h3>
   <div class="compare">
     <div>
       <h4>BuildOwner</h4>
       <ul>
-        <li>管理 dirty Elements</li>
-        <li><code>buildScope</code> 里按 depth 排序后 rebuild</li>
-        <li>处理 GlobalKey 注册</li>
-        <li><code>finalizeTree</code> 清理 inactive</li>
+        <li>整棵 Widget 树的「总管」：调度 build、GlobalKey、inactive</li>
+        <li><code>scheduleBuildFor</code> → 转发到 Element 的 <code>BuildScope</code></li>
+        <li><code>buildScope(context)</code>：flush 该 scope 的 dirty 列表</li>
+        <li><code>finalizeTree</code> 卸载 inactive；热重载 <code>reassemble</code></li>
       </ul>
     </div>
+    <div>
+      <h4>BuildScope</h4>
+      <ul>
+        <li>真正持有 <code>_dirtyElements</code> 的「重建隔离域」</li>
+        <li>默认：子跟父同一个 scope（根 Element 在 <code>assignOwner</code> 时新建）</li>
+        <li>特例：<code>LayoutBuilder</code> 自建 scope，约束未到前子孙不能提前 rebuild</li>
+        <li>自定义 scope 要自己在合适时机再调 <code>BuildOwner.buildScope</code></li>
+      </ul>
+    </div>
+  </div>
+  <div class="compare" style="margin-top:10px">
     <div>
       <h4>PipelineOwner</h4>
       <ul>
@@ -545,12 +1103,27 @@ return inflateWidget(newWidget, slot);  // createElement + mount
         <li>不负责 Widget.build</li>
       </ul>
     </div>
+    <div>
+      <h4>一句话</h4>
+      <ul>
+        <li><strong>BuildOwner</strong>：谁有权开 build 闸门、管钥匙（GlobalKey）与收尸</li>
+        <li><strong>BuildScope</strong>：这一闸门本次刷哪些 dirty Element</li>
+        <li><strong>PipelineOwner</strong>：配置更新后，谁去量尺寸、谁去画</li>
+      </ul>
+    </div>
+  </div>
+  <div class="plain"><span class="lvl-tag a">进阶</span>
+    方法名 <code>BuildOwner.buildScope(Element context)</code> 与类型 <code>BuildScope</code> 易混：
+    前者是「执行一次重建过程」；后者是「脏列表归属的作用域对象」。API 细节见
+    <a href="#c-build">§5.6</a>。
+    两个回调别混：<code>onBuildScheduled</code>（排下一帧）vs <code>scheduleRebuild</code>（自定义 scope 自安排）→
+    <a href="#c-callbacks">§5.6.1</a>。
   </div>
 
   <h3>3.10 为什么「父先子后」重建？</h3>
   <p>
     若子先 rebuild，父随后 build 又可能换掉子 Widget，子白干。
-    BuildOwner 按 <code>Element.depth</code> 排序，保证祖先先更新，子在最终配置下再更新；若父 rebuild 已更新过某子，会跳过该子的脏标记。
+    <code>BuildScope._flushDirtyElements</code> 按 <code>Element.depth</code> 排序，保证祖先先更新，子在最终配置下再更新；若父 rebuild 已更新过某子，会跳过该子的脏标记。
   </p>
 
 </section>
@@ -687,13 +1260,13 @@ return inflateWidget(newWidget, slot);  // createElement + mount
 <article class="klass">
   <header><span class="name">BuildContext</span><span class="kind">抽象接口 · Element 实现</span></header>
   <div class="body"><p class="role">「我在树上的位置」。Theme.of(context) 的 context 就是它。</p>
-  <table class="data methods"><tr><th>方法 / 成员</th><th>作用与用法</th></tr><tr><th class='m'>widget</th><td>当前 Element 对应的 Widget。</td></tr><tr><th class='m'>owner</th><td>BuildOwner？相关拥有者。</td></tr><tr><th class='m'>mounted</th><td>是否仍活跃。</td></tr><tr><th class='m'>findAncestorWidgetOfExactType&lt;T&gt;()</th><td>向上找某种 Widget，不建立依赖。</td></tr><tr><th class='m'>findAncestorStateOfType&lt;T&gt;()</th><td>向上找 State（耦合高，慎用）。</td></tr><tr><th class='m'>findRootAncestorStateOfType&lt;T&gt;()</th><td>找到最根上的该类 State。</td></tr><tr><th class='m'>findAncestorRenderObjectOfType&lt;T&gt;()</th><td>向上找 RenderObject。</td></tr><tr><th class='m'>visitAncestorElements(visitor)</th><td>自定义向上遍历。</td></tr><tr><th class='m'>visitChildElements(visitor)</th><td>遍历直接子 Element。</td></tr><tr><th class='m'>dependOnInheritedWidgetOfExactType&lt;T&gt;({aspect})</th><td>查找并<strong>注册依赖</strong>；Inherited 通知时本 Element 会 rebuild。</td></tr><tr><th class='m'>dependOnInheritedElement(aspect)</th><td>更底层依赖登记。</td></tr><tr><th class='m'>getElementForInheritedWidgetOfExactType&lt;T&gt;()</th><td>只找不依赖（不自动重建）。</td></tr><tr><th class='m'>getInheritedWidgetOfExactType&lt;T&gt;()</th><td>取 InheritedWidget 实例（视版本/封装）。</td></tr><tr><th class='m'>describeElement / describeWidget…</th><td>错误信息友好描述。</td></tr><tr><th class='m'>size</th><td>布局完成后的尺寸（需 render 对象已 layout）。</td></tr></table>
+  <table class="data methods"><tr><th>方法 / 成员</th><th>作用与用法</th></tr><tr><th class='m'>widget</th><td>当前 Element 对应的 Widget。</td></tr><tr><th class='m'>owner</th><td>所属的 <code>BuildOwner?</code>。就是「这棵树的重建总管」。日常业务几乎不用读它；框架内部用它来 <code>scheduleBuildFor</code>。</td></tr><tr><th class='m'>mounted</th><td>是否仍活跃。</td></tr><tr><th class='m'>findAncestorWidgetOfExactType&lt;T&gt;()</th><td>向上找某种 Widget，不建立依赖。</td></tr><tr><th class='m'>findAncestorStateOfType&lt;T&gt;()</th><td>向上找 State（耦合高，慎用）。</td></tr><tr><th class='m'>findRootAncestorStateOfType&lt;T&gt;()</th><td>找到最根上的该类 State。</td></tr><tr><th class='m'>findAncestorRenderObjectOfType&lt;T&gt;()</th><td>向上找 RenderObject。</td></tr><tr><th class='m'>visitAncestorElements(visitor)</th><td>自定义向上遍历。</td></tr><tr><th class='m'>visitChildElements(visitor)</th><td>遍历直接子 Element。</td></tr><tr><th class='m'>dependOnInheritedWidgetOfExactType&lt;T&gt;({aspect})</th><td>查找并<strong>注册依赖</strong>；Inherited 通知时本 Element 会 rebuild。</td></tr><tr><th class='m'>dependOnInheritedElement(aspect)</th><td>更底层依赖登记。</td></tr><tr><th class='m'>getElementForInheritedWidgetOfExactType&lt;T&gt;()</th><td>只找不依赖（不自动重建）。</td></tr><tr><th class='m'>getInheritedWidgetOfExactType&lt;T&gt;()</th><td>取 InheritedWidget 实例（视版本/封装）。</td></tr><tr><th class='m'>describeElement / describeWidget…</th><td>错误信息友好描述。</td></tr><tr><th class='m'>size</th><td>布局完成后的尺寸（需 render 对象已 layout）。</td></tr></table>
   </div>
 </article><h3 id="c-element">5.2 Element 家族</h3>
 <article class="klass">
   <header><span class="name">Element</span><span class="kind"><span class="chip e">管家</span>implements BuildContext</span></header>
   <div class="body"><p class="role">中枢：挂树、差分、脏调度。</p>
-  <table class="data methods"><tr><th>方法 / 成员</th><th>作用与用法</th></tr><tr><th class='m'>mount(parent, newSlot)</th><td>首次入树。</td></tr><tr><th class='m'>update(newWidget)</th><td>canUpdate 通过后灌新配置。</td></tr><tr><th class='m'>updateChild(child, newWidget, slot)</th><td>子节点差分核心。</td></tr><tr><th class='m'>updateChildren(oldElements, newWidgets, …)</th><td>多孩子列表差分（MultiChild 用）。</td></tr><tr><th class='m'>inflateWidget(newWidget, slot)</th><td>createElement + mount。</td></tr><tr><th class='m'>performRebuild()</th><td>真正重建；ComponentElement 会 build。</td></tr><tr><th class='m'>rebuild()</th><td>若 dirty 则 performRebuild。</td></tr><tr><th class='m'>markNeedsBuild()</th><td>标脏并请求调度。</td></tr><tr><th class='m'>deactivate() / unmount()</th><td>离树 / 最终清理。</td></tr><tr><th class='m'>activate()</th><td>从 inactive 回到树。</td></tr><tr><th class='m'>attach / detach Notification</th><td>与 BuildOwner 连接。</td></tr><tr><th class='m'>didChangeDependencies()</th><td>依赖变了。</td></tr><tr><th class='m'>visitChildren(visitor)</th><td>遍历子 Element。</td></tr><tr><th class='m'>widget / renderObject / depth / slot / dirty</th><td>状态查询。</td></tr><tr><th class='m'>markNeedsBuild 相关 debugDoingBuild</th><td>调试断言期。</td></tr></table>
+  <table class="data methods"><tr><th>方法 / 成员</th><th>作用与用法</th></tr><tr><th class='m'>mount(parent, newSlot)</th><td>首次入树；缓存父的 <code>buildScope</code>。</td></tr><tr><th class='m'>update(newWidget)</th><td>canUpdate 通过后灌新配置。</td></tr><tr><th class='m'>updateChild(child, newWidget, slot)</th><td>子节点差分核心（不受 buildScope 隔离限制：父主动 updateChild 仍可重建子）。</td></tr><tr><th class='m'>updateChildren(oldElements, newWidgets, …)</th><td>多孩子列表差分（MultiChild 用）。</td></tr><tr><th class='m'>inflateWidget(newWidget, slot)</th><td>createElement + mount。</td></tr><tr><th class='m'>performRebuild()</th><td>真正重建；ComponentElement 会 build。</td></tr><tr><th class='m'>rebuild()</th><td>若 dirty 则 performRebuild。</td></tr><tr><th class='m'>markNeedsBuild()</th><td>标脏 → <code>owner.scheduleBuildFor(this)</code> → 进本 Element 的 <code>BuildScope</code> 脏列表。</td></tr><tr><th class='m'>owner</th><td>所属 <code>BuildOwner?</code>。</td></tr><tr><th class='m'>buildScope</th><td>所属 <code>BuildScope</code>（默认继承父；LayoutBuilder 等可 override）。</td></tr><tr><th class='m'>deactivate() / unmount()</th><td>离树 / 最终清理。</td></tr><tr><th class='m'>activate()</th><td>从 inactive 回到树。</td></tr><tr><th class='m'>attach / detach Notification</th><td>与通知树连接。</td></tr><tr><th class='m'>didChangeDependencies()</th><td>依赖变了。</td></tr><tr><th class='m'>visitChildren(visitor)</th><td>遍历子 Element。</td></tr><tr><th class='m'>widget / renderObject / depth / slot / dirty</th><td>状态查询。</td></tr></table>
   </div>
 </article>
 <article class="klass">
@@ -802,7 +1375,264 @@ return inflateWidget(newWidget, slot);  // createElement + mount
   <div class="body"><p class="role">不创建自己的 RenderObject，只改子在父上的 parentData。</p>
   <table class="data"><tr><th>方法 / 成员</th><th>作用与用法</th></tr><tr><th class='m'>Expanded</th><td>Flexible(fit: tight)：吃掉剩余 flex 空间。</td></tr><tr><th class='m'>Flexible</th><td>flex + fit(loose/tight)，参与 Flex 分配。</td></tr><tr><th class='m'>Positioned</th><td>写 StackParentData：left/top/right/bottom/width/height。</td></tr><tr><th class='m'>applyParentData</th><td>ParentDataWidget 把配置写到 child.renderObject.parentData。</td></tr></table>
   </div>
-</article></section>
+</article>
+
+<h3 id="c-build">5.6 BuildOwner / BuildScope（调度核心）</h3>
+<p>
+  <span class="lvl-tag b">小白</span>：setState 后「谁决定下一帧重建哪些节点」——答案就是这一对。
+  <span class="lvl-tag a">进阶</span>：脏列表在 <code>BuildScope</code>；<code>BuildOwner</code> 负责开闸、GlobalKey、收尸、以及把调度接到 <code>SchedulerBinding</code>。
+  源码：<code>package:flutter/src/widgets/framework.dart</code>。
+</p>
+
+<article class="klass" id="c-buildowner">
+  <header><span class="name">BuildOwner</span><span class="kind"><span class="chip e">调度</span>widgets 框架总管</span></header>
+  <div class="body">
+    <p class="role">
+      管理整棵（或一棵离屏）Widget 树的生命周期协作：把 Element 标脏后的重建请求接到帧调度、
+      执行 <code>buildScope</code>、登记 GlobalKey、在帧末 <code>finalizeTree</code> 卸载 inactive Element、
+      热重载时 <code>reassemble</code>。主实例通常是 <code>WidgetsBinding.buildOwner</code>，由
+      <code>WidgetsBinding.drawFrame</code> 驱动；也可用额外 BuildOwner 搭离屏测量树
+      （见官方 <code>build_owner.0.dart</code> 示例）。
+    </p>
+    <table class="data methods"><tr><th>方法 / 成员</th><th>作用与用法</th></tr>
+<tr><th class='m'>BuildOwner({onBuildScheduled, focusManager})</th><td>构造。首次有脏 Element 时调 <code>onBuildScheduled</code>（框架里用来 <code>scheduleFrame</code>）。未传 focusManager 时会新建并 <code>registerGlobalHandlers</code>。</td></tr>
+<tr><th class='m'>onBuildScheduled</th><td>回调：本 Owner <strong>第一次</strong>有脏节点排进脏列表时触发。WidgetsBinding 赋成 <code>_handleBuildScheduled</code> → <code>ensureVisualUpdate()</code> → <strong>请求下一帧</strong>。详解见 <a href="#c-callbacks">§5.6.1</a>。</td></tr>
+<tr><th class='m'>focusManager</th><td>焦点树管理者；日常用 <code>FocusScope.of(context)</code>，很少直接碰。</td></tr>
+<tr><th class='m'>scheduleBuildFor(Element element)</th><td>前提：element 已 dirty 且 <code>owner == this</code>。把 element 交给 <code>element.buildScope._scheduleBuildFor</code>；若尚未安排 flush，则调 <code>onBuildScheduled</code>。</td></tr>
+<tr><th class='m'>buildScope(Element context, [VoidCallback? callback])</th><td><strong>一帧 build 阶段入口</strong>。取 <code>context.buildScope</code>：若有 callback 先跑（期间 setState 受限），再按 depth 排序 flush 该 scope 的 dirty 列表。无 callback 且脏列表空则直接 return。同时隐含 <code>lockState</code>。同一时刻只能有一个 buildScope 活跃。</td></tr>
+<tr><th class='m'>lockState(VoidCallback callback)</th><td>在 callback 内禁止 <code>setState</code>（debug 断言）。dispose / finalize 等路径使用，防止生命周期里乱标脏。</td></tr>
+<tr><th class='m'>finalizeTree()</th><td>帧末：在 lockState 下 unmount 所有 inactive Element，并做 GlobalKey 重复等 debug 检查。由 <code>drawFrame</code> 调用。</td></tr>
+<tr><th class='m'>globalKeyCount</th><td>当前登记的 GlobalKey 数量；可观察「GlobalKey 是否泄漏式增长」。</td></tr>
+<tr><th class='m'>reassemble(Element root)</th><td>热重载：从 root 向下 <code>reassemble()</code>。仅开发期；昂贵。</td></tr>
+<tr><th class='m'>debugBuilding</th><td>debug 下是否正处于 build 阶段。</td></tr>
+    </table>
+    <div class="plain" style="margin-top:8px">
+      <strong>和 Element 的关系：</strong>根 Element 经 <code>RootElementMixin.assignOwner(owner)</code> 挂上 BuildOwner，
+      同时新建默认 <code>BuildScope()</code>；子孙 mount 时继承父的 scope（除非 override）。
+      <strong>和 PipelineOwner：</strong>BuildOwner 只管「配置树怎么 rebuild」；layout/paint 脏列表在 PipelineOwner。
+    </div>
+  </div>
+</article>
+
+<article class="klass" id="c-buildscope">
+  <header><span class="name">BuildScope</span><span class="kind"><span class="chip e">调度</span>final class · 重建隔离域</span></header>
+  <div class="body">
+    <p class="role">
+      决定<strong>一次</strong> <code>BuildOwner.buildScope(context)</code> 会刷哪些 dirty Element：
+      只重建与 <code>context</code> <strong>同一个</strong> <code>Element.buildScope</code> 的脏节点，其它 scope 跳过。
+      Element 默认与父共享 scope；特殊 Element（典型：<code>LayoutBuilder</code>）可 override
+      <code>buildScope</code>，自建隔离域，避免「约束还没算出来，子孙就抢先 rebuild」。
+    </p>
+    <table class="data methods"><tr><th>方法 / 成员</th><th>作用与用法</th></tr>
+<tr><th class='m'>BuildScope({scheduleRebuild})</th><td>构造。可选回调：本 scope 里<strong>第一次</strong>有 Element 变脏、且当前没在 building 时调用，提示「稍后要对这个 scope 再调一次 BuildOwner.buildScope」。</td></tr>
+<tr><th class='m'>scheduleRebuild</th><td><code>VoidCallback?</code>。本 scope 第一次变脏且当前没在 building 时调用。根默认 scope 常为 <strong>null</strong>；LayoutBuilder 等自建 scope 用它去 <code>markNeedsLayout</code>，layout 时再对本 scope 调 <code>buildScope</code>。详解见 <a href="#c-callbacks">§5.6.1</a>。</td></tr>
+<tr><th class='m'>_dirtyElements（内部）</th><td>真正的脏列表。排序键 <code>Element._sort</code>（depth 优先）。build 过程中若又有节点变脏，会标 <code>_dirtyElementsNeedsResorting</code> 再排序。</td></tr>
+<tr><th class='m'>_scheduleBuildFor(element)（内部）</th><td>由 BuildOwner.scheduleBuildFor 转发；入脏列表、必要时触发 scheduleRebuild。源码上常挂一串 <code>@pragma</code> 内联提示——含义见 <a href="#anno-pragma">§11.3</a>。</td></tr>
+<tr><th class='m'>_tryRebuild(element)（内部）</th><td>真正调用 <code>element.rebuild()</code>；用户 build 抛错时靠 <code>@pragma('vm:notify-debugger-on-exception')</code> 让调试器停在实处。</td></tr>
+<tr><th class='m'>_flushDirtyElements（内部）</th><td>排序 → 逐个 <code>_tryRebuild</code> → 清列表。只用 <code>identical(element.buildScope, this)</code> 留下「仍属于本域」的节点（<a href="#api-identical">identical 讲解</a>）。</td></tr>
+    </table>
+    <div class="plain" style="margin-top:8px">
+      <strong>心智模型：</strong>
+      <pre style="margin:6px 0 0">setState
+  → Element.markNeedsBuild
+  → BuildOwner.scheduleBuildFor
+       ├─ （Owner 首次脏）onBuildScheduled → 排下一帧   ← 主树刷新入口
+       └─ BuildScope._scheduleBuildFor
+            ├─ 丢进本 scope 脏列表
+            └─ （Scope 首次脏且有回调）scheduleRebuild?  ← 仅自定义 scope
+
+  下一帧 WidgetsBinding.drawFrame
+  → BuildOwner.buildScope(rootElement)   // 真正 flush 根 scope 的 dirty
+  → （LayoutBuilder）layout 阶段再 buildScope(自己的根)</pre>
+    </div>
+    <div class="plain">
+      <strong>注意：</strong><code>updateChild</code> <em>不</em>看 buildScope——父在自己的 rebuild 里主动更新子时，子仍可能立刻被 update/rebuild。
+      Scope 隔离的是「脏列表 flush」路径，不是所有更新路径。自定义 scope 时<strong>始终返回同一实例</strong>，运行期改返回值不受支持。
+    </div>
+  </div>
+</article>
+
+<h3 id="c-callbacks">5.6.1 <code>onBuildScheduled</code> vs <code>scheduleRebuild</code>（两个回调别混）</h3>
+<div class="plain big">
+  <strong>结论先记：</strong>决定「会不会排来下一帧」的是
+  <code>BuildOwner.onBuildScheduled</code>，<strong>不是</strong>
+  <code>BuildScope.scheduleRebuild</code>。
+  它<strong>并不</strong>当场重建 dirty Element；真正<strong>重建</strong>的是帧里的
+  <code>BuildOwner.buildScope(context)</code>（flush 该 BuildScope 脏列表）。
+  用词取舍见 <a href="#c-rebuild-word">§5.6.2</a>。
+</div>
+
+<table class="data">
+  <tr><th></th><th><code>BuildOwner.onBuildScheduled</code></th><th><code>BuildScope.scheduleRebuild</code></th></tr>
+  <tr>
+    <td>挂在谁身上</td>
+    <td><code>BuildOwner</code> 字段</td>
+    <td><code>BuildScope</code> 构造参数 / 字段</td>
+  </tr>
+  <tr>
+    <td>谁调用</td>
+    <td><code>BuildOwner.scheduleBuildFor</code>：本 Owner <strong>第一次</strong>需要 flush 脏列表时（用 <code>_scheduledFlushDirtyElements</code> 防抖）</td>
+    <td><code>BuildScope._scheduleBuildFor</code>：本 scope <strong>第一次</strong>变脏，且当前 <strong>没在</strong> <code>_building</code> 时</td>
+  </tr>
+  <tr>
+    <td>默认有没有</td>
+    <td><strong>有。</strong><code>WidgetsBinding</code> 赋值：<code>buildOwner.onBuildScheduled = _handleBuildScheduled</code></td>
+    <td>根默认 <code>BuildScope()</code> <strong>常常是 null</strong>（不做事）</td>
+  </tr>
+  <tr>
+    <td>回调里干什么</td>
+    <td><code>_handleBuildScheduled</code> → <code>ensureVisualUpdate()</code> → 请求视觉更新 / <strong>安排下一帧</strong></td>
+    <td>由自定义 scope 自己定。LayoutBuilder：转到 <code>markNeedsLayout</code> / layout callback，等 layout 时再对本 scope 调 <code>BuildOwner.buildScope</code></td>
+  </tr>
+  <tr>
+    <td>人话</td>
+    <td>「整棵（主）树脏了，请引擎排一帧」</td>
+    <td>「我这个隔离域脏了，请调用方自己找时机再 flush <em>我</em>」</td>
+  </tr>
+  <tr>
+    <td>和「刷 dirty」的关系</td>
+    <td>只负责<strong>要不要来帧</strong>；不亲自遍历脏列表</td>
+    <td>不负责主树下一帧；只帮<strong>非默认 scope</strong>安排「稍后对本域 buildScope」</td>
+  </tr>
+</table>
+
+<div class="diagram">调用顺序（主树 setState）
+
+BuildOwner.scheduleBuildFor(element)
+  │
+  ├─ if 尚未安排过 flush:
+  │     onBuildScheduled!()
+  │       → WidgetsBinding._handleBuildScheduled()
+  │       → ensureVisualUpdate()          // ★ 决定：会有下一帧
+  │
+  └─ element.buildScope._scheduleBuildFor(element)
+        ├─ 加入 BuildScope._dirtyElements // 只是入队
+        └─ scheduleRebuild?.call()        // 根 scope 多为 null，跳过
+
+…… 下一帧 ……
+
+WidgetsBinding.drawFrame()
+  → BuildOwner.buildScope(rootElement)   // ★ 真正：按 depth 重建 dirty
+       → 取 rootElement.buildScope
+       → _flushDirtyElements(...)
+</div>
+
+<div class="plain">
+  <strong>为什么同一次 <code>scheduleBuildFor</code> 里两个回调都可能出现？</strong>
+  它们分工不同、防抖粒度也不同：
+  <ul>
+    <li><code>onBuildScheduled</code>：按 <strong>BuildOwner</strong> 防抖——同一帧里你 setState 一百次，通常只排<strong>一次</strong>帧。</li>
+    <li><code>scheduleRebuild</code>：按 <strong>BuildScope</strong> 防抖——只对「这个隔离域第一次变脏」喊一声；主树默认域往往根本没挂这个回调。</li>
+  </ul>
+</div>
+
+<div class="plain">
+  <strong>LayoutBuilder 为何依赖 <code>scheduleRebuild</code>？</strong>
+  它自建独立 <code>BuildScope</code>，子孙的脏节点<strong>不会</strong>在主树 <code>drawFrame</code> 开头那次 <code>buildScope(root)</code> 里被刷掉
+  （<code>identical(element.buildScope, rootScope)</code> 对不上）。
+  所以必须在 <code>scheduleRebuild</code> 里把自己挂到 layout 流程，等约束已知后再
+  <code>BuildOwner.buildScope(layoutBuilderElement)</code> 专刷这一域。
+  若误以为 <code>scheduleRebuild</code> 负责「下一帧刷新全树」，就会和主路径搞反。
+</div>
+
+<div class="callout">
+  <div class="box"><span class="lvl-tag b">小白</span>记住一句：<code>onBuildScheduled</code> = 喊下一帧；帧到了用 <code>buildScope</code> <strong>重建</strong> dirty Element。根树上的 <code>scheduleRebuild</code> 你可以当「没有」。</div>
+  <div class="box"><span class="lvl-tag a">进阶</span>自己搞离屏树 / 自定义 BuildScope 时：Owner 仍要挂能 <code>ensureVisualUpdate</code>（或等价）的 <code>onBuildScheduled</code>；每个自定义 scope 还要自己实现 <code>scheduleRebuild</code> → 合适时机再 <code>buildScope(该域根)</code>。</div>
+</div>
+
+<h3 id="c-rebuild-word">5.6.2 <code>onBuildScheduled</code> 到底在说什么？「重建 / 刷新 / 更新」哪个贴切</h3>
+
+<div class="plain big">
+  <strong>对你那句话的校正：</strong>
+  不完全是「告诉 WidgetsBinding：下一帧要去重建 BuildScope 里的 dirty elements」这么直接。
+  更贴切的说法是：
+  <br/><br/>
+  <code>onBuildScheduled</code> → WidgetsBinding → <code>ensureVisualUpdate()</code> →（必要时）<code>scheduleFrame()</code>：
+  <strong>「界面可能变了，请安排一帧视觉更新。」</strong>
+  <br/><br/>
+  这一帧到来后，<code>drawFrame</code> 里才会
+  <code>buildOwner.buildScope(root)</code>，去<strong>重建</strong>根 BuildScope（等）里入队的 dirty Element；
+  随后还可能 layout / paint。回调本身<strong>不遍历、不 rebuild</strong>脏列表。
+</div>
+
+<table class="data">
+  <tr><th>用词</th><th>贴切度</th><th>对应框架语义</th><th>什么时候用</th></tr>
+  <tr>
+    <td><strong>重建</strong>（rebuild）</td>
+    <td><strong>最贴切</strong>（对 dirty Element 而言）</td>
+    <td><code>Element.rebuild</code> / <code>performRebuild</code> / <code>State.build</code>；由 <code>BuildOwner.buildScope</code> → <code>_flushDirtyElements</code> 触发</td>
+    <td>说「脏节点会被怎样处理」时，优先说<strong>重建</strong></td>
+  </tr>
+  <tr>
+    <td><strong>更新</strong>（update）</td>
+    <td>次贴切，偏宽</td>
+    <td>常指 <code>updateChild</code> / <code>element.update</code> / 配置变更；也口语里泛指「UI 变了」</td>
+    <td>说差分、灌新 Widget 配置时可用；别拿它专指 onBuildScheduled</td>
+  </tr>
+  <tr>
+    <td><strong>刷新</strong></td>
+    <td>口语可以，技术上最糊</td>
+    <td>没有单一 API 叫「刷新」；听者可能以为是 paint、整页重绘、或下拉刷新</td>
+    <td>对产品/非框架语境随口说「界面刷新」没事；写原理笔记慎用</td>
+  </tr>
+  <tr>
+    <td><strong>排帧 / 请求视觉更新</strong></td>
+    <td><strong>对 onBuildScheduled 本身最贴切</strong></td>
+    <td><code>ensureVisualUpdate</code> / <code>scheduleFrame</code></td>
+    <td>描述回调<strong>当下</strong>做了什么时用这个，不要说「回调里重建了」</td>
+  </tr>
+</table>
+
+<div class="diagram">分层说清楚（推荐记忆）
+
+① onBuildScheduled
+   含义：请求「来一帧」（ensureVisualUpdate / scheduleFrame）
+   不做：不重建 Element、不 layout、不 paint
+
+② 该帧 drawFrame → BuildOwner.buildScope(root)
+   含义：对所属 BuildScope 的 dirty Elements 做【重建】
+   （rebuild → build 出新 Widget → updateChild …）
+
+③ 同帧后续 PipelineOwner.flushLayout / flushPaint
+   含义：需要的话再量尺寸、再绘制
+   口语里的「刷新到屏幕上」往往到这一步才算看完
+</div>
+
+<div class="plain">
+  <strong>推荐表述（可直接背）：</strong>
+  <ul>
+    <li><code>onBuildScheduled</code>：告诉 WidgetsBinding——<strong>请安排下一帧的视觉更新</strong>（排帧），因为有 Element 进了某个 BuildScope 的脏列表。</li>
+    <li>下一帧里：框架会<strong>重建</strong>那些 dirty Element；若 RenderObject 也脏了，再 layout/paint。</li>
+    <li>所以：对回调本身 → 说「排帧 / 请求视觉更新」；对脏 Element 的命运 → 说「重建」。少说「刷新」，避免和绘制、业务下拉刷新搅在一起。</li>
+  </ul>
+</div>
+
+<div class="callout">
+  <div class="box"><span class="lvl-tag b">小白</span>回调 = 预约下一帧；帧里的 <code>buildScope</code> = 真去<strong>重建</strong>脏管家（Element）。</div>
+  <div class="box"><span class="lvl-tag a">进阶</span><code>ensureVisualUpdate</code> 在已处于合适帧相位时可能直接 <code>scheduleFrame</code>，语义仍是「保证会有视觉更新机会」，不是「立刻 buildScope」。</div>
+</div>
+
+<div class="diagram">关系简图（概念）
+
+  WidgetsBinding.drawFrame
+       │
+       ├─ BuildOwner.buildScope(root)  ──【重建】──►  root BuildScope 的 dirty Elements
+       │
+       ├─ PipelineOwner.flushLayout
+       │       └─ LayoutBuilder.performLayout
+       │              └─ BuildOwner.buildScope(layoutBuilderElement)  // 再【重建】该域
+       │
+       └─ BuildOwner.finalizeTree()  → unmount inactive
+
+  Element.owner      → 哪一个 BuildOwner（通常全局一个）
+  Element.buildScope → 脏了进哪一个列表 / 哪一次 buildScope 会重建到我
+
+  onBuildScheduled   → 【排帧 / 请求视觉更新】（主路径）
+  scheduleRebuild    → 自定义 scope 自己何时再 buildScope
+  buildScope(...)    → 【重建】该 scope 内 dirty Elements
+</div>
+
+</section>
 <section class="block" id="layout-widgets">
   <h2>6. Row / Column / Stack 原理（含约束传递）</h2>
 
@@ -1092,14 +1922,228 @@ ref.watch(userProvider).when(
   </div>
 </section>
 
+<section class="block" id="common-apis">
+  <h2>9. 常用方法（读 framework / 写业务都会撞上）</h2>
+  <p>
+    这里集中讲一批「不是某个 Widget 类上的方法、但框架源码和日常代码里极高频」的顶层函数 / Object 能力。
+    先把 <code>identical</code> 吃透——三棵树差分、const 优化、BuildScope 脏列表判断都靠它。
+  </p>
+
+  <h3 id="api-identical">9.1 <code>identical(a, b)</code> —— 是不是「同一个物件」</h3>
+  <div class="plain big">
+    <strong>一句话：</strong><code>identical(a, b)</code> 问的是「内存里是不是同一个对象」，
+    不管类有没有重写 <code>==</code>。是 → <code>true</code>；只是「长得一样」但两个实例 → <code>false</code>。
+  </div>
+
+  <table class="data">
+    <tr><th>对比</th><th><code>identical(a, b)</code></th><th><code>a == b</code></th></tr>
+    <tr><td>比什么</td><td>对象<strong>身份</strong>（同一个引用）</td><td>对象<strong>相等性</strong>（可被类重写）</td></tr>
+    <tr><td>谁说了算</td><td>语言 / VM，你改不了</td><td>类的 <code>operator ==</code>（默认才接近 identical）</td></tr>
+    <tr><td>两个 const 相同字面</td><td>常为 <code>true</code>（规范化合一）</td><td>通常也是 <code>true</code></td></tr>
+    <tr><td>两个 new 出的「字段相同」</td><td>一般 <code>false</code></td><td>若重写了 == 可能 <code>true</code>（如 ValueKey）</td></tr>
+    <tr><td>性能</td><td>极便宜（指针比一下）</td><td>可能走自定义逻辑，更贵</td></tr>
+  </table>
+
+  <pre><span class="c">// 1) 基本用法</span>
+<span class="k">final</span> a = Object();
+<span class="k">final</span> b = a;
+<span class="k">final</span> c = Object();
+print(identical(a, b)); <span class="c">// true  同一引用</span>
+print(identical(a, c)); <span class="c">// false 两个物件</span>
+print(a == c);          <span class="c">// false Object 默认 == 也是比身份</span>
+
+<span class="c">// 2) const 规范化：相同 const 表达式往往 identical</span>
+<span class="k">const</span> x = Text('hi');
+<span class="k">const</span> y = Text('hi');
+print(identical(x, y)); <span class="c">// true（通常）——这就是 const 省 rebuild 的底气之一</span>
+
+<span class="k">final</span> p = Text('hi');
+<span class="k">final</span> q = Text('hi');
+print(identical(p, q)); <span class="c">// false：每次 new 新实例</span>
+print(p == q);          <span class="c">// Text 若按字段比，可能 true；但框架差分优先看 identical / canUpdate</span>
+
+<span class="c">// 3) 和 == 被重写时的差别（经典坑）</span>
+<span class="k">class</span> <span class="n">Money</span> {
+  Money(this.amount);
+  <span class="k">final</span> <span class="k">int</span> amount;
+  @override
+  <span class="k">bool</span> <span class="k">operator</span> ==(Object other) =&gt;
+      other <span class="k">is</span> Money &amp;&amp; other.amount == amount;
+  @override
+  <span class="k">int</span> get hashCode =&gt; amount.hashCode;
+}
+<span class="k">final</span> m1 = Money(100);
+<span class="k">final</span> m2 = Money(100);
+print(m1 == m2);          <span class="c">// true  值相等</span>
+print(identical(m1, m2)); <span class="c">// false 仍是两个对象</span>
+</pre>
+
+  <div class="plain">
+    <strong>框架里哪儿在用（读源码对照）：</strong>
+    <ul>
+      <li><code>Widget.canUpdate</code> 之前，很多路径先 <code>identical(newWidget, oldWidget)</code>——同一个配置对象就<strong>直接跳过</strong>更新（const 子树常走这条快路）。</li>
+      <li><code>BuildScope._flushDirtyElements</code>：<code>identical(element.buildScope, this)</code>——确认脏节点仍属于<strong>当前这个</strong>重建域，避免刷错 scope。</li>
+      <li>Element / Inherited 更新里大量「还是不是原来那个 widget / element」的短路判断。</li>
+    </ul>
+    <strong>你业务里什么时候该用：</strong>
+    缓存「是不是同一个 controller / 同一个 scrollController / 同一个 notifier 实例」时用 <code>identical</code>；
+    比「两个模型数据一不一样」用 <code>==</code>（并配对好 <code>hashCode</code>）。
+    <strong>别混：</strong>列表里 <code>indexOf</code> / <code>contains</code> 走的是 <code>==</code>，不是 identical。
+  </div>
+
+  <h3 id="api-eq">9.2 <code>==</code> / <code>hashCode</code> / <code>Object.hash</code></h3>
+  <table class="data">
+    <tr><th>方法 / 成员</th><th>干什么（人话）</th><th>怎么用</th></tr>
+    <tr>
+      <td><code>operator ==</code></td>
+      <td>「值相不相等」。重写后必须同步重写 <code>hashCode</code>，否则丢进 Set/Map 会乱。</td>
+      <td>值对象、Key（如 ValueKey）、Equatable 模型。</td>
+    </tr>
+    <tr>
+      <td><code>hashCode</code></td>
+      <td>给哈希表用的整数指纹；相等对象 hashCode 必须相同。</td>
+      <td>与 == 字段一致：常用 <code>Object.hash(a, b, c)</code>。</td>
+    </tr>
+    <tr>
+      <td><code>Object.hash(...)</code></td>
+      <td>把多个字段合成一个 hashCode 的官方写法。</td>
+      <td><code>int get hashCode =&gt; Object.hash(id, name);</code></td>
+    </tr>
+    <tr>
+      <td><code>Object.hashAll(iterable)</code></td>
+      <td>列表/可迭代字段整体参与哈希。</td>
+      <td>字段是 List 时。</td>
+    </tr>
+    <tr>
+      <td><code>identityHashCode(o)</code></td>
+      <td>按<strong>身份</strong>算哈希，无视你重写的 hashCode。</td>
+      <td>调试、IdentityMap；少在业务相等逻辑里用。</td>
+    </tr>
+  </table>
+  <pre><span class="k">class</span> <span class="n">User</span> {
+  User(this.id, this.name);
+  <span class="k">final</span> <span class="k">int</span> id;
+  <span class="k">final</span> String name;
+  @override
+  <span class="k">bool</span> <span class="k">operator</span> ==(Object other) =&gt;
+      other <span class="k">is</span> User &amp;&amp; other.id == id &amp;&amp; other.name == name;
+  @override
+  <span class="k">int</span> get hashCode =&gt; Object.hash(id, name);
+}
+</pre>
+
+  <h3 id="api-foundation">9.3 foundation 里几个超常用工具</h3>
+  <table class="data">
+    <tr><th>方法</th><th>干什么（人话）</th><th>典型场景</th></tr>
+    <tr>
+      <td><code>listEquals(a, b)</code></td>
+      <td>逐元素用 <code>==</code> 比两个 List（含 null 处理）。</td>
+      <td><code>updateShouldNotify</code>、自定义 Widget 比 children 配置。</td>
+    </tr>
+    <tr>
+      <td><code>mapEquals</code> / <code>setEquals</code></td>
+      <td>同上，对 Map / Set。</td>
+      <td>配置对象、主题扩展。</td>
+    </tr>
+    <tr>
+      <td><code>print</code></td>
+      <td>打日志；Release 也可能留下（视编译树摇）。</td>
+      <td>临时；更推荐下面 debugPrint。</td>
+    </tr>
+    <tr>
+      <td><code>debugPrint</code></td>
+      <td>节流打印，避免一次刷爆日志导致卡顿。</td>
+      <td>Flutter 日常调试首选。</td>
+    </tr>
+    <tr>
+      <td><code>debugPrintStack</code></td>
+      <td>把当前调用栈打出来。</td>
+      <td>查「谁触发了 rebuild / scheduleBuildFor」。</td>
+    </tr>
+    <tr>
+      <td><code>describeIdentity(object)</code></td>
+      <td>生成带短哈希的身份描述字符串。</td>
+      <td>读 error / toString 诊断信息。</td>
+    </tr>
+    <tr>
+      <td><code>shortHash(object)</code></td>
+      <td>身份哈希的短十六进制。</td>
+      <td>日志里区分「是不是同一个实例」。</td>
+    </tr>
+    <tr>
+      <td><code>assert(condition, [msg])</code></td>
+      <td>仅 Debug/Profile 检查；Release 通常剥离。</td>
+      <td>框架里铺天盖地；你自己也可在 API 入口断言。</td>
+    </tr>
+  </table>
+  <pre><span class="c">// updateShouldNotify 常见写法</span>
+@override
+<span class="k">bool</span> updateShouldNotify(MyInherited old) =&gt;
+    color != old.color || !listEquals(items, old.items);
+
+debugPrint('build $this');           <span class="c">// 优于无脑 print</span>
+assert(mounted, 'dispose 之后还 setState 了');
+</pre>
+
+  <h3 id="api-schedule">9.4 帧、微任务、build 后再做事</h3>
+  <table class="data">
+    <tr><th>方法</th><th>干什么（人话）</th><th>注意</th></tr>
+    <tr>
+      <td><code>scheduleMicrotask(fn)</code></td>
+      <td>当前事件之后、下一个事件之前跑 fn（微任务队列）。</td>
+      <td>比 Future() 更靠前；别在里面搞重活。</td>
+    </tr>
+    <tr>
+      <td><code>Future.microtask(fn)</code></td>
+      <td>同上，Future 包装。</td>
+      <td>和 scheduleMicrotask 同类时机。</td>
+    </tr>
+    <tr>
+      <td><code>Future(fn)</code> / <code>Future.delayed</code></td>
+      <td>丢进事件队列（更晚）。</td>
+      <td>「下一轮事件循环再做」。</td>
+    </tr>
+    <tr>
+      <td><code>WidgetsBinding.instance.addPostFrameCallback(cb)</code></td>
+      <td><strong>本帧画完</strong>再 cb（可拿到 size / 安全做依赖布局的事）。</td>
+      <td>build 里不能立刻读已 layout 的几何时用它。</td>
+    </tr>
+    <tr>
+      <td><code>SchedulerBinding.instance.scheduleFrameCallback</code></td>
+      <td>在下一帧回调里跑（更偏调度底层）。</td>
+      <td>一般业务用 addPostFrameCallback 即可。</td>
+    </tr>
+    <tr>
+      <td><code>WidgetsBinding.instance.scheduleFrame()</code></td>
+      <td>请求尽快来一帧（有脏才有意义）。</td>
+      <td>setState → markNeedsBuild 链路末尾会间接触发。</td>
+    </tr>
+  </table>
+  <pre><span class="c">// build 之后量尺寸</span>
+@override
+Widget build(BuildContext context) {
+  WidgetsBinding.instance.addPostFrameCallback((_) {
+    <span class="k">final</span> box = context.findRenderObject() <span class="k">as</span> RenderBox?;
+    debugPrint('size=${box?.size}');
+  });
+  <span class="k">return</span> <span class="k">const</span> SizedBox(width: 100, height: 40);
+}
+</pre>
+
+  <div class="callout">
+    <div class="box"><span class="lvl-tag b">小白</span>记住两对：比「是不是同一个」→ <code>identical</code>；比「值一不一样」→ <code>==</code>。build 后才能量的尺寸 → <code>addPostFrameCallback</code>。</div>
+    <div class="box"><span class="lvl-tag a">进阶</span>看到源码里铺天盖地的 <code>identical</code>，先想「这里是在走快路径跳过工作」；看到 <code>listEquals</code>，想「这里在认真比配置内容」。</div>
+  </div>
+</section>
+
 <section class="block" id="keywords">
-  <h2>9. Dart / Flutter 关键词一览（语言关键字）</h2>
+  <h2>10. Dart / Flutter 关键词一览（语言关键字）</h2>
   <p>
     你在 <code>framework.dart</code> 里看到的 <code>@protected</code> <strong>不是</strong> Dart 语言关键字，而是<strong>注解（annotation）</strong>。
     真正的语言关键词如下（写错会直接编译失败）。Flutter 没有单独再发明一套「Flutter 关键字」，业务代码用的就是 Dart。
   </p>
 
-  <h3>9.1 声明与类型</h3>
+  <h3>10.1 声明与类型</h3>
   <table class="data">
     <tr><th>关键词</th><th>功能</th></tr>
     <tr><td><code>var</code></td><td>声明变量，类型由初始化推断。</td></tr>
@@ -1113,7 +2157,7 @@ ref.watch(userProvider).when(
     <tr><td><code>Function</code></td><td>函数类型的共有超类型（也可当关键词式类型用）。</td></tr>
   </table>
 
-  <h3>9.2 类、成员、面向对象</h3>
+  <h3>10.2 类、成员、面向对象</h3>
   <table class="data">
     <tr><th>关键词</th><th>功能</th></tr>
     <tr><td><code>class</code></td><td>声明类。</td></tr>
@@ -1135,7 +2179,7 @@ ref.watch(userProvider).when(
     <tr><td><code>new</code></td><td>可选；现多省略。</td></tr>
   </table>
 
-  <h3>9.3 流程控制与异常</h3>
+  <h3>10.3 流程控制与异常</h3>
   <table class="data">
     <tr><th>关键词</th><th>功能</th></tr>
     <tr><td><code>if</code> / <code>else</code></td><td>条件。</td></tr>
@@ -1148,7 +2192,7 @@ ref.watch(userProvider).when(
     <tr><td><code>on</code></td><td>catch 指定类型；也用于 mixin on。</td></tr>
   </table>
 
-  <h3>9.4 异步、库与其它</h3>
+  <h3>10.4 异步、库与其它</h3>
   <table class="data">
     <tr><th>关键词</th><th>功能</th></tr>
     <tr><td><code>async</code> / <code>await</code></td><td>异步函数 / 等待 Future。</td></tr>
@@ -1163,7 +2207,7 @@ ref.watch(userProvider).when(
 </section>
 
 <section class="block" id="annotations">
-  <h2>10. @ 开头的是什么？—— 注解（Annotations）深讲</h2>
+  <h2>11. @ 开头的是什么？—— 注解（Annotations）深讲</h2>
   <div class="plain big">
     <code>@Something</code> = 给<strong>声明</strong>（类、方法、参数、库…）贴的元数据标签。
     编译器 / 分析器 / 运行时（少见）会读这些标签做检查或生成代码。
@@ -1173,7 +2217,7 @@ ref.watch(userProvider).when(
 @mustCallSuper
 void initState() { ... }</pre>
 
-  <h3>10.1 你在 framework.dart 最常见的（package:meta）</h3>
+  <h3>11.1 你在 framework.dart 最常见的（package:meta）</h3>
   <table class="data">
     <tr><th>注解</th><th>作用</th><th>违反时</th></tr>
     <tr>
@@ -1253,11 +2297,11 @@ void initState() { ... }</pre>
     </tr>
   </table>
 
-  <h3>10.2 Flutter / Dart 其它常见注解</h3>
+  <h3>11.2 Flutter / Dart 其它常见注解</h3>
   <table class="data">
     <tr><th>注解</th><th>功能</th></tr>
     <tr><td><code>@required</code></td><td>旧写法；现用语言关键词 <code>required</code>。</td></tr>
-    <tr><td><code>@pragma('vm:…')</code> / <code>@pragma('wasm:…')</code></td><td>给编译器/VM 的指令，如 entry-point、prefer-inline。</td></tr>
+    <tr><td><code>@pragma(...)</code></td><td>给<strong>编译器 / VM / wasm</strong> 的指令。详见下一小节（BuildScope 热路径上那一大串）。</td></tr>
     <tr><td><code>@immutable</code>（foundation）</td><td>与 meta 类似，Widget 体系使用。</td></tr>
     <tr><td><code>@immutable</code> + 全 final 字段</td><td>保证 Widget 可被安全当成值配置。</td></tr>
     <tr><td><code>@virtual</code></td><td>少见/历史。</td></tr>
@@ -1265,7 +2309,83 @@ void initState() { ... }</pre>
     <tr><td>Riverpod codegen：<code>@riverpod</code></td><td>生成 provider 代码。</td></tr>
   </table>
 
-  <h3>10.3 叠多个注解时怎么读</h3>
+  <h3 id="anno-pragma">11.3 <code>@pragma</code> 深讲 —— BuildScope 上那串是干什么的</h3>
+  <div class="plain big">
+    读 <code>BuildScope</code> 源码时，私有方法头顶会叠很多 <code>@pragma(...)</code>。
+    <strong>人话：</strong>这不是业务逻辑，是作者在跟编译器喊话——「这个函数太热了，尽量内联」「这里抛错时请让调试器好看一点」。
+    <strong>删掉它们程序还能跑</strong>；加上是为了性能和可调试性。你业务代码一般<strong>不用手写</strong>这些。
+  </div>
+
+  <pre><span class="c">// framework.dart · BuildScope 热路径（示意）</span>
+@pragma('dart2js:tryInline')
+@pragma('vm:prefer-inline')
+@pragma('wasm:prefer-inline')
+<span class="k">void</span> _scheduleBuildFor(Element element) { ... }
+
+@pragma('dart2js:tryInline')
+@pragma('vm:prefer-inline')
+@pragma('wasm:prefer-inline')
+@pragma('vm:notify-debugger-on-exception')
+<span class="k">void</span> _tryRebuild(Element element) { ... }
+
+@pragma('vm:notify-debugger-on-exception')
+<span class="k">void</span> _flushDirtyElements({<span class="k">required</span> Element debugBuildRoot}) { ... }
+</pre>
+
+  <table class="data">
+    <tr><th>注解</th><th>作用（直白）</th><th>出现在哪类方法</th></tr>
+    <tr>
+      <td><code>@pragma('vm:prefer-inline')</code></td>
+      <td>跟 <strong>Dart VM / AOT</strong> 说：尽量把这个函数<strong>内联</strong>到调用方，少一次真正的 call。适合极短、调用极频的函数。</td>
+      <td><code>_scheduleBuildFor</code>、<code>_tryRebuild</code>、<code>_dirtyElementIndexAfter</code> 等热路径。</td>
+    </tr>
+    <tr>
+      <td><code>@pragma('dart2js:tryInline')</code></td>
+      <td>跟 <strong>dart2js</strong>（编译成 JS，Web 旧后端）说：试着内联。名字带 try：编译器可以不听，但会努力。</td>
+      <td>同上；保证 Web（js）路径也尽量吃到内联收益。</td>
+    </tr>
+    <tr>
+      <td><code>@pragma('wasm:prefer-inline')</code></td>
+      <td>跟 <strong>Dart→Wasm</strong> 后端说：优先内联。Flutter Web 新后端会走到这里。</td>
+      <td>同上；三端（VM / JS / Wasm）各贴一条，避免「只优化了移动端」。</td>
+    </tr>
+    <tr>
+      <td><code>@pragma('vm:notify-debugger-on-exception')</code></td>
+      <td>跟 VM 说：这个函数里如果<strong>抛异常</strong>，请通知调试器（断在抛出点 / 更好的异步错误归因），而不是被框架 catch 后变成「莫名其妙的外层错误」。</td>
+      <td><code>_tryRebuild</code>（单个 Element rebuild 可能用户 build 抛错）、<code>_flushDirtyElements</code>（整次 flush）。方便你在 DevTools / IDE 里直接停在真正出错的 build。</td>
+    </tr>
+  </table>
+
+  <div class="plain">
+    <strong>为什么要叠三个「内联」？</strong>
+    Flutter 一套源码要跑：移动端 AOT（vm）、Chrome 的 JS（dart2js）、Wasm Web（wasm）。
+    每种后端认自己的 pragma 字符串，所以热函数常常<strong>三条一起贴</strong>——不是重复废话，是「每个后端各说一声」。
+  </div>
+  <div class="plain">
+    <strong>和 <code>@pragma('vm:entry-point')</code> 的区别（源码里也极常见）：</strong>
+    <ul>
+      <li><code>entry-point</code>：告诉编译器「别把我摇树删掉 / 别改名」，因为可能从原生 / 引擎反射式调进来（插件、Platform Channel 回调等）。</li>
+      <li><code>prefer-inline</code> / <code>tryInline</code>：不关「保命」，关「跑快点」。</li>
+      <li><code>notify-debugger-on-exception</code>：不关性能，关「调试体验」。</li>
+    </ul>
+  </div>
+  <div class="callout">
+    <div class="box"><span class="lvl-tag b">小白</span>看见方法上挂了好几行 <code>@pragma</code>：先跳过，去读方法体在干什么。那是引擎优化标签，不是 API 文档。</div>
+    <div class="box"><span class="lvl-tag a">进阶</span>自己写的包只有在「极热短函数」或「必须保留给原生调用的入口」时才考虑 pragma；乱贴无收益，还可能妨碍编译器自己的启发式。</div>
+  </div>
+
+  <h3>11.4 其它常见 <code>@pragma</code>（扫源码会遇到）</h3>
+  <table class="data">
+    <tr><th>注解</th><th>作用（直白）</th></tr>
+    <tr><td><code>@pragma('vm:entry-point')</code></td><td>保留符号，防止 tree-shaking / 混淆改名；引擎或反射要能找到它。</td></tr>
+    <tr><td><code>@pragma('vm:prefer-inline')</code></td><td>见上：VM 倾向内联。</td></tr>
+    <tr><td><code>@pragma('vm:never-inline')</code></td><td>反过来：不要内联（有时为了代码体积或调试栈更清晰）。</td></tr>
+    <tr><td><code>@pragma('vm:notify-debugger-on-exception')</code></td><td>见上：异常时通知调试器。</td></tr>
+    <tr><td><code>@pragma('vm:external-name', '...')</code></td><td>指定外部/原生侧看到的名字。</td></tr>
+    <tr><td><code>@pragma('dart2js:noInline')</code> 等</td><td>dart2js 侧控制内联 / 其它代码生成策略。</td></tr>
+  </table>
+
+  <h3>11.5 叠多个注解时怎么读</h3>
   <div class="diagram">@protected          // 访问约定：子类可用
 @mustCallSuper      // 重写契约：必须 super
 void didUpdateWidget(covariant StatefulWidget oldWidget) { ... }
@@ -1298,17 +2418,30 @@ void didUpdateWidget(covariant StatefulWidget oldWidget) { ... }
 </section>
 
 <section class="block" id="faq">
-  <h2>11. 易混点速查</h2>
+  <h2>12. 易混点速查</h2>
   <ol>
-    <li><strong>Widget 不是控件实例</strong>，Element/RenderObject 才是长寿角色。</li>
-    <li><strong>setState ≠ 立刻 paint</strong>，只是标脏等帧。</li>
-    <li><strong>canUpdate</strong> 看 runtimeType + key；引用相等是更快的短路。</li>
+    <li><strong>Widget 不是控件实例</strong>，Element/RenderObject 才是长寿角色。Widget 是图纸。</li>
+    <li><strong>setState ≠ 立刻 paint</strong>，只是标脏等帧；排帧靠 <code>onBuildScheduled</code>，真重建靠帧内 <code>buildScope</code>。</li>
+    <li><strong>updateChild 三岔口</strong>：identical 跳过 → canUpdate 则 update → 否则 deactivate + inflateWidget。</li>
+    <li><strong>inflateWidget</strong> 不一定 new：GlobalKey 可能从 inactive 里 <code>_retake</code> 再 activate。</li>
+    <li><strong>canUpdate</strong> 看 runtimeType + key；<code>identical</code> 是更快的「同一对象」短路。</li>
+    <li><strong>deactivate ≠ dispose</strong>：先休息室；同帧被 GlobalKey 接走可复活；没人要才 finalizeTree 里 dispose。</li>
+    <li><strong>didUpdateWidget</strong>：同 Element 换了 StatefulWidget 配置时调用；之后框架必 build，一般不必再 setState；别写成 async。</li>
+    <li><strong>rebuild(force: true)</strong>：父 updateChild 灌配置时子未必 dirty，force 保证仍会 performRebuild。</li>
+    <li><strong>identical vs ==</strong>：身份 vs 可重写的值相等。</li>
     <li><strong>Inherited / Provider</strong> 靠依赖登记通知；<strong>Riverpod</strong> 靠 container 依赖图。</li>
     <li><strong>Row/Column</strong> 是 Flex；溢出多半是约束无界或孩子太硬。</li>
     <li><strong>const</strong> 优化实例稳定性，不是禁止父 build。</li>
-    <li><strong>@protected 等</strong>是注解，不是语言访问级别关键词。</li>
+    <li><strong>@protected</strong> 等是分析器合同；<strong>@pragma</strong> 是给编译器/VM 的优化与调试指令。</li>
   </ol>
-  <div class="plain big">终极口诀：说明书（Widget）→ 管家（Element）→ 工人（RenderObject）；记事本（State / Provider / Riverpod）；@条是分析器的合同。</div>
+  <div class="plain big">终极口诀：图纸（Widget）→ 工头（Element）→ 施工队（RenderObject）；记事本（State / Provider / Riverpod）；identical 认身份；GlobalKey 能搬家；@pragma 是编译器小纸条。</div>
+  <p>系统精讲入口：
+    <a href="#three-deep">§2.5 三棵树深度精讲</a> ·
+    <a href="#pipeline-updatechild">§3.3 updateChild</a> ·
+    <a href="#pipeline-inflate">§3.4.1 inflateWidget</a> ·
+    <a href="#pipeline-stateful-update">§3.4.2 StatefulElement.update / didUpdateWidget</a> ·
+    <a href="#pipeline-keys">§3.8 GlobalKey 搬家</a>
+  </p>
 </section>
 
 <footer class="note">本地深度笔记 · 可离线用浏览器打开 · 右侧悬浮「快速定位」可跳转各知识点</footer>

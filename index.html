@@ -9,12 +9,69 @@
 <link rel="prefetch" href="tutorial-intermediate.html"/>
 <link rel="prefetch" href="tutorial-advanced.html"/>
 <link rel="prefetch" href="flutter-notes/index.html"/>
+<link rel="prefetch" href="flutter-three-trees.html"/>
+<link rel="prefetch" href="flutter-senior-interview.html"/>
 <style>
 .brand{font-size:clamp(32px,10vw,52px);font-weight:800;letter-spacing:.04em;margin:4px 0 6px;
   background:linear-gradient(105deg,#c2410c 0%,#7c3aed 45%,#0284c7 100%);
   -webkit-background-clip:text;background-clip:text;color:transparent}
 .brand-en{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
 @media(max-width:640px){.brand-en{letter-spacing:.12em}}
+.grid a.fl{border-top:4px solid var(--fl)}
+.badge.fl{color:var(--fl)}
+.fl-map{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0
+}
+@media(max-width:720px){.fl-map{grid-template-columns:1fr}}
+.fl-card{
+  border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--surface);min-width:0
+}
+.fl-card h3{margin:0 0 6px;font-size:15px}
+.fl-card p{margin:0;font-size:13px;color:var(--muted);line-height:1.55}
+.fl-card .tagline{font-size:11px;font-weight:800;letter-spacing:.04em;margin-bottom:6px}
+.fl-card.w .tagline{color:#2563eb}
+.fl-card.e .tagline{color:#059669}
+.fl-card.r .tagline{color:#c2410c}
+.fl-card h3{color:var(--ink)}
+.fl-card p{color:var(--muted)}
+.fl-card.w{background:#eff6ff;border-color:#bfdbfe}
+.fl-card.e{background:#ecfdf5;border-color:#a7f3d0}
+.fl-card.r{background:#fff7ed;border-color:#fed7aa}
+/* 夜晚：不用浅色 pastel 打底，避免浅底+浅字 */
+html[data-theme="dark"] .fl-card.w{
+  background:#152033;border-color:#1e3a5f
+}
+html[data-theme="dark"] .fl-card.e{
+  background:#14241c;border-color:#14532d
+}
+html[data-theme="dark"] .fl-card.r{
+  background:#2a1f14;border-color:#7c2d12
+}
+html[data-theme="dark"] .fl-card.w .tagline{color:#93c5fd}
+html[data-theme="dark"] .fl-card.e .tagline{color:#6ee7b7}
+html[data-theme="dark"] .fl-card.r .tagline{color:#fdba74}
+html[data-theme="dark"] .fl-card h3{color:var(--ink)}
+html[data-theme="dark"] .fl-card p{color:#c5cad3}
+.fl-flow{
+  font-family:var(--mono);font-size:12px;line-height:1.5;
+  background:var(--surface);border:1px dashed var(--line);border-radius:12px;
+  padding:12px 14px;margin:12px 0;overflow-x:auto;white-space:pre;color:var(--ink)
+}
+.fl-digest{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+@media(max-width:720px){.fl-digest{grid-template-columns:1fr}}
+.fl-digest .box{
+  background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:13.5px;line-height:1.65;color:var(--ink)
+}
+.fl-digest .box strong{display:block;margin-bottom:4px;color:var(--ink)}
+.fl-digest .box code{font-size:12px}
+.hi.fl{background:#eef2ff;border-color:#c7d2fe}
+.hi.fl a{color:#3730a3;border-bottom-color:rgba(55,48,163,.45);font-weight:700}
+html[data-theme="dark"] .hi.fl{
+  background:#1a2030;border-color:#334155
+}
+html[data-theme="dark"] .hi.fl a{
+  color:#a5b4fc;border-bottom-color:rgba(165,180,252,.5)
+}
 </style>
 </head><body>
 <div class="wrap">
@@ -53,11 +110,116 @@
 </div>
 </section>
 
+<!-- ========== Flutter 整合枢纽 ========== -->
+<section class="block" id="flutter">
+<h2>Flutter · 知识地图</h2>
+<p class="lead" style="margin-top:0">
+  已把「高级面试题库」与「三棵树原理」同步进霓虹栈：首页只留<strong>图文摘要 + 跳转</strong>，完整正文在子页，避免一页塞七千行。
+</p>
+
+<div class="grid">
+<a class="fl" href="flutter-three-trees.html"><span class="badge fl">机制</span><br/><strong>三棵树原理与 UI 更新</strong><br/><span class="note">图纸 / 工头 / 施工队 · updateChild · GlobalKey · didUpdateWidget</span></a>
+<a class="fl" href="flutter-senior-interview.html"><span class="badge fl">面试</span><br/><strong>高级工程师题库</strong><br/><span class="note">Isolate · 性能 · 直播全链路 · 口述卡 · 十一章深度总结</span></a>
+<a class="fl" href="flutter-notes/index.html"><span class="badge fl">教程</span><br/><strong>分阶段深度笔记</strong><br/><span class="note">初 / 进 / 高 · 状态管理 · foundation</span></a>
+</div>
+
+<h3 style="margin:22px 0 8px;font-size:16px">三棵树一眼看懂</h3>
+<p style="margin:0;font-size:13.5px;color:var(--muted)">口诀：Widget 描述，Element 协调与复用，RenderObject 干活——用 diff 把「便宜的频繁重建」和「昂贵的渲染」拆开。</p>
+<div class="fl-map">
+  <div class="fl-card w">
+    <div class="tagline">WIDGET · 图纸</div>
+    <h3>不可变配置</h3>
+    <p>描述「长什么样」。创建便宜，可随时扔掉；适合 <code>const</code> 规范化复用。</p>
+  </div>
+  <div class="fl-card e">
+    <div class="tagline">ELEMENT · 工头</div>
+    <h3>长寿实例</h3>
+    <p>挂树、diff、<code>canUpdate</code>、持有 State；<code>BuildContext</code> 就是它。</p>
+  </div>
+  <div class="fl-card r">
+    <div class="tagline">RENDER · 施工队</div>
+    <h3>布局 / 绘制</h3>
+    <p>layout · paint · hitTest。最贵，尽量 <code>updateRenderObject</code> 就地改。</p>
+  </div>
+</div>
+
+<div class="fl-flow">setState → markNeedsBuild → 下一帧 buildScope
+  → state.build 出新 Widget 图纸
+  → updateChild：identical 跳过
+                 / canUpdate → update（Stateful 会 didUpdateWidget）
+                 / 否则 deactivate + inflateWidget
+  → 必要时 markNeedsLayout / markNeedsPaint → 上屏
+
+GlobalKey 搬家：deactivate（休息室）→ inflate 时 _retake → activate（State 还在）</div>
+
+<div class="toc-mini">
+<a href="flutter-three-trees.html#three">三棵树职责</a>
+<a href="flutter-three-trees.html#three-deep">深度精讲</a>
+<a href="flutter-three-trees.html#pipeline-updatechild">updateChild</a>
+<a href="flutter-three-trees.html#pipeline-inflate">inflateWidget</a>
+<a href="flutter-three-trees.html#pipeline-stateful-update">didUpdateWidget</a>
+<a href="flutter-three-trees.html#pipeline-keys">GlobalKey 搬家</a>
+<a href="flutter-three-trees.html#const-deep">const 快路径</a>
+</div>
+
+<h3 style="margin:22px 0 8px;font-size:16px">面试高频摘要（来自题库）</h3>
+<div class="fl-digest">
+  <div class="box">
+    <strong>事件循环 · 并发 vs 并行</strong>
+    同步 → 微任务 → 事件队列。<code>async</code> 解决「不阻塞地等」；
+    CPU 密集（大 JSON）用 <code>compute</code> / Isolate 才是真正并行。
+    <div class="toc-mini" style="margin-top:8px">
+      <a href="flutter-senior-interview.html#q1-dart-是单线程模型那它是怎么实现异步的请讲清事件循环microtask-和-event-queue-的执行顺序">Q1 事件循环</a>
+      <a href="flutter-senior-interview.html#q2-cpu-密集任务会阻塞事件循环isolate-怎么解决讲讲它的隔离原理消息传递和-compute">Q2 Isolate</a>
+    </div>
+  </div>
+  <div class="box">
+    <strong>null safety · final / const</strong>
+    健全空安全：非空类型运行时不会是 null。
+    <code>final</code> 锁引用；<code>const</code> 锁整棵对象树并在编译期规范化——给 Widget 加 const 几乎零成本。
+    <div class="toc-mini" style="margin-top:8px">
+      <a href="flutter-senior-interview.html#q4-讲讲-dart-的-sound-null-safetyfinal-vs-constconst-与编译期常量">Q4 空安全/const</a>
+    </div>
+  </div>
+  <div class="box">
+    <strong>mixin · extension</strong>
+    mixin 横向复用、可有状态、动态分发；
+    extension 给已有类型加方法、不能加字段、静态分发（看声明类型）。
+    <div class="toc-mini" style="margin-top:8px">
+      <a href="flutter-senior-interview.html#q5-讲讲-mixinextension以及它们和继承接口的区别">Q5 mixin/extension</a>
+    </div>
+  </div>
+  <div class="box">
+    <strong>setState · 局部刷新</strong>
+    setState 只标脏，等帧；脏列表在 BuildScope；父先于子 rebuild。
+    局部刷新：拆 Widget / ListenableBuilder / Inherited / 状态库。
+    <div class="toc-mini" style="margin-top:8px">
+      <a href="flutter-senior-interview.html#q9-setstate-触发刷新的完整流程是什么怎么做局部刷新">Q9 setState</a>
+      <a href="flutter-three-trees.html#pipeline-setstate">管线深解</a>
+    </div>
+  </div>
+</div>
+
+<div class="hi fl">
+  <strong>题库章节速跳：</strong>
+  <a href="flutter-senior-interview.html#一flutter--dart-基础与底层原理">一·基础</a> ·
+  <a href="flutter-senior-interview.html#二性能优化">二·性能</a> ·
+  <a href="flutter-senior-interview.html#三发热与功耗优化">三·功耗</a> ·
+  <a href="flutter-senior-interview.html#四调试与问题排查工具链">四·调试</a> ·
+  <a href="flutter-senior-interview.html#五app-包体瘦身">五·包体</a> ·
+  <a href="flutter-senior-interview.html#六直播全链路协议--推拉流--优化">六·直播</a> ·
+  <a href="flutter-senior-interview.html#七项目深挖--综合软性问题高频">七·项目</a> ·
+  <a href="flutter-senior-interview.html#九面试口述卡与qa模拟详解">九·口述卡</a> ·
+  <a href="flutter-senior-interview.html#十一三棵树原理与ui更新管线深度总结">十一·三棵树章</a>
+</div>
+</section>
+
 <section class="block">
 <h2>其它笔记 / 外链</h2>
 <div class="grid">
-<a href="flutter-notes/index.html"><strong>Flutter 深度笔记</strong><br/><span class="note">三棵树 / 状态管理 / 分阶段教程</span></a>
-<a href="flutter-three-trees.html"><strong>三棵树原理</strong><br/><span class="note">桌面总览 · UI 更新管线</span></a>
+<a href="flutter-notes/index.html"><strong>Flutter 深度笔记</strong><br/><span class="note">分阶段教程 · 状态管理 · foundation</span></a>
+<a href="flutter-three-trees.html"><strong>三棵树全文</strong><br/><span class="note">UI 更新管线 · Provider/Riverpod · 注解</span></a>
+<a href="flutter-senior-interview.html"><strong>高级面试题库全文</strong><br/><span class="note">合并总结版 · 可检索目录</span></a>
 <a href="runtime-annotated.html"><strong>Runtime API 注释</strong><br/><span class="note">网页可读 · 侧栏跳转 · 对照 runtime.h</span></a>
 </div>
 </section>
