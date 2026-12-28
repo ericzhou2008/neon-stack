@@ -69,6 +69,7 @@
       const move = [];
       for (const node of Array.from(side.childNodes)) {
         if (node === title) continue;
+        if (node.nodeType === 1 && node.classList && node.classList.contains('side-toggle')) continue;
         move.push(node);
       }
       move.forEach((n) => body.appendChild(n));
@@ -104,15 +105,101 @@
       if (a && mq.matches) close();
     });
 
+    /* Desktop: left rail toggle + auto-collapse after 2s */
+    let railBtn = side.querySelector('.side-toggle');
+    if (!railBtn) {
+      railBtn = document.createElement('button');
+      railBtn.type = 'button';
+      railBtn.className = 'side-toggle';
+      side.insertBefore(railBtn, side.firstChild);
+    }
+
+    let autoTimer = 0;
+    let userTouchedRail = false;
+
+    const syncRailLabel = (collapsed) => {
+      railBtn.textContent = collapsed ? '›' : '‹';
+      railBtn.setAttribute('aria-label', collapsed ? '展开目录' : '收起目录');
+      railBtn.title = collapsed ? '展开目录' : '收起目录';
+      railBtn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+    };
+
+    const setDesktopCollapsed = (collapsed) => {
+      if (mq.matches) return;
+      side.classList.toggle('collapsed', collapsed);
+      syncRailLabel(collapsed);
+    };
+
+    const clearAutoCollapse = () => {
+      if (autoTimer) {
+        window.clearTimeout(autoTimer);
+        autoTimer = 0;
+      }
+    };
+
+    const scheduleAutoCollapse = () => {
+      clearAutoCollapse();
+      if (mq.matches || userTouchedRail) return;
+      autoTimer = window.setTimeout(() => {
+        autoTimer = 0;
+        if (!mq.matches && !userTouchedRail) setDesktopCollapsed(true);
+      }, 2000);
+    };
+
+    railBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (mq.matches) return;
+      userTouchedRail = true;
+      clearAutoCollapse();
+      setDesktopCollapsed(!side.classList.contains('collapsed'));
+    });
+
+    /* Scroll down past threshold → auto-collapse desktop side rail */
+    const SCROLL_COLLAPSE_Y = 160;
+    let scrollTick = false;
+    const onScrollCollapse = () => {
+      scrollTick = false;
+      if (mq.matches) return;
+      const y = window.scrollY || document.documentElement.scrollTop || 0;
+      if (y > SCROLL_COLLAPSE_Y && !side.classList.contains('collapsed')) {
+        clearAutoCollapse();
+        setDesktopCollapsed(true);
+      }
+    };
+    window.addEventListener('scroll', () => {
+      if (scrollTick) return;
+      scrollTick = true;
+      requestAnimationFrame(onScrollCollapse);
+    }, { passive: true });
+
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') close();
+      if (e.key !== 'Escape') return;
+      if (mq.matches) close();
+      else setDesktopCollapsed(true);
     });
 
     const onMq = () => {
-      if (!mq.matches) close();
+      if (mq.matches) {
+        clearAutoCollapse();
+        side.classList.remove('collapsed');
+        close();
+      } else {
+        close();
+        document.body.classList.remove('nav-open');
+        setDesktopCollapsed(false);
+        if (!userTouchedRail) scheduleAutoCollapse();
+      }
     };
     if (mq.addEventListener) mq.addEventListener('change', onMq);
     else mq.addListener(onMq);
+
+    if (!mq.matches) {
+      setDesktopCollapsed(false);
+      scheduleAutoCollapse();
+      onScrollCollapse();
+    } else {
+      syncRailLabel(false);
+    }
   };
 
   const readStoredLang = () => {
@@ -325,10 +412,121 @@
     } catch (_) {}
   };
 
+  /** Fill #side with h3 anchors when data-auto-toc is set on body or #side */
+  const initAutoToc = () => {
+    const side = document.getElementById('side');
+    if (!side) return;
+    const host = document.body.hasAttribute('data-auto-toc') || side.hasAttribute('data-auto-toc');
+    if (!host) return;
+
+    const title = side.querySelector('.t');
+    const body = side.querySelector('.side-body') || side;
+    // Keep home / chapter links already in side; append question list
+    let list = body.querySelector('[data-toc-list]');
+    if (!list) {
+      list = document.createElement('div');
+      list.setAttribute('data-toc-list', '');
+      body.appendChild(list);
+    }
+    list.innerHTML = '';
+
+    const scope = document.querySelector('main.prose, main.main, .qa-body') || document;
+    const heads = scope.querySelectorAll('h3[id]');
+    if (!heads.length) return;
+
+    const g = document.createElement('div');
+    g.className = 'g';
+    g.textContent = '本章';
+    list.appendChild(g);
+
+    heads.forEach((h) => {
+      const a = document.createElement('a');
+      a.href = '#' + h.id;
+      let label = (h.textContent || '').replace(/\s+/g, ' ').trim();
+      if (label.length > 36) label = label.slice(0, 34) + '…';
+      a.textContent = label;
+      a.className = 'sub';
+      list.appendChild(a);
+    });
+
+    if (title && !title.textContent.trim()) title.textContent = '目录';
+  };
+
+  /** Wrap wide tables for mobile scroll */
+  const wrapTables = () => {
+    document.querySelectorAll('main.prose > table, .qa-body > table, main.prose table').forEach((table) => {
+      if (table.parentElement && table.parentElement.classList.contains('table-wrap')) return;
+      const wrap = document.createElement('div');
+      wrap.className = 'table-wrap';
+      table.parentNode.insertBefore(wrap, table);
+      wrap.appendChild(table);
+    });
+  };
+
+  /** Back to top: show after scroll, jump instantly (no smooth animation) */
+  const initBackToTop = () => {
+    if (document.getElementById('top-fab')) return;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.id = 'top-fab';
+    btn.className = 'top-fab';
+    btn.setAttribute('aria-label', '回到顶部');
+    btn.title = '回到顶部';
+    btn.textContent = '↑';
+    btn.addEventListener('click', () => {
+      const root = document.documentElement;
+      const prev = root.style.scrollBehavior;
+      root.style.scrollBehavior = 'auto';
+      window.scrollTo(0, 0);
+      document.body.scrollTop = 0;
+      root.scrollTop = 0;
+      root.style.scrollBehavior = prev;
+    });
+    document.body.appendChild(btn);
+
+    const THRESHOLD = 480;
+    let ticking = false;
+    const sync = () => {
+      ticking = false;
+      const y = window.scrollY || document.documentElement.scrollTop || 0;
+      btn.classList.toggle('show', y > THRESHOLD);
+    };
+    window.addEventListener('scroll', () => {
+      if (!ticking) {
+        ticking = true;
+        requestAnimationFrame(sync);
+      }
+    }, { passive: true });
+    sync();
+  };
+
+  /** Same-page hash links: jump without smooth scroll */
+  const initInstantHashJump = () => {
+    document.addEventListener('click', (e) => {
+      const a = e.target && e.target.closest && e.target.closest('a[href^="#"]');
+      if (!a) return;
+      const id = a.getAttribute('href');
+      if (!id || id === '#') return;
+      const el = document.getElementById(id.slice(1));
+      if (!el) return;
+      e.preventDefault();
+      const root = document.documentElement;
+      const prev = root.style.scrollBehavior;
+      root.style.scrollBehavior = 'auto';
+      el.scrollIntoView({ behavior: 'auto', block: 'start' });
+      history.replaceState(null, '', id);
+      root.style.scrollBehavior = prev;
+    });
+  };
+
   const boot = () => {
     mountThemeFab();
     initNavDrawer();
     initLangTabs();
+    initAutoToc();
+    wrapTables();
+    initBackToTop();
+    initInstantHashJump();
     initPrefetch();
   };
 

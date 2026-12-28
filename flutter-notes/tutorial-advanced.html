@@ -1,60 +1,17 @@
 <!DOCTYPE html>
 <html lang="zh-CN"><head><meta charset="UTF-8"/>
-<meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>Flutter 高级教程（说明 · 完整示例 · 联动）</title><style>
-:root{--bg:#f3f1ec;--card:#fffdf9;--ink:#1c1917;--muted:#57534e;--line:#e5dfd4;--accent:#0f766e;--oc:#c2410c;--sw:#0284c7;--fl:#0540f2;--b:#1d4ed8;--o:#c2410c;--p:#7c3aed;--mono:ui-monospace,Menlo,Consolas,monospace;--sans:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;--nav:220px}
-*{box-sizing:border-box}html{scroll-behavior:smooth}
-body{margin:0;font-family:var(--sans);color:var(--ink);line-height:1.65;background:radial-gradient(circle at 8% 0,#ffedd5,transparent 24%),radial-gradient(circle at 92% 6%,#e0f2fe,transparent 26%),var(--bg)}
-body.fl{background:radial-gradient(circle at 8% 0,#dbeafe,transparent 26%),radial-gradient(circle at 92% 8%,#fce7f3,transparent 24%),var(--bg)}
-.main{max-width:1000px;margin:0 auto;padding:28px 20px 90px;width:calc(100% - var(--nav) - 16px)}
-@media(max-width:1100px){.main{width:100%;padding-right:64px}}
-.tag{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
-.tag.oc{color:var(--oc)}.tag.sw{color:var(--sw)}.tag.fl{color:var(--fl)}.tag.b{color:var(--b)}.tag.o{color:var(--o)}.tag.p{color:var(--p)}
-h1{font-size:clamp(24px,4vw,34px);margin:8px 0}
-.lead{color:var(--muted);max-width:50em;font-size:15px}
-.banner a{color:inherit;font-weight:700;text-decoration:none;border-bottom:1px dashed currentColor}.banner a:hover{border-bottom-style:solid}
-.banner{background:#fff7ed;border:1px solid #fed7aa;border-radius:12px;padding:12px 14px;margin:12px 0;font-size:13.5px}
-.banner.fl{background:#eff6ff;border-color:#bfdbfe}
-.navrow{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
-.navrow a{text-decoration:none;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 11px;font-size:13px}
-.navrow a:hover,.navrow a.on{border-color:var(--accent);color:var(--accent);background:#ecfdf5}
-.block{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin:20px 0;box-shadow:0 10px 28px rgba(28,25,23,.05)}
-.block>h2{margin:0 0 12px;font-size:19px;padding-bottom:8px;border-bottom:2px solid var(--line)}
-.kp{border:1px solid var(--line);border-radius:12px;background:#fff;padding:14px 14px 12px;margin:12px 0;scroll-margin-top:16px}
-.kp:target{outline:2px solid var(--accent);outline-offset:2px;background:#f0fdfa}
-.kp .hd{display:flex;gap:10px;align-items:flex-start}
-.kp .ico{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;background:#f5f5f4}
-.kp h3{margin:0;font-size:15.5px}
-.kp .usage{margin:6px 0 4px;font-size:13.5px;color:var(--muted)}
-.kp .usage strong,.kp .explain strong,.kp .rel strong{color:var(--ink);font-weight:600}
-.kp .explain{margin:6px 0 8px;font-size:13.5px;line-height:1.7;color:#292524}
-.kp .explain p{margin:0 0 6px}
-.kp .tip{font-size:12.5px;color:#9a3412;background:#fff7ed;border-radius:8px;padding:6px 8px;margin:6px 0}
-.kp .rel{margin:10px 0 0;padding-top:8px;border-top:1px dashed var(--line);font-size:12.5px;color:var(--muted)}
-.kp .rel a{display:inline-block;text-decoration:none;color:var(--accent);background:#ecfdf5;border:1px solid #99f6e4;border-radius:999px;padding:2px 8px;margin:2px 4px 2px 0;font-size:12px}
-.kp .rel a:hover{background:#ccfbf1}
-.lab{display:inline-block;font-size:11px;font-weight:700;color:#0f766e;margin:8px 0 2px}
-pre{background:#1c1917;color:#f5f5f4;border-radius:10px;padding:11px 13px;overflow-x:auto;font-family:var(--mono);font-size:12.2px;line-height:1.5;margin:4px 0 0}
-code{font-family:var(--mono);font-size:.9em;background:#f1ebe3;padding:1px 5px;border-radius:4px}
-.diagram{background:#fff;border:1px dashed var(--line);border-radius:12px;padding:12px;margin:10px 0;overflow-x:auto}
-.diagram svg{max-width:100%;height:auto;display:block}
-.side{position:fixed;right:10px;top:50%;transform:translateY(-50%);width:var(--nav);max-height:86vh;overflow:auto;background:rgba(255,253,248,.95);border:1px solid var(--line);border-radius:14px;padding:10px;z-index:40}
-.side .t{font-size:11px;font-weight:800;color:var(--muted);padding:2px 8px 8px;letter-spacing:.06em}
-.side a{display:block;text-decoration:none;color:var(--ink);font-size:12.5px;padding:6px 8px;border-radius:8px}
-.side a:hover{background:#ecfdf5;color:var(--accent)}
-.fab{display:none;position:fixed;right:12px;bottom:16px;z-index:50;width:46px;height:46px;border:none;border-radius:50%;background:var(--accent);color:#fff;font-weight:800}
-@media(max-width:1100px){.side{display:none;top:auto;bottom:70px;transform:none;max-height:55vh}.side.open{display:block}.fab{display:block}}
-.pill{display:inline-block;font-size:11px;font-weight:700;padding:1px 7px;border-radius:999px;background:#ecfdf5;color:#0f766e;margin-left:6px}
-footer{text-align:center;color:var(--muted);font-size:12px;margin-top:12px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
-.grid a{display:block;background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;text-decoration:none;color:var(--ink)}
-.grid a:hover{border-color:var(--accent)}
-</style></head>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+<title>Flutter 高级教程 · 霓虹栈</title>
+<script>(function(){try{var t=localStorage.getItem('neon-stack-theme');if(t!=='dark'&&t!=='light'){t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}document.documentElement.setAttribute('data-theme',t)}catch(e){}})();</script>
+<link rel="stylesheet" href="../assets/site.css"/>
+</head>
 <body class="fl">
 <button class="fab" id="fab" type="button">目录</button>
 <nav class="side" id="side"><div class="t">章节</div><a href="#fw">1. Framework 深水</a><a href="#render">2. 渲染 · Sliver · 合成</a><a href="#iso">3. Isolate · 错误 · 通道 · 工程</a>
 <a href="index.html">首页</a></nav>
-<main class="main"><header>
+<main class="main">
+<p class="crumb"><a href="../index.html">霓虹栈</a> / <a href="index.html">Flutter 笔记</a> / 教程</p>
+<header>
 <div class="tag fl p">Flutter Learning · Advanced</div>
 <h1>Flutter 高级教程（说明 · 完整示例 · 联动）</h1>
 <p class="lead">源码级差分、自定义渲染、Sliver/合成、Isolate/通道与工程化；关联回初级/进阶锚点。本页知识点卡片约 <strong>16</strong> 条。</p>
@@ -270,8 +227,5 @@ flutter build apk --split-per-abi</pre><div class="rel"><strong>关联知识点�
 );
 // 系统打开 https://app.example.com/order/42 → /order/42</pre><div class="rel"><strong>关联知识点：</strong><a href="tutorial-intermediate.html#i-gorouter">GoRouter</a><a href="tutorial-intermediate.html#i-arch">架构</a></div></div></div></article></section>
 <footer>Flutter深度笔记 · 高级（联动版）</footer></main>
-<script>
-const side=document.getElementById('side'),fab=document.getElementById('fab');
-if(fab){fab.onclick=()=>{side.classList.toggle('open');fab.textContent=side.classList.contains('open')?'关闭':'目录'};
-side.querySelectorAll('a').forEach(a=>a.onclick=()=>{if(matchMedia('(max-width:1100px)').matches){side.classList.remove('open');fab.textContent='目录'}});}
-</script></body></html>
+<script src="../assets/site.js"></script>
+</body></html>

@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+<title>五、App 包体瘦身 · Flutter 面试 · 霓虹栈</title>
+<script>(function(){try{var t=localStorage.getItem('neon-stack-theme');if(t!=='dark'&&t!=='light'){t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}document.documentElement.setAttribute('data-theme',t)}catch(e){}})();</script>
+<link rel="stylesheet" href="../../assets/site.css"/>
+</head>
+<body data-auto-toc>
+<button class="fab" id="fab" type="button">目录</button>
+<nav class="side" id="side" data-auto-toc><div class="t">目录</div>
+<div class="g">导航</div>
+<a href="index.html">题库目录</a>
+<a href="../index.html">Flutter 分区</a>
+<a href="../three-trees.html">三棵树</a>
+<a href="../../index.html">霓虹栈首页</a>
+</nav>
+<main class="main prose">
+<header>
+<p class="crumb"><a href="../../index.html">霓虹栈</a> / <a href="../index.html">Flutter</a> / <a href="index.html">面试题库</a> / App 包体瘦身</p>
+<div class="tag fl">Flutter Interview</div>
+<h1>五、App 包体瘦身</h1>
+<p class="lead">按章阅读，侧栏可跳题。深色/浅色用右上角切换。</p>
+<div class="chap-nav"><a href="04-debugging.html">← 四、调试与问题排…</a><a href="index.html">目录</a><span class="spacer"></span><a href="06-live.html">六、直播全链路 →</a></div>
+</header>
+<div class="qa-body">
+<h2 id="五app-包体瘦身">五、App 包体瘦身</h2>
+<h3 id="q1-一个-flutter-app-的安装包到底由哪些部分组成拿到一个偏大的包你怎么分析占比">Q1. 一个 Flutter App 的安装包到底由哪些部分组成？拿到一个偏大的包，你怎么分析占比？</h3>
+<p>答：先把包体拆开看构成，再用工具量化。Flutter 包（以 Release 为例）主要由这几块组成：</p>
+<table>
+<thead>
+<tr>
+<th>组成部分</th>
+<th>Android（APK 内路径）</th>
+<th>iOS（.app 内）</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Flutter 引擎</td>
+<td><code>lib/&lt;abi&gt;/libflutter.so</code></td>
+<td><code>Flutter.framework</code></td>
+<td>C++ 引擎，单 ABI 约 6–8MB</td>
+</tr>
+<tr>
+<td>Dart AOT 产物</td>
+<td><code>lib/&lt;abi&gt;/libapp.so</code></td>
+<td><code>App.framework</code>（内含 <code>App</code> 二进制）</td>
+<td>我们写的 Dart 代码编译成机器码，业务越多越大</td>
+</tr>
+<tr>
+<td>原生 framework/插件</td>
+<td>各插件 <code>.so</code> / <code>.jar</code></td>
+<td>各 <code>.framework</code></td>
+<td>第三方原生库、plugin 的原生侧</td>
+</tr>
+<tr>
+<td>Flutter assets</td>
+<td><code>assets/flutter_assets/</code></td>
+<td><code>App.framework/flutter_assets/</code></td>
+<td>图片、字体、<code>AssetManifest</code>、<code>FontManifest</code>、Dart icon 数据</td>
+</tr>
+<tr>
+<td>原生资源</td>
+<td><code>res/</code>、<code>resources.arsc</code></td>
+<td><code>Assets.car</code>、xib/storyboard</td>
+<td>原生层图标、字符串、布局</td>
+</tr>
+<tr>
+<td>签名/元数据</td>
+<td><code>META-INF/</code>、<code>AndroidManifest</code></td>
+<td><code>_CodeSignature</code>、<code>Info.plist</code></td>
+<td>占比小</td>
+</tr>
+</tbody>
+</table>
+<p><strong>分析手段</strong>（这是面试必答的命令记忆点）：</p>
+<pre class="hljs"><code><div><span class="hljs-comment"># Flutter 官方：构建并产出尺寸分析 JSON</span>
+flutter build apk --analyze-size --target-platform android-arm64
+flutter build ipa --analyze-size
+<span class="hljs-comment"># 产物在 ~/.flutter-devtools/*.json，命令行会直接打印分层占比</span>
+</div></code></pre>
+<ul>
+<li>把上面那个 JSON 拖进 <strong>DevTools 的 App Size Tool</strong>，能看到树状的「单文件级」占比，还能做两个包的 diff（优化前后对比）。</li>
+<li>Android 还可以用 Android Studio 的 <strong>APK Analyzer</strong>（直接拖 apk/aab 进去），看 <code>lib/</code>、<code>res/</code>、<code>assets/</code>、<code>classes.dex</code> 各占多少。</li>
+<li>iOS 用 Xcode Organizer 下载 <strong>App Thinning Size Report</strong>，看不同机型切片后的真实下载/安装体积。</li>
+</ul>
+<p><strong>一句话收口</strong>：包体 = 引擎 so + libapp.so（业务 AOT）+ 原生库 + assets（图/字体）+ 原生资源；先 <code>--analyze-size</code> 抓 JSON 丢进 DevTools 看占比，永远先量化再动手。</p>
+<h3 id="q2-代码层面怎么瘦身讲讲-tree-shaking-原理什么情况会失效以及-split-debug-info--obfuscate">Q2. 代码层面怎么瘦身？讲讲 tree-shaking 原理、什么情况会失效，以及 split-debug-info / obfuscate。</h3>
+<p>答：代码瘦身核心是「让编译器删掉用不到的代码」+「剥离调试信息」。</p>
+<p><strong>Tree-shaking 原理</strong>：Dart AOT 编译器从 <code>main()</code> 入口做可达性分析，没有任何调用路径能到达的类/方法/常量会被裁掉，最终不进 <code>libapp.so</code>。Flutter 连图标都做了 tree-shaking——只打包代码里真正用到的 <code>MaterialIcons</code> 字形，构建日志里能看到 <code>Font asset ... tree-shaken, reducing ... by 99%</code>。</p>
+<p><strong>失效场景</strong>（高级考点）：</p>
+<ul>
+<li><strong>反射</strong>：<code>dart:mirrors</code> 在 AOT 下根本不可用，正是因为反射会让一切「可能被调用」，破坏可达性分析；所以 Flutter 移动端禁用它。</li>
+<li><strong>动态/字符串驱动调用</strong>：<code>noSuchMethod</code>、根据字符串拼出来的调用，编译器无法静态判定，相关代码可能被迫保留。</li>
+<li><code>--no-tree-shake-icons</code>：用了动态 <code>IconData(codePoint)</code> 时图标 tree-shaking 会失效（或需手动关闭），整套字体被打进去，白白几十 KB 到几百 KB。</li>
+</ul>
+<p><strong>编译期手段</strong>：</p>
+<pre class="hljs"><code><div>flutter build apk --release --obfuscate --split-debug-info=build/symbols
+flutter build ipa --release --obfuscate --split-debug-info=build/symbols
+</div></code></pre>
+<ul>
+<li><code>--split-debug-info</code>：把 Dart 的调试符号/堆栈信息抽到外部目录，不打进包，<code>libapp.so</code> 能明显变小。</li>
+<li><code>--obfuscate</code>：混淆符号名，既减体积又防逆向；崩溃堆栈用 <code>flutter symbolize</code> 配 symbols 目录还原。</li>
+</ul>
+<p><strong>依赖治理</strong>：定期 <code>flutter pub deps</code>/审 <code>pubspec.yaml</code>，删掉只用一两个函数却引入的大库；优先选轻量替代（比如能用 <code>http</code> 就别为一个请求引整套重型网络框架）；留意一个插件把整套原生 SDK 拖进来的情况。</p>
+<p><strong>一句话收口</strong>：靠 AOT tree-shaking 删死代码（反射/动态调用会让它失效），再用 <code>--obfuscate --split-debug-info</code> 剥符号，外加砍无用依赖——这是零功能损失的第一刀。</p>
+<h3 id="q3-so-库和-abi-怎么优化aab-相比-apk-在这块的优势是什么">Q3. so 库和 ABI 怎么优化？AAB 相比 APK 在这块的优势是什么？</h3>
+<p>答：每个 ABI 都要带一套 <code>libflutter.so</code> + <code>libapp.so</code> + 原生 so，多一个架构基本等于包体翻倍，所以控制 ABI 是 Android 最大的一刀。</p>
+<p><strong>手段</strong>：</p>
+<ul>
+<li><strong>只保留必要 ABI</strong>：现在绝大多数设备是 <code>arm64-v8a</code>，<code>x86/x86_64</code> 是模拟器架构、线上可删，<code>armeabi-v7a</code> 看老机型占比按需保留。</li>
+<li><code>flutter build apk --target-platform android-arm64</code>：只出 arm64 单架构包。</li>
+<li>原生侧用 <code>abiFilters</code> 锁定：</li>
+</ul>
+<pre class="hljs"><code><div>android {
+  defaultConfig {
+    ndk { abiFilters <span class="hljs-string">'arm64-v8a'</span> } <span class="hljs-comment">// 需要兼容老机再加 'armeabi-v7a'</span>
+  }
+}
+</div></code></pre>
+<ul>
+<li>或者 <code>--split-per-abi</code> 出多个按架构拆分的 APK，各装各的。</li>
+</ul>
+<p><strong>AAB（Android App Bundle）的优势</strong>：上传 AAB 后由 Google Play 在服务端按用户设备生成「定制 APK」，用户只下载<strong>对应自己 ABI、对应屏幕密度、对应语言</strong>的资源，不再下载全量。一个本来内置全 ABI 全密度的包，用户实际下载/安装体积常能降三到四成。<code>flutter build appbundle --release</code> 即可。配合 <strong>Play Asset Delivery</strong> 还能把大资源做成 install-time / fast-follow / on-demand 下发。</p>
+<p><strong>一句话收口</strong>：线上只留 arm64（老机再补 v7a），删模拟器架构；能上 Play 就发 AAB 让 Google 按设备切片下发，ABI + 密度 + 语言三维瘦身，安装体积普遍降 30%+。</p>
+<h3 id="q4-资源瘦身怎么做图片字体lottie音频分别讲">Q4. 资源瘦身怎么做？图片、字体、Lottie、音频分别讲。</h3>
+<p>答：assets 往往是仅次于 so 的大头，逐类处理。</p>
+<table>
+<thead>
+<tr>
+<th>资源</th>
+<th>手段</th>
+<th>收益量级</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>位图</td>
+<td>PNG/JPG → <strong>WebP</strong>（有损/无损）、必要时 AVIF；统一压缩（pngquant/tinypng/cwebp）</td>
+<td>WebP 比 PNG 普遍小 25%–70%</td>
+</tr>
+<tr>
+<td>图标/简单图形</td>
+<td>用矢量（<code>flutter_svg</code>）替代多套位图；或用图标字体</td>
+<td>一张图替掉 @1x/@2x/@3x 三份</td>
+</tr>
+<tr>
+<td>多密度图</td>
+<td>移除多余密度，移动端一般保留 @2x/@3x；Flutter 用单图 + 矢量更省</td>
+<td>删冗余分辨率</td>
+</tr>
+<tr>
+<td>字体</td>
+<td><strong>子集化</strong>：只打包用到的字形（中文字体全量动辄 5–15MB，子集后可到几十 KB）</td>
+<td>中文字体降幅可达 90%+</td>
+</tr>
+<tr>
+<td>Lottie/SVGA</td>
+<td>压缩 JSON、降帧/降分辨率、删冗余图层，大动画考虑远程下发</td>
+<td>单文件几 MB → 几百 KB</td>
+</tr>
+<tr>
+<td>音频</td>
+<td>压缩码率、用更省的编码（aac/opus），长音频改流式/远程拉取</td>
+<td>按码率线性下降</td>
+</tr>
+</tbody>
+</table>
+<p><strong>关键技巧</strong>：</p>
+<ul>
+<li><strong>字体子集化</strong>是中文 App 最暴力的一刀。用 <code>fonttools</code>：</li>
+</ul>
+<pre class="hljs"><code><div>pyftsubset NotoSansSC.otf --text-file=used_chars.txt \
+  --output-file=NotoSansSC.subset.otf --flavor=woff2
+</div></code></pre>
+<p>把项目里实际出现的汉字收集成字符表再子集，能把十几 MB 的中文字体压到几十 KB。</p>
+<ul>
+<li><strong>移除未用 assets</strong>：<code>pubspec.yaml</code> 里别用整目录通配把没用到的图也打进去；定期人工/脚本对照引用清理。</li>
+<li>大图、首屏不需要的运营素材，一律走 CDN 远程下发，不进安装包。</li>
+</ul>
+<p><strong>一句话收口</strong>：图片转 WebP/矢量、删冗余密度，中文字体务必子集化（10MB→几十KB 是最爆的收益），Lottie/音频压缩或远程化，能不进包的资源就走 CDN。</p>
+<h3 id="q5-ios-专属的瘦身手段有哪些app-thinningdsym架构剥离讲一下">Q5. iOS 专属的瘦身手段有哪些？App Thinning、dSYM、架构剥离讲一下。</h3>
+<p>答：iOS 体积优化围绕「App Thinning + 符号剥离 + 架构清理」。</p>
+<p><strong>App Thinning</strong>（苹果在 App Store 侧自动做，但前提是你正确配置）：</p>
+<ul>
+<li><strong>Slicing</strong>：App Store 按设备型号切片，用户只下载自己机型需要的资源变体（前提是图片放进 <strong>Asset Catalog / <code>Assets.xcassets</code></strong>，苹果才能按 scale/idiom 切）。</li>
+<li><strong>On-Demand Resources（ODR）</strong>：把非首启资源打 tag，用到再从 App Store 拉，不算初始下载体积。</li>
+<li><strong>Bitcode</strong>：历史上用于 App Store 重新优化二进制，<strong>Xcode 14 起已废弃</strong>，现在新包不用管它（这是版本敏感考点，答出"已弃用"才显示跟进度）。</li>
+</ul>
+<p><strong>符号与架构</strong>：</p>
+<ul>
+<li><strong>dSYM</strong>：调试符号文件，发布时 dSYM 单独上传（崩溃符号化用），<strong>不进 IPA</strong>。配合 Flutter 的 <code>--split-debug-info</code>。</li>
+<li><strong>Strip 符号</strong>：Release 下 <code>Strip Linked Product = YES</code>、<code>Deployment Postprocessing = YES</code>、<code>Strip Style = All Symbols</code>，把链接后的符号剥掉。</li>
+<li><strong>移除模拟器架构</strong>：发布的是真机 arm64；要确保第三方 framework 没把 x86_64 模拟器架构带进发布包（旧 fat framework 时代常见坑，现在用 <strong>XCFramework</strong> 自动区分真机/模拟器切片解决）。</li>
+</ul>
+<p><strong>一句话收口</strong>：图片进 Asset Catalog 让苹果做 Slicing、非首启资源走 ODR、Bitcode 已弃用不用管；Release 开启 strip、dSYM 外置不进包、确认没夹带模拟器架构。</p>
+<h3 id="q6-android-专属r8resource-shrinkingresconfigsaab-vs-apk-怎么用">Q6. Android 专属：R8、resource shrinking、resConfigs、AAB vs APK 怎么用？</h3>
+<p>答：Android 这边核心是开启 R8 全家桶并裁资源。</p>
+<pre class="hljs"><code><div>android {
+  buildTypes {
+    release {
+      minifyEnabled <span class="hljs-keyword">true</span>        <span class="hljs-comment">// R8：代码压缩 + 混淆 + 优化</span>
+      shrinkResources <span class="hljs-keyword">true</span>      <span class="hljs-comment">// 资源压缩：删没被代码引用的资源</span>
+      proguardFiles getDefaultProguardFile(<span class="hljs-string">'proguard-android-optimize.txt'</span>),
+                    <span class="hljs-string">'proguard-rules.pro'</span>
+    }
+  }
+  defaultConfig {
+    resConfigs <span class="hljs-string">"zh"</span>, <span class="hljs-string">"en"</span>       <span class="hljs-comment">// 只保留中英文资源，砍掉几十种语言的字符串/布局</span>
+    ndk { abiFilters <span class="hljs-string">'arm64-v8a'</span> }
+  }
+}
+</div></code></pre>
+<table>
+<thead>
+<tr>
+<th>手段</th>
+<th>作用</th>
+<th>注意</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>minifyEnabled</code>（R8）</td>
+<td>删无用类/方法、混淆、内联优化</td>
+<td>反射/JNI/序列化类要写 <strong>keep 规则</strong>，否则运行时崩</td>
+</tr>
+<tr>
+<td><code>shrinkResources</code></td>
+<td>删没被引用的资源</td>
+<td>必须和 <code>minifyEnabled</code> 一起开</td>
+</tr>
+<tr>
+<td><code>resConfigs</code></td>
+<td>限制语言/密度资源</td>
+<td>很多三方库带几十种语言翻译，这一刀很爽</td>
+</tr>
+<tr>
+<td>AAB</td>
+<td>Play 按设备切片下发</td>
+<td>上架首选</td>
+</tr>
+</tbody>
+</table>
+<p><strong>R8 注意</strong>：它比 Flutter 自身的 Dart 优化作用在「原生 Java/Kotlin 侧」（插件、原生 SDK），Flutter 业务 Dart 代码靠 AOT tree-shaking。两者互补。keep 规则没写好是最常见的线上崩溃来源（Gson/反射/JNI）。</p>
+<p><strong>AAB vs APK</strong>：内部测试/直接分发用 APK（<code>--split-per-abi</code> 控体积）；上架 Play 一律 AAB，让服务端按 ABI+密度+语言切片，用户安装体积最小。</p>
+<p><strong>一句话收口</strong>：Release 开 <code>minifyEnabled + shrinkResources</code>（R8 砍原生代码与无用资源）、<code>resConfigs</code> 砍多余语言、<code>abiFilters</code> 锁 arm64，上架发 AAB；唯一要小心的是反射/JNI 的 keep 规则。</p>
+<h3 id="q7-动态化--按需下发怎么帮包体瘦身flutter-deferred-components-讲一下">Q7. 动态化 / 按需下发怎么帮包体瘦身？Flutter Deferred Components 讲一下。</h3>
+<p>答：思路是「首装包只放核心，长尾功能和大资源运行时再拉」。</p>
+<ul>
+<li><strong>Flutter Deferred Components（延迟组件）</strong>：用 Dart 的 <code>deferred as</code> 延迟导入，配合 Android <strong>Dynamic Feature Module</strong>，把某块功能的 Dart AOT 代码和它的 assets 单独打成一个 split，<strong>首装不含</strong>，用户进到该功能时调用 <code>loadLibrary()</code> 由 Play 动态下发。</li>
+</ul>
+<pre class="hljs"><code><div><span class="hljs-keyword">import</span> <span class="hljs-string">'package:app/heavy_feature.dart'</span> <span class="hljs-keyword">deferred</span> <span class="hljs-keyword">as</span> heavy;
+<span class="hljs-comment">// 用到时：</span>
+<span class="hljs-keyword">await</span> heavy.loadLibrary();
+heavy.openHeavyPage();
+</div></code></pre>
+<p>只在 AAB + Play 分发链路下生效，<code>pubspec.yaml</code> 里声明 <code>deferred-components</code>，构建产出对应的 feature module。</p>
+<ul>
+<li><strong>适合下发的东西</strong>：不常用的二级功能、大型 Lottie/视频/模型文件、运营活动页素材、按地区才用到的模块。</li>
+<li><strong>Android Dynamic Feature Module</strong>：原生侧同理，把整块功能做成 on-demand module。</li>
+<li><strong>Play Asset Delivery</strong>：纯资源（无代码）走这个，install-time / fast-follow / on-demand 三种模式。</li>
+</ul>
+<p><strong>热更新与包体的关系</strong>：热更新（动态下发 Dart/资源补丁）能让首包更小、把内容后置，但 iOS 受审核政策严格限制可执行代码热更，主要用于资源/配置；不能把它当常规瘦身手段，更多是「首包瘦 + 内容后补」的副产品。</p>
+<p><strong>一句话收口</strong>：用 <code>deferred as</code> + Dynamic Feature 把长尾功能和大资源从首装包剥离、运行时按需 <code>loadLibrary()</code> 下发；纯资源走 Play Asset Delivery；iOS 用 ODR，热更新只能动资源不能动代码。</p>
+<h3 id="q8-引擎层面能动吗裁剪-flutter-引擎混合工程对包体的影响讲一下">Q8. 引擎层面能动吗？裁剪 Flutter 引擎、混合工程对包体的影响讲一下。</h3>
+<p>答：能动，但 ROI 通常很低，属于「最后才考虑」。</p>
+<ul>
+<li><strong>裁剪引擎 so</strong>：<code>libflutter.so</code> 是预编译的 C++ 引擎（单 ABI 6–8MB）。理论上可以拉 engine 源码、关掉用不到的特性（如某些文本/无障碍/Skia 后端）自编译裁剪版，但代价极大：要自建 engine 编译环境、跟 Flutter 版本升级持续维护、容易踩兼容坑。除非是对包体极端敏感的嵌入式/SDK 场景，业务 App 一般不碰。Impeller/Skia 切换也会影响引擎相关体积。</li>
+<li><strong>混合工程 / 多 Flutter 模块</strong>：把 Flutter 以 <code>add-to-native</code>（add2app）嵌入原生 App 时，引擎 so + libapp.so 会被算进宿主包，相当于在原生包上叠加一份 Flutter 引擎体积。<strong>关键坑</strong>：一个 App 里不要打进多份引擎；多个 Flutter 模块/页面应共用同一个 <code>FlutterEngine</code>（或 <code>FlutterEngineGroup</code>），否则引擎二进制和初始化成本会重复。</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>方案</th>
+<th>包体影响</th>
+<th>建议</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>纯 Flutter App</td>
+<td>一份引擎 so</td>
+<td>正常</td>
+</tr>
+<tr>
+<td>add-to-native 单模块</td>
+<td>宿主包 + 一份引擎</td>
+<td>可接受</td>
+</tr>
+<tr>
+<td>多 Flutter 模块各自起引擎</td>
+<td>引擎重复/初始化重复</td>
+<td>必须共用 Engine/EngineGroup</td>
+</tr>
+<tr>
+<td>自裁剪引擎</td>
+<td>省几 MB，维护成本极高</td>
+<td>一般不做</td>
+</tr>
+</tbody>
+</table>
+<p><strong>一句话收口</strong>：引擎 so 能自编译裁剪但维护成本极高、ROI 低，业务 App 别碰；混合工程要保证全 App 只有一份引擎、多模块共用 <code>FlutterEngineGroup</code>，别叠加多份引擎体积。</p>
+<h3 id="q9-给你一个-60mb-的包要求降到-40mb-以内你的系统性流程是什么">Q9. 给你一个 60MB 的包要求降到 40MB 以内，你的系统性流程是什么？</h3>
+<p>答：我按「先量化 → 抓大头 → 逐项优化 → 量化对比」四步走，绝不凭感觉乱删。</p>
+<p><strong>Step 1：量化现状（占比优先）</strong></p>
+<pre class="hljs"><code><div>flutter build apk --analyze-size --target-platform android-arm64
+</div></code></pre>
+<p>把 JSON 丢进 DevTools App Size Tool / APK Analyzer，列出 Top 占比：通常是 <code>lib/</code>（so，含 libapp.so 与 libflutter.so）→ <code>assets/</code>（图片/字体）→ 原生库 → <code>res/</code>。先知道钱花在哪。</p>
+<p><strong>Step 2：抓大头（按收益排序动手）</strong></p>
+<table>
+<thead>
+<tr>
+<th>优先级</th>
+<th>动作</th>
+<th>典型收益</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>ABI 只留 arm64 / 发 AAB</td>
+<td>砍掉冗余架构，安装体积降 30%+</td>
+</tr>
+<tr>
+<td>2</td>
+<td>中文字体子集化</td>
+<td>单字体 10MB+ → 几十 KB</td>
+</tr>
+<tr>
+<td>3</td>
+<td>图片转 WebP/矢量、删冗余密度</td>
+<td>图片资源降 30%–60%</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>--obfuscate --split-debug-info</code> 剥符号</td>
+<td>libapp.so 明显变小</td>
+</tr>
+<tr>
+<td>5</td>
+<td>R8 <code>minifyEnabled + shrinkResources</code> + <code>resConfigs</code></td>
+<td>原生代码/无用资源/多语言</td>
+</tr>
+<tr>
+<td>6</td>
+<td>删无用依赖/插件</td>
+<td>视依赖而定</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Step 3：逐项优化 + 回归</strong>：每动一项跑一次构建，确认功能不挂（尤其 R8 keep 规则、字体子集别漏字）。</p>
+<p><strong>Step 4：量化对比</strong>：用 DevTools App Size Tool 做优化前后 <strong>diff</strong>，逐项确认每一刀实际降了多少，把数据沉淀到优化记录里；目标没到就回 Step 2 继续抓次大头（Lottie/音频远程化、Deferred Components 下发长尾）。</p>
+<p><strong>典型账（60→40 的拆法举例）</strong>：删冗余 ABI/发 AAB 省 ~10MB、中文字体子集化省 ~8MB、图片 WebP 化省 ~5MB、剥符号 + R8 省 ~3–5MB——很容易就压进 40MB 以内。</p>
+<p><strong>一句话收口</strong>：<code>--analyze-size</code> 量化 → 按「ABI/AAB、字体子集、图片 WebP、剥符号、R8、砍依赖」收益序逐项下刀 → 每刀回归 + DevTools diff 量化对比，数据驱动地从 60MB 砍到 40MB 以内。</p>
+<hr/>
+
+</div>
+<div class="chap-nav"><a href="04-debugging.html">← 四、调试与问题排…</a><a href="index.html">目录</a><span class="spacer"></span><a href="06-live.html">六、直播全链路 →</a></div>
+<footer style="margin:24px 0;text-align:center;color:var(--muted);font-size:12px">霓虹栈 · Flutter 面试</footer>
+</main>
+<script src="../../assets/site.js"></script>
+</body></html>

@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+<title>一、Flutter / Dart 基础与底层原理 · Flutter 面试 · 霓虹栈</title>
+<script>(function(){try{var t=localStorage.getItem('neon-stack-theme');if(t!=='dark'&&t!=='light'){t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}document.documentElement.setAttribute('data-theme',t)}catch(e){}})();</script>
+<link rel="stylesheet" href="../../assets/site.css"/>
+</head>
+<body data-auto-toc>
+<button class="fab" id="fab" type="button">目录</button>
+<nav class="side" id="side" data-auto-toc><div class="t">目录</div>
+<div class="g">导航</div>
+<a href="index.html">题库目录</a>
+<a href="../index.html">Flutter 分区</a>
+<a href="../three-trees.html">三棵树</a>
+<a href="../../index.html">霓虹栈首页</a>
+</nav>
+<main class="main prose">
+<header>
+<p class="crumb"><a href="../../index.html">霓虹栈</a> / <a href="../index.html">Flutter</a> / <a href="index.html">面试题库</a> / Flutter / Dart 基础与底层原理</p>
+<div class="tag fl">Flutter Interview</div>
+<h1>一、Flutter / Dart 基础与底层原理</h1>
+<p class="lead">按章阅读，侧栏可跳题。深色/浅色用右上角切换。</p>
+<div class="chap-nav"><a href="index.html">目录</a><span class="spacer"></span><a href="02-performance.html">二、性能优化 →</a></div>
+</header>
+<div class="qa-body">
+<h2 id="一flutter--dart-基础与底层原理">一、Flutter / Dart 基础与底层原理</h2>
+<h3 id="q1-dart-是单线程模型那它是怎么实现异步的请讲清事件循环microtask-和-event-queue-的执行顺序">Q1. Dart 是单线程模型，那它是怎么实现异步的？请讲清事件循环、microtask 和 event queue 的执行顺序。</h3>
+<p>答：Dart 的每个 Isolate 内部是<strong>单线程</strong>的，没有共享内存的多线程并发，异步靠<strong>事件循环（Event Loop）</strong>驱动。一个 Isolate 内有两个队列：</p>
+<table>
+<thead>
+<tr>
+<th>队列</th>
+<th>来源</th>
+<th>优先级</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Microtask Queue（微任务队列）</td>
+<td><code>scheduleMicrotask</code>、<code>Future.value</code> 的 then 回调、<code>await</code> 恢复点</td>
+<td>高</td>
+</tr>
+<tr>
+<td>Event Queue（事件队列）</td>
+<td>I/O、定时器 <code>Timer</code>、<code>Future.delayed</code>、UI 手势、绘制、<code>Future</code> 普通完成</td>
+<td>低</td>
+</tr>
+</tbody>
+</table>
+<p>事件循环的规则：<strong>每跑完一个 event，必须先把 microtask queue 全部清空，才会去取下一个 event</strong>。所以 microtask 永远优先于 event，而且一个 microtask 里再 schedule 新的 microtask 会一直插队执行（有饿死 event queue 的风险）。</p>
+<p>执行顺序经典题：</p>
+<pre class="hljs"><code><div><span class="hljs-keyword">void</span> main() {
+  <span class="hljs-built_in">print</span>(<span class="hljs-string">'1 main start'</span>);
+  Future(() =&gt; <span class="hljs-built_in">print</span>(<span class="hljs-string">'2 future'</span>));            <span class="hljs-comment">// event queue</span>
+  Future.microtask(() =&gt; <span class="hljs-built_in">print</span>(<span class="hljs-string">'3 microtask'</span>));<span class="hljs-comment">// microtask queue</span>
+  Future(() =&gt; <span class="hljs-built_in">print</span>(<span class="hljs-string">'4 future'</span>))
+      .then((_) =&gt; <span class="hljs-built_in">print</span>(<span class="hljs-string">'5 then'</span>));
+  scheduleMicrotask(() =&gt; <span class="hljs-built_in">print</span>(<span class="hljs-string">'6 microtask'</span>));
+  <span class="hljs-built_in">print</span>(<span class="hljs-string">'7 main end'</span>);
+}
+<span class="hljs-comment">// 输出：1 main start → 7 main end → 3 microtask → 6 microtask → 2 future → 4 future → 5 then</span>
+</div></code></pre>
+<p>要点：同步代码先全跑完 → 清空 microtask（3、6）→ 再按入队顺序跑 event（2、4），4 完成后它的 <code>.then</code>（5）作为 microtask 紧接着执行。</p>
+<ul>
+<li><strong>为什么</strong>：单线程 + 事件循环避免了锁和竞态，UI 框架天然适合（所有 UI 操作都在同一线程，无需加锁）。</li>
+<li><strong>坑</strong>：CPU 密集型同步代码会阻塞事件循环导致掉帧；递归 microtask 会饿死渲染。</li>
+</ul>
+<p><strong>一句话收口</strong>：Dart 用单线程事件循环 + 双队列实现异步，microtask 整批优先于 event，理解"同步→清空微任务→取一个事件→再清空微任务"这个循环就能秒杀所有执行顺序题。</p>
+<h3 id="q2-cpu-密集任务会阻塞事件循环isolate-怎么解决讲讲它的隔离原理消息传递和-compute">Q2. CPU 密集任务会阻塞事件循环，Isolate 怎么解决？讲讲它的隔离原理、消息传递和 compute。</h3>
+<p>答：<code>async/await</code> 只是把任务挪到事件循环里排队，<strong>并不能并行</strong>，CPU 密集任务（JSON 解析大文件、图片处理、加解密）仍会卡住 UI。真正的并行靠 <strong>Isolate</strong>。</p>
+<p>原理：</p>
+<ul>
+<li><strong>内存隔离</strong>：每个 Isolate 有独立的内存堆和独立的事件循环，<strong>不共享内存</strong>，因此无锁、无竞态。这也是它叫 Isolate 的原因。</li>
+<li><strong>消息传递</strong>：Isolate 之间只能通过 <code>SendPort</code> / <code>ReceivePort</code> 用消息通信。传递的对象会被<strong>深拷贝</strong>（Dart 2.15 后对 immutable / TransferableTypedData 有优化，可零拷贝转移）。能传的类型有限（基本类型、List/Map、SendPort 等），不能传闭包捕获的可变状态。</li>
+<li><strong>compute</strong>：<code>compute(fn, message)</code>（<code>package:flutter/foundation.dart</code>）是官方封装的语法糖，自动 spawn 一个 Isolate 跑顶层/静态函数 <code>fn</code>，跑完返回结果并销毁。<code>fn</code> 必须是顶层函数或静态方法（因为要能被序列化定位）。</li>
+<li><strong><code>Isolate.run</code>（更推荐的现代写法）</strong>：Dart 2.19+ / Flutter 3.7+ 起可用。语义更清晰：<code>await Isolate.run(() =&gt; heavy(data));</code>，同样在后台 isolate 跑完返回结果。比手写 <code>spawn</code> + Port 简单；和 <code>compute</code> 同属「一次性后台任务」场景。长期常驻后台 worker 仍用手写 <code>Isolate.spawn</code> + 双向 Port。</li>
+</ul>
+<p>何时用 Isolate：</p>
+<ul>
+<li>用：大 JSON 解析、图片编解码、复杂计算、文件压缩。</li>
+<li>不用：网络 I/O（本身异步不阻塞）、轻量计算（Isolate 启动和拷贝有开销，得不偿失）。</li>
+</ul>
+<p>补充：Flutter 的 UI 必须在 main isolate；子 isolate 不能直接操作 UI。多数 platform channel 也只能在 main isolate；若后台 isolate 要调原生，需用 <code>BackgroundIsolateBinaryMessenger.ensureInitialized</code>（Flutter 3.7+）并做好线程约束。</p>
+<p><strong>一句话收口</strong>：async 解决"不阻塞地等待"，Isolate 解决"真正并行算"；一次性 CPU 密集优先 <code>Isolate.run</code>/<code>compute</code>，长期 worker 才手写 spawn。</p>
+<h3 id="q3-asyncawaitfuturestream-有什么区别">Q3. async/await、Future、Stream 有什么区别？</h3>
+<p>答：</p>
+<table>
+<thead>
+<tr>
+<th>概念</th>
+<th>含义</th>
+<th>产出次数</th>
+<th>类比</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Future</code></td>
+<td>表示一个<strong>未来才有的单个值</strong>（异步结果）</td>
+<td>一次</td>
+<td>一张取餐券</td>
+</tr>
+<tr>
+<td><code>Stream</code></td>
+<td>表示<strong>一连串异步事件/值</strong></td>
+<td>多次</td>
+<td>传送带</td>
+</tr>
+<tr>
+<td><code>async/await</code></td>
+<td>语法糖，让异步代码写得像同步</td>
+<td>—</td>
+<td>用同步姿势消费 Future</td>
+</tr>
+</tbody>
+</table>
+<p>要点：</p>
+<ul>
+<li><code>async</code> 函数一定返回 <code>Future</code>；<code>await</code> 会挂起当前函数，等 Future 完成后从挂起点恢复（恢复点本质是 microtask）。</li>
+<li><code>Stream</code> 分两种：<strong>单订阅（single-subscription）</strong>只能 listen 一次，适合文件读取；<strong>广播（broadcast）</strong>可多次 listen，适合事件总线。用 <code>async*</code> + <code>yield</code> 可生成 Stream，用 <code>await for</code> 消费。</li>
+<li>Future 的错误用 <code>try/catch</code> 或 <code>.catchError</code>；Stream 的错误在 <code>onError</code> 回调。</li>
+<li>坑：<code>await</code> 在循环里会串行执行，要并行用 <code>Future.wait([...])</code>；忘了 await 会导致异常变成"未捕获的异步异常"。</li>
+</ul>
+<p><strong>一句话收口</strong>：Future 是单值异步、Stream 是多值异步流、async/await 是消费它们的同步式语法糖。</p>
+<h3 id="q4-讲讲-dart-的-sound-null-safetyfinal-vs-constconst-与编译期常量">Q4. 讲讲 Dart 的 sound null safety、final vs const、const 与编译期常量。</h3>
+<p>答：</p>
+<p><strong>Sound null safety（健全空安全）</strong>：类型默认不可空，<code>String</code> 不能为 null，要可空得写 <code>String?</code>。"sound（健全）"意味着编译器能<strong>静态保证</strong>：一个非空类型在运行时绝不会是 null，因此编译器可以做更激进的优化（省掉 null 检查）。配套操作符：<code>?.</code>（空安全访问）、<code>??</code>（空合并）、<code>!</code>（断言非空，错了会抛异常）、<code>late</code>（延迟初始化的非空变量）。</p>
+<p><strong>final vs const</strong>：</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th><code>final</code></th>
+<th><code>const</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>确定时机</td>
+<td>运行时</td>
+<td>编译期</td>
+</tr>
+<tr>
+<td>值要求</td>
+<td>运行时可算出即可</td>
+<td>必须是编译期常量</td>
+</tr>
+<tr>
+<td>对象</td>
+<td>引用不可变，内部字段可变</td>
+<td>深度不可变（整个对象树冻结）</td>
+</tr>
+<tr>
+<td>例子</td>
+<td><code>final t = DateTime.now();</code> ✅</td>
+<td><code>const t = DateTime.now();</code> ❌</td>
+</tr>
+</tbody>
+</table>
+<p><strong>const 与编译期常量 / 规范化（canonicalization）</strong>：<code>const</code> 对象在编译期创建，并且<strong>值相同的 const 对象会被规范化为同一个实例</strong>（<code>identical(const A(), const A())</code> 为 true）。这在 Flutter 里极其重要：<code>const Widget</code> 在 rebuild 时复用同一个对象引用，<code>Element.updateChild</code> 发现 <code>oldWidget == newWidget</code>（同一实例）会<strong>直接跳过重建子树</strong>，是最廉价的性能优化。</p>
+<p><strong>一句话收口</strong>：final 锁引用、const 锁整棵对象树并在编译期规范化复用，给 Widget 加 const 是几乎零成本的性能优化。</p>
+<p class="xrefs"><strong>相关：</strong><a href="../three-trees.html">十一 · Q6 const 与布局（深入）</a> · <a href="#q8-element-是怎么决定复用还是重建的讲讲-canupdate-和-diff">一 · Q8 canUpdate / diff</a></p>
+<h3 id="q5-讲讲-mixinextension以及它们和继承接口的区别">Q5. 讲讲 mixin、extension，以及它们和继承/接口的区别。</h3>
+<p>答：</p>
+<p><strong>mixin</strong>：用 <code>with</code> 关键字横向复用代码，解决单继承下的代码复用问题。多个 mixin 按声明顺序线性化（C3 linearization），后面的覆盖前面的；<code>on</code> 关键字可限定 mixin 只能用于某基类（从而能调用基类成员）。Flutter 里大量使用，如 <code>SingleTickerProviderStateMixin</code>、<code>WidgetsBindingObserver</code>。</p>
+<pre class="hljs"><code><div><span class="hljs-keyword">mixin</span> Logger <span class="hljs-keyword">on</span> State { <span class="hljs-keyword">void</span> log(<span class="hljs-built_in">String</span> s) =&gt; <span class="hljs-built_in">print</span>(<span class="hljs-string">'[<span class="hljs-subst">$runtimeType</span>] <span class="hljs-subst">$s</span>'</span>); }
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">_MyState</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">State</span>&lt;<span class="hljs-title">MyWidget</span>&gt; <span class="hljs-title">with</span> <span class="hljs-title">Logger</span> </span>{ ... }
+</div></code></pre>
+<p><strong>extension</strong>：给已有类型<strong>扩展方法/getter</strong> 而无需继承或改源码，是<strong>静态分发</strong>（编译期按变量的静态类型决定调用哪个扩展，不是运行时多态）。常用于给 <code>String</code>、<code>BuildContext</code> 加便捷方法。</p>
+<p>对比：</p>
+<table>
+<thead>
+<tr>
+<th>机制</th>
+<th>复用方式</th>
+<th>能否有状态</th>
+<th>分发</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>继承 extends</td>
+<td>纵向、单继承</td>
+<td>能</td>
+<td>动态</td>
+</tr>
+<tr>
+<td>接口 implements</td>
+<td>只继承契约，要重写全部</td>
+<td>—</td>
+<td>动态</td>
+</tr>
+<tr>
+<td>mixin with</td>
+<td>横向、可多个</td>
+<td>能</td>
+<td>动态</td>
+</tr>
+<tr>
+<td>extension</td>
+<td>给已有类型加方法</td>
+<td>不能加字段</td>
+<td>静态</td>
+</tr>
+</tbody>
+</table>
+<p><strong>一句话收口</strong>：mixin 是带实现的横向复用、extension 是给现有类型贴静态方法，前者动态分发能持有逻辑，后者编译期分发不能加状态。</p>
+<h3 id="q6-dart-的-aot-和-jit-编译分别用在什么场景">Q6. Dart 的 AOT 和 JIT 编译分别用在什么场景？</h3>
+<p>答：Dart 是少数同时支持两种编译模式的语言，这正是 Flutter 开发体验好又性能高的关键。</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>JIT（Just-In-Time）</th>
+<th>AOT（Ahead-Of-Time）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>用在</td>
+<td>Debug 开发期</td>
+<td>Release 生产包</td>
+</tr>
+<tr>
+<td>编译时机</td>
+<td>运行时即时编译</td>
+<td>提前编译成机器码</td>
+</tr>
+<tr>
+<td>优势</td>
+<td>支持 <strong>Hot Reload</strong>（注入新代码、保留状态）</td>
+<td>启动快、运行性能高、无运行时编译开销</td>
+</tr>
+<tr>
+<td>代价</td>
+<td>启动慢、运行慢、包含 VM</td>
+<td>编译慢、不能 hot reload</td>
+</tr>
+</tbody>
+</table>
+<p>要点：</p>
+<ul>
+<li><strong>Hot Reload 的本质</strong>：JIT 把改动的源码增量编译注入运行中的 Isolate，重建 widget 树但<strong>保留 State</strong>；Hot Restart 则丢弃状态重跑 main。</li>
+<li>Release 用 AOT 编译为原生 ARM 机器码，没有 JIT 的预热抖动，性能可预测。</li>
+<li>Web 端是另一套：开发期常用 <strong>DDC（dartdevc）</strong> 支持增量；生产 historically 用 <strong>dart2js</strong> 摇树优化；较新路线还有 <strong>dart2wasm</strong>（编译到 WebAssembly，逐步成为正式选项）。面试答「移动端 JIT/AOT + Web 另有 js/wasm 管线」即可。</li>
+<li>补充：Profile 模式接近 AOT 性能、仍带部分调试探针，是测帧率/卡顿的正确模式（不要用 Debug 测性能）。</li>
+</ul>
+<p><strong>一句话收口</strong>：开发期 JIT 换 Hot Reload，发布期 AOT 换原生性能；Web 走 DDC / dart2js / dart2wasm 另一条编译链。</p>
+<h3 id="q7-讲讲-flutter-的三棵树widget--element--renderobject各自职责关系以及为什么这样设计">Q7. 讲讲 Flutter 的三棵树：Widget / Element / RenderObject，各自职责、关系，以及为什么这样设计。</h3>
+<p>答：</p>
+<table>
+<thead>
+<tr>
+<th>树</th>
+<th>是什么</th>
+<th>职责</th>
+<th>生命周期</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Widget</td>
+<td>UI 的<strong>不可变配置描述</strong></td>
+<td>描述"我想要什么样子"，是蓝图</td>
+<td>短暂，频繁重建丢弃</td>
+</tr>
+<tr>
+<td>Element</td>
+<td>Widget 在树上的<strong>实例 + 桥梁</strong></td>
+<td>管理生命周期、持有 State、连接 Widget 与 RenderObject、负责 diff 复用</td>
+<td>长期，尽量复用</td>
+</tr>
+<tr>
+<td>RenderObject</td>
+<td>真正负责<strong>布局/绘制/命中测试</strong>的对象</td>
+<td>layout、paint、hitTest</td>
+<td>长期，跟随 Element</td>
+</tr>
+</tbody>
+</table>
+<p>关系：Widget 是配置，Element 持有对当前 Widget 的引用，并创建/更新对应的 RenderObject。一个 Widget 可对应多个 Element（同一 Widget 用在多处），一个 Element 对应一个 RenderObject（RenderObjectElement 才有，StatelessElement/StatefulElement 没有自己的 RenderObject）。</p>
+<p><strong>为什么这样设计</strong>：</p>
+<ul>
+<li>Widget 不可变且廉价，可以放心地频繁整棵重建（声明式 UI 的核心）。</li>
+<li>但 RenderObject 创建/布局很<strong>昂贵</strong>，不能每帧重建。于是中间插入 Element 层：Widget 重建时，Element 做 <strong>diff</strong>，能复用的就只更新对应 RenderObject 的属性（如改个颜色不重新布局），不能复用才重建。</li>
+<li>这是"<strong>用廉价的不可变描述驱动昂贵的可变渲染对象</strong>"的经典分层，兼顾声明式开发体验和性能。</li>
+</ul>
+<p><strong>Widget 为何 immutable</strong>：因为它只是配置，不可变才能安全比较和缓存（const 复用）、才能让"重建整棵 widget 树"成本可控；可变状态被隔离到 State 和 RenderObject 里。</p>
+<p><strong>一句话收口</strong>：Widget 描述、Element 协调与复用、RenderObject 干活，三棵树把"廉价的频繁重建"和"昂贵的渲染对象"用 diff 解耦开来。</p>
+<p class="xrefs"><strong>相关：</strong><a href="../three-trees.html">十一 · 三棵树深度章</a> · <a href="../three-trees.html">十一 · Q1 口诀</a> · <a href="../three-trees.html">十一 · Q2 整帧管线</a> · <a href="../three-trees.html">十一 · Q5 Owner 分工</a></p>
+<h3 id="q8-element-是怎么决定复用还是重建的讲讲-canupdate-和-diff">Q8. Element 是怎么决定复用还是重建的？讲讲 canUpdate 和 diff。</h3>
+<p>答：每帧 Widget 重建后，Element 会拿<strong>新 Widget</strong> 和自己持有的<strong>旧 Widget</strong> 比较，核心是 <code>Widget.canUpdate(oldWidget, newWidget)</code>：</p>
+<pre class="hljs"><code><div><span class="hljs-keyword">static</span> <span class="hljs-built_in">bool</span> canUpdate(Widget oldWidget, Widget newWidget) {
+  <span class="hljs-keyword">return</span> oldWidget.runtimeType == newWidget.runtimeType
+      &amp;&amp; oldWidget.key == newWidget.key;
+}
+</div></code></pre>
+<p>判断逻辑（<code>Element.updateChild</code>，顺序很重要）：</p>
+<ul>
+<li>新 widget 为 null → 删除旧 child（deactivate / 最终可能 unmount）。</li>
+<li><strong>最先短路</strong>：若 <code>child.widget == newWidget</code>（对未重写 <code>==</code> 的 Widget 即 <code>identical</code>；<code>const</code> 规范化常走到这条）→ <strong>几乎什么都不做</strong>（顶多改 slot），连 <code>update</code> / <code>didUpdateWidget</code> 都不走。</li>
+<li>否则若 <code>canUpdate</code> 为 true（<strong>runtimeType 相同 + key 相同</strong>）→ <strong>复用</strong> Element（及 Stateful 的 State、底下的 RenderObject），调用 <code>child.update(newWidget)</code> 只更新配置。</li>
+<li>为 false → 丢弃旧 Element 子树，<strong>新建</strong> Element（Stateful 会走新的 initState）。</li>
+</ul>
+<p>注意：框架<strong>不靠</strong>你给 Widget 重写「有意义的 <code>==</code>」做 diff；Widget 应保持不可变，短路靠<strong>同一引用</strong>（const 规范化）。<code>canUpdate == false</code> 表示要拆灶重起，绝不是「跳过重建」。</p>
+<p>Flutter 的 diff 是<strong>同层、按位置</strong>比较（不是 React 那种完整树 diff），所以列表里插入/删除元素时位置错位会导致状态串到错误的 item 上——这就是要用 key 的根本原因。同层有 key 时，框架还会先按 key 做槽位匹配再进入上面的逻辑。</p>
+<p><strong>一句话收口</strong>：先看是不是同一 Widget 实例（const 快路径），再看 canUpdate（runtimeType + key），对不上才重建；diff 同层按位置，位置一乱就靠 key 救场。</p>
+<p class="xrefs"><strong>相关：</strong><a href="../three-trees.html">十一 · Q4 updateChild 决策表</a> · <a href="#q10-key-有哪些类型分别用在什么场景列表错乱怎么用-key-解决globalkey-有什么代价">一 · Q10 Key</a></p>
+<h3 id="q9-setstate-触发刷新的完整流程是什么怎么做局部刷新">Q9. setState 触发刷新的完整流程是什么？怎么做局部刷新？</h3>
+<p>答：先分清用词——口语「刷新」可以；对 dirty Element 更贴切的是<strong>重建（rebuild）</strong>；对画面上屏往往还要 layout/paint。<code>setState</code> 本身<strong>不会立刻重绘</strong>，只标脏 + 排帧。</p>
+<p><strong>完整链路（修正版）：</strong></p>
+<ol>
+<li><code>State.setState(fn)</code> → 断言 <code>mounted</code> → <strong>先同步执行</strong> <code>fn</code> 改字段 → 再 <code>element.markNeedsBuild()</code>。</li>
+<li><code>Element.markNeedsBuild()</code>：若尚未 dirty，则 <code>_dirty = true</code>，调用 <code>owner.scheduleBuildFor(this)</code>。
+  <ul>
+    <li>脏列表挂在该 Element 所属的 <strong><code>BuildScope._dirtyElements</code></strong> 上（现代 framework；<strong>不是</strong>老说法里的 <code>BuildOwner._dirtyElements</code>）。</li>
+    <li><code>BuildOwner.scheduleBuildFor</code>：把 Element 交给 <code>element.buildScope</code> 入队；若本 Owner <strong>第一次</strong>需要 flush，再调 <code>onBuildScheduled</code>。</li>
+    <li><code>onBuildScheduled</code>（WidgetsBinding 赋成 <code>_handleBuildScheduled</code>）→ <code>ensureVisualUpdate()</code> → 必要时 <code>scheduleFrame()</code>：只是<strong>请求下一帧视觉更新（排帧）</strong>，此刻并不重建。</li>
+  </ul>
+</li>
+<li>Vsync / 调度到帧：<code>SchedulerBinding.handleDrawFrame</code> → <code>WidgetsBinding.drawFrame</code> → <code>buildOwner.buildScope(rootElement)</code>（flush 根 Element 所属 BuildScope 的脏列表；LayoutBuilder 等自建 scope 往往在 layout 阶段再单独 <code>buildScope</code>）。</li>
+<li><code>buildScope</code> 内对该 BuildScope 的 dirty 列表按 <code>Element.depth</code> <strong>父先于子</strong>排序，逐个 <code>rebuild()</code> → <code>performRebuild()</code> →（Stateful）<code>state.build</code> 得到<strong>新的 Widget 配置</strong> → <code>updateChild</code> 对孩子做 diff（见 Q8）。同帧多次 setState 通常只排一帧、该 Element 只重建一次。</li>
+<li>差分结果：能复用则 <code>update</code> / <code>updateRenderObject</code>；对不上则卸旧建新。RenderObject 若尺寸相关则 <code>markNeedsLayout</code>，仅绘制相关则 <code>markNeedsPaint</code>。</li>
+<li>同帧后续：<code>PipelineOwner.flushLayout</code> / <code>flushPaint</code> → composite → Engine 上屏。帧末 <code>finalizeTree</code> 处理 inactive Element。</li>
+</ol>
+<p><strong>「重建范围」怎么说才严谨：</strong></p>
+<ul>
+<li><code>setState</code> <strong>只把调用它的那个</strong> StatefulElement 标 dirty——父 Element 不会因此自动 dirty。</li>
+<li>该 Element 重建时会 <code>build</code> 出新的子 Widget 树，再经 <code>updateChild</code> 向下同步：子配置变了才继续 update；<code>identical</code>（常靠 <code>const</code>）可短路跳过。</li>
+<li>所以口语「以这个 Element 为根的子树可能被走到」对；但更准确是：<strong>标脏粒度 = 一个 Element；工作量 = 这次 build + 向下 diff 实际碰到的节点</strong>。祖先没 setState 就不会因这次调用而 rebuild。</li>
+</ul>
+<p><strong>局部刷新（缩小重建范围）怎么做：</strong></p>
+<ul>
+<li>把高频变化 UI 抽成<strong>独立小 StatefulWidget</strong>，让 <code>setState</code> 只发生在尽量靠下的叶子。</li>
+<li>用 <code>ValueListenableBuilder</code> / <code>AnimatedBuilder</code> / <code>ListenableBuilder</code> / <code>StreamBuilder</code>：只有 builder 那段对应的 Element 会因监听而 markNeedsBuild。</li>
+<li>子树能 <code>const</code> 就 const：父 rebuild 时 <code>identical</code> 短路，少做 diff 工作。</li>
+<li>状态管理精准订阅：Provider <code>Consumer</code>/<code>Selector</code>/<code>context.select</code>；Riverpod <code>ref.watch(...select)</code>——本质是少标脏、标更小的 Element。</li>
+<li>拆层：静态壳不要和 4Hz 进度条共一个 <code>setState</code>；进度用 Listenable，壳用少变的 State。</li>
+<li>（加分）InheritedWidget / Provider 通知的是<strong>登记过依赖</strong>的 Element，不是整棵子树盲刷——和「缩小 setState 作用域」是同一哲学的另一条路。</li>
+</ul>
+<p><strong>原答案常见硬伤（面试别再踩）：</strong></p>
+<ul>
+<li>❌「进 <code>BuildOwner._dirtyElements</code>」→ ✅ 进 <strong><code>BuildScope._dirtyElements</code></strong>，由 <code>BuildOwner.scheduleBuildFor</code> 转发。</li>
+<li>❌「<code>scheduleBuildFor</code> 就是请求一帧」→ ✅ 入队在 scope；<strong>排帧</strong>靠 <code>onBuildScheduled</code> → <code>ensureVisualUpdate</code>。</li>
+<li>❌暗示 setState 立刻全树刷新 → ✅ 只标一个 Element 脏，下一帧才 <strong>重建</strong>，再按需 layout/paint。</li>
+</ul>
+<p><strong>一句话收口</strong>：setState → markNeedsBuild → 入 <strong>BuildScope</strong> 脏列表 + <code>onBuildScheduled</code> 排帧 → 下一帧 <code>buildScope</code> <strong>重建</strong>脏 Element → updateChild diff → 按需 layout/paint；局部刷新的本质是<strong>尽量少、尽量小的 Element 被标脏并重建</strong>。</p>
+<p class="xrefs"><strong>相关：</strong><a href="../three-trees.html">十一 · Q3 setState 六步</a> · <a href="../three-trees.html">十一 · Q2 整帧管线</a> · <a href="../three-trees.html">十一 · Q5 BuildOwner</a> · <a href="02-performance.html#q2-build-优化有哪些具体落地手段">二 · Q2 build 优化</a></p>
+<h3 id="q10-key-有哪些类型分别用在什么场景列表错乱怎么用-key-解决globalkey-有什么代价">Q10. Key 有哪些类型？分别用在什么场景？列表错乱怎么用 key 解决？GlobalKey 有什么代价？</h3>
+<p>答：Key 的作用是在 diff 时帮 Element <strong>识别 widget 身份</strong>，从而正确复用 State。</p>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>说明</th>
+<th>场景</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ValueKey&lt;T&gt;</code></td>
+<td>用一个值（如 id）标识</td>
+<td>列表项有稳定唯一 id</td>
+</tr>
+<tr>
+<td><code>ObjectKey</code></td>
+<td>用对象的 identity 标识</td>
+<td>没有唯一字段、用对象本身区分</td>
+</tr>
+<tr>
+<td><code>UniqueKey</code></td>
+<td>每次创建都唯一</td>
+<td>强制每次都重建（少用）</td>
+</tr>
+<tr>
+<td><code>GlobalKey</code></td>
+<td>全局唯一，跨树定位 Element/State</td>
+<td>跨 widget 拿 State、获取 RenderObject、保持 widget 移动后状态</td>
+</tr>
+</tbody>
+</table>
+<p><strong>列表错乱场景</strong>：一个有状态的列表（如带勾选框、带 TextField 的 item），删除/重排时如果不加 key，Flutter 按位置 diff，会把第 0 个 Element 的 State 复用给新的第 0 个 widget，导致<strong>状态串位</strong>（删了第一项，结果第二项的勾选状态留在了原位置）。给每个 item 加 <code>ValueKey(item.id)</code> 后，diff 时按 key 匹配身份，State 跟着正确的数据走。</p>
+<p><strong>GlobalKey 的代价</strong>：</p>
+<ul>
+<li>全局注册表维护，有性能和内存开销；</li>
+<li>同一时刻一个 GlobalKey 只能挂在一个 Element 上，重复会报错；</li>
+<li>携带 GlobalKey 的 widget 在树中移动会触发 Element 重新插入（deactivate/activate），开销比普通 key 大；</li>
+<li>滥用会破坏封装。优先用局部 key（ValueKey），只在确实要跨组件访问 State / RenderObject 时才用 GlobalKey。</li>
+</ul>
+<p><strong>一句话收口</strong>：列表里有状态就用 ValueKey(id) 锁身份防串位，GlobalKey 是跨树定位的重武器，能用局部 key 就别用它。</p>
+<p class="xrefs"><strong>相关：</strong><a href="../three-trees.html">十一 · Q4 updateChild / Key</a> · <a href="#q8-element-是怎么决定复用还是重建的讲讲-canupdate-和-diff">一 · Q8 canUpdate</a></p>
+<h3 id="q11-buildcontext-到底是什么inheritedwidget-是怎么实现-o1-跨层取数据的">Q11. BuildContext 到底是什么？InheritedWidget 是怎么实现 O(1) 跨层取数据的？</h3>
+<p>答：<strong>BuildContext 本质就是 Element</strong>。<code>build(BuildContext context)</code> 传进来的 context 就是当前 widget 对应的那个 Element（Element 实现了 BuildContext 接口）。所以通过 context 能访问到它在树中的位置、向上查找祖先等。</p>
+<p>跨组件拿数据靠 <strong>InheritedWidget</strong>，它是 Flutter 自带的"自上而下共享数据 + 自动通知"机制，Provider/Riverpod 底层都基于它。</p>
+<p>原理：</p>
+<ol>
+<li><strong>注册依赖</strong>：子 widget 调 <code>context.dependOnInheritedWidgetOfExactType&lt;T&gt;()</code>（如 <code>Theme.of(context)</code> 内部就是这个）。它会沿 Element 树向上找到最近的该类型 InheritedElement，并<strong>把当前 Element 登记进该 InheritedElement 的依赖集合</strong>（<code>_dependents</code>）。</li>
+<li><strong>O(1) 查找</strong>：Flutter 在每个 Element 上维护一个 <code>_inheritedElements</code>（一张 <code>&lt;Type, InheritedElement&gt;</code> 的哈希表），向下传递时累积。所以 <code>dependOnInheritedWidgetOfExactType</code> 是<strong>哈希查表 O(1)</strong>，不是逐层向上遍历 O(n)。</li>
+<li><strong>定向通知</strong>：当 InheritedWidget 重建，框架调用 <code>updateShouldNotify(oldWidget)</code> 判断数据是否真的变了；若变了，只 <code>markNeedsBuild</code> 那些<strong>登记过依赖的</strong> Element，并触发它们的 <code>didChangeDependencies()</code>。没依赖的子树不受影响。</li>
+</ol>
+<p>坑：<code>dependOnInheritedWidgetOfExactType</code> 会建立依赖（数据变会 rebuild）；如果只想读一次不订阅，用 <code>getElementForInheritedWidgetOfExactType</code>。在 <code>initState</code> 里不能用前者拿依赖，要放到 <code>didChangeDependencies</code>。</p>
+<p><strong>一句话收口</strong>：BuildContext 就是 Element，InheritedWidget 靠"向下传递的类型哈希表实现 O(1) 查找 + 依赖集合实现定向通知"，是 Provider/Theme/MediaQuery 的共同地基。</p>
+<p class="xrefs"><strong>相关：</strong><a href="../three-trees.html">十一 · Q9 Inherited 远端 rebuild</a> · <a href="../three-trees.html">十一 · Q7 Provider</a> · <a href="../three-trees.html">十一 · Q8 Riverpod</a> · <a href="#q15-主流状态管理方案对比一下setstate--inheritedwidget--provider--riverpod--getx--bloc">一 · Q15 状态管理对比</a></p>
+<h3 id="q12-完整说一遍-statefulwidget-的生命周期每个阶段能干什么">Q12. 完整说一遍 StatefulWidget 的生命周期，每个阶段能干什么？</h3>
+<p>答：顺序如下：</p>
+<ol>
+<li><strong><code>createState()</code></strong>：创建 State 对象，仅一次。</li>
+<li><strong><code>initState()</code></strong>：State 初始化，仅一次。做一次性初始化：订阅 Stream、初始化 controller、<code>AnimationController</code>。<strong>此时不能用 <code>InheritedWidget</code>（如 MediaQuery.of），因为依赖还没建立</strong>；不能调 <code>setState</code>。</li>
+<li><strong><code>didChangeDependencies()</code></strong>：紧接 initState 第一次调用，之后<strong>每当依赖的 InheritedWidget 变化</strong>也会调用。可以安全访问 <code>Theme.of</code> / <code>MediaQuery.of</code>，适合根据依赖做初始化或重新拉数据。</li>
+<li><strong><code>build()</code></strong>：构建 UI，可能被调用很多次。必须<strong>纯函数</strong>、无副作用。</li>
+<li><strong><code>didUpdateWidget(oldWidget)</code></strong>：父 widget 重建导致本 widget 配置更新（且 canUpdate 复用了 Element）时调用。用来对比新旧 widget 决定是否重置 controller、重新订阅。注意里面调 setState 是允许的。</li>
+<li><strong><code>deactivate()</code></strong>：Element 从树上被移除时调用（可能还会重新插入，如带 GlobalKey 移动）。</li>
+<li><strong><code>dispose()</code></strong>：Element 永久销毁。<strong>释放资源</strong>：取消订阅、<code>dispose()</code> controller、关闭 Stream。漏写会内存泄漏。</li>
+</ol>
+<p>补充：<code>setState</code> 在 initState/dispose 期间调用会报错；热重载会触发 <code>reassemble</code>。</p>
+<p><strong>一句话收口</strong>：createState→initState（一次性初始化但还碰不到 InheritedWidget）→didChangeDependencies（依赖就绪）→build→didUpdateWidget（配置更新）→deactivate→dispose（必释放资源），记住"哪些一次、哪些多次、各阶段能不能碰依赖"。</p>
+<p class="xrefs"><strong>相关：</strong><a href="../three-trees.html">十一 · Q3 setState / Element+State</a> · <a href="../three-trees.html">十一 · Q10 @mustCallSuper 等</a> · <a href="#q9-setstate-触发刷新的完整流程是什么怎么做局部刷新">一 · Q9 setState 流程</a></p>
+<h3 id="q13-讲讲-flutter-一帧的渲染管线以及-ui-线程和-raster-线程的分工">Q13. 讲讲 Flutter 一帧的渲染管线，以及 UI 线程和 Raster 线程的分工。</h3>
+<p>答：一帧由 Vsync 信号驱动。<code>SchedulerBinding</code> 大致分两段：<code>handleBeginFrame</code>（动画等 transient callbacks）→ <code>handleDrawFrame</code>（persistent callbacks，含 <code>WidgetsBinding.drawFrame</code>）。以下阶段都在 <strong>UI 线程 / Dart main isolate</strong>（面试常按这个顺序背）：</p>
+<ol>
+<li><strong>Animate</strong>：跑 transient callbacks，推进动画（Ticker）。</li>
+<li><strong>Build</strong>：<code>buildOwner.buildScope</code>，重建 dirty Element（见 Q9）。</li>
+<li><strong>Layout</strong>：<code>pipelineOwner.flushLayout</code>，RenderObject <code>performLayout</code>，约束向下、尺寸向上（见 Q14）。</li>
+<li><strong>Compositing bits</strong>：<code>flushCompositingBits</code>，标出哪些节点需要独立合成层（在 paint <strong>之前</strong>）。</li>
+<li><strong>Paint</strong>：<code>flushPaint</code>，把绘制指令录制到 <strong>Layer 树</strong>（<code>Picture</code>/绘制命令，还不是真正光栅化）。</li>
+<li><strong>Composite（提交 Scene）</strong>：<code>RenderView.compositeFrame</code> 用 <code>SceneBuilder</code> 打包 Layer 树，经 <code>FlutterView.render</code> 交给引擎。</li>
+<li><strong>Semantics</strong>（可关）：<code>flushSemantics</code>，无障碍语义树。</li>
+<li><strong>finalizeTree</strong>：清理本帧 deactivate 后仍未复用的 Element（走到 dispose 等）。注意：它在 layout/paint/<strong>之后</strong>，不是 build 完立刻做。</li>
+</ol>
+<p>之后切到 <strong>Raster 线程（旧称 GPU 线程）</strong>：
+9. <strong>Raster / Rasterize</strong>：引擎（Skia/Impeller）把 Layer/Scene 真正<strong>光栅化成像素</strong>，提交 GPU 显示。</p>
+<p>加分：帧末还有 <code>addPostFrameCallback</code>；LayoutBuilder 等可能在 layout 阶段再触发一轮局部 <code>buildScope</code>。</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>UI 线程</th>
+<th>Raster 线程</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>跑什么</td>
+<td>Dart 代码、build/layout/paint（录制指令）</td>
+<td>Skia/Impeller 光栅化、提交 GPU</td>
+</tr>
+<tr>
+<td>卡顿表现</td>
+<td>setState/布局太重 → build/layout 掉帧</td>
+<td>复杂图形/shader 编译 → 光栅化掉帧</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Layer 树与合成</strong>：paint 阶段产出的是分层的 Layer（如 OpaqueLayer、TransformLayer、ClipLayer），RepaintBoundary 会切出独立 Layer，使其重绘不影响其他层、合成时可缓存——这是性能优化关键。</p>
+<p>要点：<strong>60fps 意味着每帧只有 16.6ms（120Hz 是 8.3ms）</strong>，UI 线程和 Raster 线程任一超时都会丢帧（jank）。</p>
+<p><strong>一句话收口</strong>：UI 线程负责 build→layout→paint→composite 录制绘制指令并交出 Layer 树，Raster 线程负责把它光栅化上屏，两条线程各自都可能成为掉帧瓶颈。</p>
+<p class="xrefs"><strong>相关：</strong><a href="../three-trees.html">十一 · Q2 整帧管线（含 Engine）</a> · <a href="../three-trees.html">十一 · Q5 BuildOwner / PipelineOwner</a> · <a href="02-performance.html#q1-线上真机出现卡顿jank你的第一步定位方法论是什么怎么区分是-ui-线程还是-raster-线程的问题">二 · Q1 卡顿定位</a></p>
+<h3 id="q14-讲讲-flutter-的布局约束机制为什么它高效">Q14. 讲讲 Flutter 的布局约束机制，为什么它高效？</h3>
+<p>答：核心口诀：<strong>Constraints go down, sizes go up, parent sets position（约束向下传，尺寸向上返，父定位子）</strong>。</p>
+<p>流程：</p>
+<ol>
+<li>父 RenderObject 把 <strong>Constraints（约束）</strong> 传给子。盒模型下是 <code>BoxConstraints</code>（minWidth/maxWidth/minHeight/maxHeight）。</li>
+<li>子在约束范围内决定<strong>自己的 size</strong>，返回给父。</li>
+<li>父根据子的 size 决定子的 <strong>offset（位置）</strong>，自己也定出 size。</li>
+</ol>
+<p><code>BoxConstraints</code> 分三类：tight（min==max，强制尺寸）、loose（min=0，子可任意）、unbounded（max 无穷，如 ListView 主轴方向，子若也想无穷大会报错 "unbounded constraints"）。</p>
+<p><strong>为什么高效——单次遍历（single-pass / O(n)）</strong>：传统布局可能需要多次回流（先算内容再回头调整）。Flutter 约定每个 RenderObject 在一次 layout 中<strong>只被访问一次</strong>：约束一次性向下，尺寸一次性向上，不来回反复。配合两个优化：</p>
+<ul>
+<li><strong>Relayout boundary</strong>：约束是 tight 或 <code>parentUsesSize == false</code> 时，子的尺寸变化不会冒泡影响父，<code>markNeedsLayout</code> 在此截断，重布局范围被限制。</li>
+<li>这套约束模型让布局是确定性的 O(n) 单遍。</li>
+</ul>
+<p>RenderObject 关键方法：</p>
+<ul>
+<li><code>performLayout()</code>：实现上面的约束计算与子定位。</li>
+<li><code>paint(context, offset)</code>：绘制自己和子。</li>
+<li><code>hitTest(result, position)</code>：命中测试，决定手势落在哪个 RenderObject。</li>
+</ul>
+<p>坑：约束只表达"能多大/多小"，<strong>约束不等于尺寸</strong>；很多"Widget 没按预期大小显示"的问题都是没理解父传下来的约束（如 Row 里放 Expanded、unbounded 高度里放 ListView 要加 <code>shrinkWrap</code> 或限高）。</p>
+<p><strong>一句话收口</strong>：约束向下、尺寸向上、父定子位的单遍布局让 Flutter 布局是 O(n) 高效，理解 BoxConstraints 的 tight/loose/unbounded 是看懂一切布局报错的钥匙。</p>
+<p class="xrefs"><strong>相关：</strong><a href="../three-trees.html">十一 · Q6 约束传递 / Flex / Stack</a> · <a href="#q4-讲讲-dart-的-sound-null-safetyfinal-vs-constconst-与编译期常量">一 · Q4 final / const</a></p>
+<h3 id="q15-主流状态管理方案对比一下setstate--inheritedwidget--provider--riverpod--getx--bloc">Q15. 主流状态管理方案对比一下：setState / InheritedWidget / Provider / Riverpod / GetX / Bloc。</h3>
+<p>答：</p>
+<table>
+<thead>
+<tr>
+<th>方案</th>
+<th>原理</th>
+<th>优点</th>
+<th>缺点 / 适用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>setState</strong></td>
+<td>直接标脏当前 Element 重建</td>
+<td>最简单、零依赖</td>
+<td>状态局限本 widget，跨页共享难；适合纯局部 UI 状态</td>
+</tr>
+<tr>
+<td><strong>InheritedWidget</strong></td>
+<td>向下共享 + 依赖收集（Q11）</td>
+<td>框架原生、O(1)、精准通知</td>
+<td>手写样板多、不好做"改数据"；是其它方案的底座</td>
+</tr>
+<tr>
+<td><strong>Provider</strong></td>
+<td>对 InheritedWidget 的封装 + <code>ChangeNotifier</code>/<code>notifyListeners</code></td>
+<td>简单、官方推荐过、生态好</td>
+<td>依赖 BuildContext、<code>ProviderNotFound</code> 运行时报错、跨 Provider 组合弱</td>
+</tr>
+<tr>
+<td><strong>Riverpod</strong></td>
+<td>编译期安全的全局 Provider 容器，不依赖 BuildContext</td>
+<td>编译期安全、可测试、<code>ref.watch</code> 精准订阅、支持 autoDispose/family</td>
+<td>概念多、有学习曲线（本项目用的就是它）</td>
+</tr>
+<tr>
+<td><strong>GetX</strong></td>
+<td>全家桶：响应式 <code>.obs</code> + 路由 + DI</td>
+<td>上手快、代码少、不需要 context</td>
+<td>太"魔法"、隐式依赖、难测试、社区争议大</td>
+</tr>
+<tr>
+<td><strong>Bloc</strong></td>
+<td>事件驱动：Event→Bloc→State 的单向数据流，基于 Stream</td>
+<td>可预测、可测试、适合复杂业务、状态可追溯</td>
+<td>样板代码多、轻量场景过重</td>
+</tr>
+</tbody>
+</table>
+<p>选型建议：</p>
+<ul>
+<li>纯局部 UI 状态 → setState。</li>
+<li>中小项目要共享 → Provider。</li>
+<li>中大型、强调可测试和类型安全 → Riverpod（本项目走 Clean Arch + Riverpod）。</li>
+<li>业务复杂、要清晰单向数据流和可追溯 → Bloc。</li>
+<li>追求开发速度、能接受魔法 → GetX。</li>
+</ul>
+<p><strong>一句话收口</strong>：setState 管局部、InheritedWidget 是地基、Provider/Riverpod 在其上做精准订阅（Riverpod 还摆脱了 context 并编译期安全）、Bloc 给复杂业务单向数据流、GetX 用魔法换速度——按项目规模和可测试性要求选。</p>
+<p class="xrefs"><strong>相关：</strong><a href="../three-trees.html">十一 · Q7 Provider 深入</a> · <a href="../three-trees.html">十一 · Q8 Riverpod 深入</a> · <a href="../three-trees.html">十一 · Q9 Inherited</a> · <a href="#q11-buildcontext-到底是什么inheritedwidget-是怎么实现-o1-跨层取数据的">一 · Q11 Inherited 基础</a></p>
+<h3 id="q16-混合开发里-platformview-怎么嵌原生视图hybrid-composition-和-virtual-display-有什么区别">Q16. 混合开发里 PlatformView 怎么嵌原生视图？Hybrid Composition 和 Virtual Display 有什么区别？</h3>
+<p>答：<code>PlatformView</code> 用来在 Flutter 里嵌入<strong>原生控件</strong>（地图、WebView、广告、部分播放器 UI）。iOS 用 <code>UiKitView</code>（经 <code>PlatformViewLink</code>）；Android 用 <code>AndroidView</code> / <code>AndroidViewSurface</code>。若只需要「图像流」而不需要原生控件交互，优先考虑 <code>Texture</code>（见 Q17），往往更轻。</p>
+<p>Android 上常见实现模式（面试建议按「三代演进」答）：</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Virtual Display（VD）</th>
+<th>Texture Layer Hybrid Composition（TLHC）</th>
+<th>Hybrid Composition（HC）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>原理</td>
+<td>原生 view 画到虚拟显示器，再当 texture 合成进 Flutter</td>
+<td>原生 view 仍挂在原生层级，但绘制被重定向到 Flutter Texture，再由引擎合成（Flutter 3.0+ 引入，兼顾两边优点）</td>
+<td>原生 view <strong>真实</strong>参与 Android View 层级；Flutter 内容进 ImageReader/FlutterImageView，由系统一起合成</td>
+</tr>
+<tr>
+<td>优点</td>
+<td>合成路径简单、历史兼容性好</td>
+<td>默认策略之一：Flutter 侧变换/叠层较顺，整体性能通常优于老 HC</td>
+<td>无障碍、键盘、SurfaceView 等原生保真度最好</td>
+</tr>
+<tr>
+<td>缺点 / 限制</td>
+<td>键盘焦点、手势、无障碍坑多；现已较少作为首选</td>
+<td>SurfaceView/部分 TextureView 表现异常时会回退；滚动快时可能 jank</td>
+<td>常触发 <strong>raster 与 platform 线程合并</strong>，FPS 易掉；开销大</td>
+</tr>
+</tbody>
+</table>
+<p>补充：较新实验特性还有 <strong>HCPP（Hybrid Composition++）</strong>（需较高 Android API + Impeller Vulkan 等条件），目标是保真 + 少同步开销；不满足条件会回退。面试提到「知道有 TLHC/HC/VD，默认优先 TLHC，保真选 HC」即可。</p>
+<p>iOS 侧 <code>UiKitView</code>：原生 UIView 参与层级合成，思路更接近 HC，没有 Android 那套 VD/TLHC 三分法。</p>
+<p>通用坑：</p>
+<ul>
+<li>PlatformView <strong>创建成本高</strong>，列表里频繁创建销毁很贵。</li>
+<li>与 Flutter 半透明/动画穿插时，层级与性能问题最多。</li>
+<li>手势竞争：用 <code>gestureRecognizers</code> 明确谁吃手势。</li>
+<li>能 Texture 就别硬上 PlatformView（相机/视频帧尤甚）。</li>
+</ul>
+<p><strong>一句话收口</strong>：PlatformView 嵌的是原生控件；Android 从 VD → TLHC（常用默认）→ HC（保真/无障碍）演进，还有实验性 HCPP；iOS 用 UiKitView。嵌「图像流」优先 Texture，嵌「可交互原生控件」才上 PlatformView。</p>
+<h3 id="q17-texture-widget外接纹理和-platformview-有什么不同原理是什么">Q17. Texture widget（外接纹理）和 PlatformView 有什么不同？原理是什么？</h3>
+<p>答：<code>Texture</code> widget 是<strong>外接纹理 / external texture</strong> 机制：原生侧把图像数据（如相机帧、视频解码帧、原生 OpenGL/Metal 渲染结果）写进一块 <strong>GPU 纹理</strong>，注册到引擎拿到一个 <code>textureId</code>，Flutter 端用 <code>Texture(textureId: id)</code> 把这块纹理<strong>当成一个普通 widget 直接画进 Flutter 的图层</strong>。</p>
+<p>和 PlatformView 的区别：</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Texture（外接纹理）</th>
+<th>PlatformView</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>嵌的是</td>
+<td>一块<strong>像素纹理</strong>（图像数据）</td>
+<td>一个<strong>原生 view 控件</strong></td>
+</tr>
+<tr>
+<td>谁渲染</td>
+<td>Flutter 引擎把纹理画进自己的图层</td>
+<td>原生系统渲染 view</td>
+</tr>
+<tr>
+<td>性能</td>
+<td>高，纯纹理合成、无线程合并</td>
+<td>较重，尤其 HC 模式</td>
+</tr>
+<tr>
+<td>适合</td>
+<td>相机预览、视频播放（如 video_player 底层）、原生绘制结果</td>
+<td>地图、WebView 等完整交互控件</td>
+</tr>
+</tbody>
+</table>
+<p>原理：原生侧实现 <code>FlutterTexture</code>（iOS）/ <code>SurfaceTexture</code>（Android），每来一帧调 <code>textureFrameAvailable</code> 通知引擎刷新；引擎在 raster 阶段把该纹理合成进场景。<strong>好处是图像数据全程在 GPU，不经过 Dart，性能高、零拷贝</strong>。</p>
+<p><strong>一句话收口</strong>：Texture 嵌的是 GPU 里的一块像素纹理（相机/视频帧走这条路最高效），PlatformView 嵌的是完整原生控件——要画"图像流"用 Texture，要嵌"可交互原生 view"用 PlatformView。</p>
+<h3 id="q18-methodchanneleventchannelbasicmessagechannel-有什么区别回调在哪个线程">Q18. MethodChannel、EventChannel、BasicMessageChannel 有什么区别？回调在哪个线程？</h3>
+<p>答：三者都是 Flutter 与原生通信的 <strong>Platform Channel</strong>，底层都通过二进制消息 + codec 编解码：</p>
+<table>
+<thead>
+<tr>
+<th>Channel</th>
+<th>通信模式</th>
+<th>典型用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>MethodChannel</code></td>
+<td><strong>一次性方法调用</strong>（请求-响应，返回 Future）</td>
+<td>Dart 调原生方法拿结果，如取电量、调原生 SDK</td>
+</tr>
+<tr>
+<td><code>EventChannel</code></td>
+<td><strong>持续的事件流</strong>（原生主动推，Dart 用 Stream 收）</td>
+<td>传感器、电量变化、网络状态等持续事件</td>
+</tr>
+<tr>
+<td><code>BasicMessageChannel</code></td>
+<td><strong>双向自由消息</strong>（用指定 codec，可来回发）</td>
+<td>需要双向频繁传任意结构数据</td>
+</tr>
+</tbody>
+</table>
+<p>线程要点（关键且常考）：</p>
+<ul>
+<li>默认 platform channel 的方法<strong>handler 在原生侧的主线程（platform 线程，iOS 的 main thread）执行</strong>，Dart 侧回调在 UI 线程。</li>
+<li>因此<strong>不要在 channel handler 里做耗时操作</strong>，会阻塞原生主线程。耗时活要切到原生的后台线程，算完再回主线程回调。</li>
+<li>消息传递是<strong>异步</strong>的（即使是 MethodChannel 也返回 Future），不能当同步用。</li>
+<li>默认用 <code>StandardMessageCodec</code>（支持基本类型、List、Map），传不了自定义对象，要先序列化。</li>
+</ul>
+<p>补充：Flutter 3.x 起支持 <code>BackgroundIsolateBinaryMessenger</code>，让后台 isolate 也能用 channel。</p>
+<p><strong>一句话收口</strong>：MethodChannel 做一问一答、EventChannel 做事件流、BasicMessageChannel 做双向自由消息，三者都异步且 handler 默认在原生主线程跑，耗时务必切后台别阻塞 UI。</p>
+<h3 id="q19-讲讲-flutter-引擎的三层架构以及-skia-和-impeller-的区别">Q19. 讲讲 Flutter 引擎的三层架构，以及 Skia 和 Impeller 的区别。</h3>
+<p>答：Flutter 分三层：</p>
+<table>
+<thead>
+<tr>
+<th>层</th>
+<th>语言</th>
+<th>职责</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Framework</strong></td>
+<td>Dart</td>
+<td>我们写的 Widget/Element/RenderObject、Material/Cupertino、手势、动画</td>
+</tr>
+<tr>
+<td><strong>Engine</strong></td>
+<td>C++</td>
+<td>渲染（Skia/Impeller）、Dart VM、文字排版（libtxt）、合成、平台通道底层</td>
+</tr>
+<tr>
+<td><strong>Embedder</strong></td>
+<td>平台原生（ObjC/Java/C++）</td>
+<td>把引擎嵌入各平台：提供 surface、事件循环、线程、Vsync，处理与系统的对接</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Skia vs Impeller</strong>：</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Skia</th>
+<th>Impeller</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>是什么</td>
+<td>老牌 2D 图形库（Chrome 也在用）</td>
+<td>Flutter 自研的新渲染引擎</td>
+</tr>
+<tr>
+<td>Shader 处理</td>
+<td><strong>运行时按需编译 shader</strong></td>
+<td><strong>预编译 shader</strong>（编译期/构建期就准备好）</td>
+</tr>
+<tr>
+<td>关键问题</td>
+<td>首次出现某种效果时现编译 shader → <strong>首帧/动画卡顿（jank）</strong></td>
+<td>消除运行时 shader 编译，动画更稳</td>
+</tr>
+<tr>
+<td>后端</td>
+<td>OpenGL / Vulkan / Metal 等</td>
+<td>iOS：Metal；Android：优先 Vulkan，不行再走 Impeller OpenGLES</td>
+</tr>
+<tr>
+<td>默认情况（近年稳定版）</td>
+<td>可通过 <code>--no-enable-impeller</code> / Manifest 回退到 Skia（兼容与排障）</td>
+<td>iOS 早已默认；Android 自 Flutter <strong>3.27</strong> 起在现代设备默认 Impeller；3.29+ 无可用 Vulkan 时多回退到 Impeller GLES 而非 Skia</td>
+</tr>
+</tbody>
+</table>
+<p><strong>为什么要 Impeller</strong>：Skia 最大痛点是 <strong>shader compilation jank</strong>——某绘制第一次出现才现编译 shader，卡在 Raster 线程。Impeller 把 shader <strong>预编译/离线准备</strong>，渲染路径更可预测，从根上压掉这类首触卡顿。注意：Impeller 是 Engine 内的<strong>新渲染后端</strong>，不是另起一套完整「第三引擎」；Framework/Embedder 分工不变。</p>
+<p>排障：仍可用 <code>flutter run --no-enable-impeller</code>，或 AndroidManifest 里 <code>io.flutter.embedding.android.EnableImpeller=false</code> 临时回 Skia 对比。</p>
+<p><strong>一句话收口</strong>：Framework(Dart)/Engine(C++)/Embedder(原生) 三层分工；Impeller 用预编译 shader 取代 Skia 运行时编译，iOS/Android 现已默认（Android 约 3.27+），专治第一次动画卡顿。</p>
+<h3 id="q20-flutter-图片加载和缓存的原理是什么怎么避免图片把内存撑爆">Q20. Flutter 图片加载和缓存的原理是什么？怎么避免图片把内存撑爆？</h3>
+<p>答：核心三个角色：</p>
+<ul>
+<li><strong><code>ImageProvider</code></strong>：图片来源的抽象（<code>NetworkImage</code>/<code>AssetImage</code>/<code>FileImage</code>/<code>MemoryImage</code>）。它负责解析 key、加载字节、解码。<code>Image.network</code> 内部就是 <code>NetworkImage</code> 这个 provider。</li>
+<li><strong><code>ImageCache</code></strong>：全局<strong>内存缓存</strong>（在 <code>PaintingBinding.instance.imageCache</code>），缓存的是<strong>解码后的 <code>ui.Image</code></strong>。默认上限约 <strong>1000 张</strong> 且 <strong>100MB</strong>（<code>maximumSize</code> / <code>maximumSizeBytes</code>，可调）。命中缓存用 ImageProvider 计算出的 key（如 url + scale）。</li>
+<li>加载流程：<code>ImageProvider.resolve</code> → 用 key 查 ImageCache → 命中直接复用，未命中走 <code>load</code>/<code>loadBuffer</code> 读字节并 <code>instantiateImageCodec</code> 解码 → 存入缓存 → 通过 <code>ImageStream</code> 通知 widget 刷新。</li>
+</ul>
+<p><strong>内存爆掉的根因</strong>：缓存的是<strong>解码后的位图</strong>，一张 4000×3000 的图解码后占 <code>4000×3000×4 ≈ 45MB</code>（每像素 4 字节 RGBA），跟文件大小（可能只有几百 KB 的 JPEG）无关。几张大图就能 OOM。</p>
+<p><strong>降采样（关键优化）</strong>：用 <code>cacheWidth</code> / <code>cacheHeight</code>（<code>Image.network(url, cacheWidth: 300)</code>）让<strong>解码阶段就缩小到目标尺寸</strong>，存进缓存的就是小图，内存占用按比例下降。比起在 widget 层 <code>width/height</code> 缩放（那只是显示缩放，内存里还是原始大图）有本质区别——降采样省的是<strong>解码后的内存</strong>。</p>
+<p>其它要点：</p>
+<ul>
+<li><code>ResizeImage</code> 是 cacheWidth/Height 背后的 ImageProvider 包装。</li>
+<li>列表大量图片要给合适的 cacheWidth、配 <code>cacheExtent</code> 控制预加载、用 <code>cached_network_image</code> 做磁盘缓存（ImageCache 只是内存缓存，不落盘）。</li>
+<li><code>imageCache.clear()</code> / <code>evict()</code> 可手动清理；<code>PaintingBinding</code> 在内存吃紧时也会自动清。</li>
+</ul>
+<p><strong>一句话收口</strong>：ImageProvider 取数、ImageCache 缓存解码后的位图（默认 1000 张/100MB），内存爆是因为存的是解码位图而非原文件，用 cacheWidth/cacheHeight 在解码阶段降采样是省内存的核心手段。</p>
+<hr/>
+
+</div>
+<div class="chap-nav"><a href="index.html">目录</a><span class="spacer"></span><a href="02-performance.html">二、性能优化 →</a></div>
+<footer style="margin:24px 0;text-align:center;color:var(--muted);font-size:12px">霓虹栈 · Flutter 面试</footer>
+</main>
+<script src="../../assets/site.js"></script>
+</body></html>

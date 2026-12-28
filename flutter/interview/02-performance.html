@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+<title>二、性能优化 · Flutter 面试 · 霓虹栈</title>
+<script>(function(){try{var t=localStorage.getItem('neon-stack-theme');if(t!=='dark'&&t!=='light'){t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}document.documentElement.setAttribute('data-theme',t)}catch(e){}})();</script>
+<link rel="stylesheet" href="../../assets/site.css"/>
+</head>
+<body data-auto-toc>
+<button class="fab" id="fab" type="button">目录</button>
+<nav class="side" id="side" data-auto-toc><div class="t">目录</div>
+<div class="g">导航</div>
+<a href="index.html">题库目录</a>
+<a href="../index.html">Flutter 分区</a>
+<a href="../three-trees.html">三棵树</a>
+<a href="../../index.html">霓虹栈首页</a>
+</nav>
+<main class="main prose">
+<header>
+<p class="crumb"><a href="../../index.html">霓虹栈</a> / <a href="../index.html">Flutter</a> / <a href="index.html">面试题库</a> / 性能优化</p>
+<div class="tag fl">Flutter Interview</div>
+<h1>二、性能优化</h1>
+<p class="lead">按章阅读，侧栏可跳题。深色/浅色用右上角切换。</p>
+<div class="chap-nav"><a href="01-basics.html">← 一、Flutte…</a><a href="index.html">目录</a><span class="spacer"></span><a href="03-thermal.html">三、发热与功耗优化 →</a></div>
+</header>
+<div class="qa-body">
+<h2 id="二性能优化">二、性能优化</h2>
+<h3 id="q1-线上真机出现卡顿jank你的第一步定位方法论是什么怎么区分是-ui-线程还是-raster-线程的问题">Q1. 线上/真机出现卡顿（jank），你的第一步定位方法论是什么？怎么区分是 UI 线程还是 Raster 线程的问题？</h3>
+<p>答：Flutter 的渲染分两条线程跑，定位卡顿的第一原则是<strong>先分清是哪条线程超时</strong>，因为两者的优化方向完全相反。</p>
+<ul>
+<li><strong>UI 线程（Dart UI thread）</strong>：跑 <strong>Dart</strong>（main isolate），负责 <code>build → layout → paint</code>，产出 Layer Tree。<strong>不要和 Platform 线程混称</strong>。</li>
+<li><strong>Platform 线程（原生主线程）</strong>：跑 Android MainThread / iOS main；处理系统消息、默认 Platform Channel handler、部分 Embedder 工作。Channel 里干重活会卡原生 UI，但<strong>不是</strong> DevTools 里那根「UI」柱子。</li>
+<li><strong>Raster 线程（raster / GPU thread）</strong>：把 Layer Tree 交给 <code>Skia/Impeller</code> 光栅化、处理 <code>saveLayer</code>、历史上的 shader 编译等。</li>
+<li>（加分）还有 IO 线程等；卡顿面试通常先分清 <strong>UI vs Raster</strong>，再问到 Channel 时点出 Platform 线程。</li>
+</ul>
+<p>每帧预算：60Hz 下约 <strong>16.6ms</strong>，120Hz 下约 <strong>8.3ms</strong>。<strong>UI 与 Raster 都必须在预算内</strong>，任一超时就掉帧。</p>
+<p>定位流程（DevTools Performance 页）：</p>
+<table>
+<thead>
+<tr>
+<th>现象</th>
+<th>看哪里</th>
+<th>根因方向</th>
+<th>优化方向</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>UI 线程柱子超 16.6ms（红）</td>
+<td>Frame chart 上半，Timeline 里 <code>Build</code>/<code>Layout</code> 占比高</td>
+<td>build 太重、widget 粒度太粗、build 里做了耗时/分配</td>
+<td>拆 widget、const、缩小重建范围、Selector</td>
+</tr>
+<tr>
+<td>Raster 线程柱子超时</td>
+<td>Frame chart 下半，Raster 段长</td>
+<td>saveLayer/Opacity/ClipPath、shader 编译、过度重绘、复杂 Path</td>
+<td>RepaintBoundary、去掉 saveLayer、Impeller、shader warm-up</td>
+</tr>
+<tr>
+<td>首次播放动画才卡，之后顺</td>
+<td>单帧 Raster 超长，<code>Shader compilation</code> 事件</td>
+<td>shader runtime 编译（jank 经典款）</td>
+<td>Impeller / SkSL warm-up</td>
+</tr>
+<tr>
+<td>周期性掉帧</td>
+<td>看是否有 GC / 大对象分配</td>
+<td>内存抖动、build 里频繁 new</td>
+<td>复用对象、缓存</td>
+</tr>
+</tbody>
+</table>
+<p>关键操作：开 <code>Track Widget Builds</code>、<code>performanceOverlay</code>（两条曲线，上 UI 下 Raster，红条即超时）；profile 模式跑（debug 模式数据不可信，debug 没有 AOT 且有断言开销）。</p>
+<p><strong>一句话收口</strong>：UI 线程超时去砍 build，Raster 线程超时去砍 saveLayer/重绘/shader，先量后改，永远在 profile 模式下测。</p>
+<h3 id="q2-build-优化有哪些具体落地手段">Q2. build 优化有哪些具体落地手段？</h3>
+<p>答：核心目标是<strong>让每帧重建的 widget 数量和单次 build 的开销都最小</strong>。</p>
+<ol>
+<li><strong>拆分 widget 粒度</strong>：把会变的部分独立成最小 <code>StatelessWidget</code>，setState 时只重建那一小块，而不是整棵子树。把不变的部分提到外层或用 <code>const</code>。</li>
+<li><strong>const 构造</strong>：<code>const</code> widget 在编译期创建并<strong>规范化为同一实例</strong>。父 rebuild 时 <code>updateChild</code> 发现 <code>newWidget</code> 与旧的是<strong>同一引用</strong>（<code>identical</code>/<code>==</code>）会<strong>直接短路</strong>，连 <code>canUpdate</code> 都不必走到——这才是跳过重建的快路径。<strong>不是</strong>「<code>canUpdate</code> 返回 false」（<code>canUpdate</code> 为 false 反而表示要拆掉旧 Element 重建）。开 <code>prefer_const_constructors</code> lint 强制。</li>
+<li><strong>避免 build 里做耗时/分配</strong>：build 可能一秒调用几十次。不要在里面做 JSON 解析、正则、排序、<code>MediaQuery</code> 之外的计算、<code>DateFormat</code> new 实例。预计算后缓存。</li>
+<li><strong>Builder / 局部 Builder 缩小重建范围</strong>：用 <code>Builder</code>、<code>Consumer</code>、<code>ValueListenableBuilder</code> 把订阅边界下沉到真正需要数据的叶子节点，避免整页 rebuild。</li>
+<li><strong>精准监听</strong>：
+<ul>
+<li>Provider：<code>Selector&lt;T, S&gt;</code> 只在选出的 <code>S</code> 变化时重建；<code>context.select</code>。</li>
+<li>Riverpod：<code>ref.watch(p.select((s) =&gt; s.field))</code>，只监听用到的字段。</li>
+<li><code>ValueListenableBuilder</code> + <code>ValueNotifier</code> 做局部状态，绕过 setState。</li>
+</ul>
+</li>
+<li><strong>绝不在 build 里 new controller / new 动画 / new Future</strong>：<code>AnimationController</code>、<code>ScrollController</code>、<code>TextEditingController</code> 必须放 <code>initState</code>，否则每次 build 都新建+丢弃，泄漏 + 抖动。<code>FutureBuilder</code> 的 future 也要提到 initState，否则每次 build 重新发起请求。</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>手段</th>
+<th>解决的问题</th>
+<th>代价/注意</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>const</td>
+<td>跳过重建</td>
+<td>要求所有字段编译期常量</td>
+</tr>
+<tr>
+<td>拆 widget</td>
+<td>缩小 rebuild 子树</td>
+<td>过细会增加 element 层级</td>
+</tr>
+<tr>
+<td>Selector / select</td>
+<td>砍掉无关字段触发的重建</td>
+<td>选择器返回值要可比较（== 稳定）</td>
+</tr>
+<tr>
+<td>controller 放 initState</td>
+<td>防泄漏、防抖动</td>
+<td>记得 dispose</td>
+</tr>
+</tbody>
+</table>
+<p><strong>一句话收口</strong>：能 const 就 const，会变的下沉成最小 widget，订阅用 select 精准化，controller 一律 initState 建、dispose 放。</p>
+<p class="xrefs"><strong>相关：</strong><a href="01-basics.html#q9-setstate-触发刷新的完整流程是什么怎么做局部刷新">一 · Q9 局部刷新</a> · <a href="../three-trees.html">十一 · Q6 const 快路径</a> · <a href="../three-trees.html">十一 · Q3 setState</a> · <a href="01-basics.html#q7-讲讲-flutter-的三棵树widget--element--renderobject各自职责关系以及为什么这样设计">一 · Q7 三棵树</a></p>
+<h3 id="q3-repaintboundary-的原理是什么哪些场景必用误用的代价是什么">Q3. RepaintBoundary 的原理是什么？哪些场景必用、误用的代价是什么？</h3>
+<p>答：<code>RepaintBoundary</code> 会<strong>为子树单独创建一个 Layer</strong>，使其重绘与外部隔离——子树重绘不会脏化父层，反之亦然。Flutter 的重绘是以 layer 为单位的，没有边界时一个小动画会让整个 RenderObject 树所在的层一起重画。</p>
+<p><strong>必用场景</strong>（局部高频重绘、周围静态）：</p>
+<ul>
+<li>动画元素（旋转 loading、Lottie、骨架屏）</li>
+<li>弹幕 / 飘屏 / 跑马灯</li>
+<li>进度条、倒计时、音频波形、不断刷新的图表</li>
+<li>视频播放器贴片、持续刷新的小组件嵌在静态长页面里</li>
+</ul>
+<p>原理收益：把"频繁变的"圈进独立 layer，Raster 只重画这一层，其余层走缓存。</p>
+<p><strong>误用代价</strong>：</p>
+<ul>
+<li>每个 boundary 都要<strong>额外占用一块离屏纹理（显存）</strong>并参与合成。滥用（比如给 list 每个 item 再手动套一层、给静态内容套）会增加合成开销和显存，反而更慢。</li>
+<li>静态内容套 boundary 毫无收益，纯浪费。</li>
+</ul>
+<p><strong>验证工具</strong>：</p>
+<ul>
+<li><code>debugRepaintRainbowEnabled = true</code>：每次重绘该层换一种边框颜色。<strong>只有在动的地方闪色才正常</strong>；如果一大片静态区域跟着变色 → 说明重绘范围过大，需要加边界或拆分。</li>
+<li>DevTools 的 layer 检查。</li>
+</ul>
+<p>顺带：<code>saveLayer</code> 为什么贵——<code>Opacity</code>、<code>ClipPath</code>（非矩形/抗锯齿裁剪）、<code>ShaderMask</code>、<code>ColorFilter</code>、<code>BackdropFilter</code> 会触发 <code>saveLayer</code>，它要<strong>分配离屏 buffer、把子树画进去、再整体合成回主画布</strong>，是 Raster 线程最常见的超时元凶。优化：</p>
+<ul>
+<li>用 <code>Opacity</code> 包裹大子树 → 改成给叶子（如 <code>Image</code> 的 <code>color</code>+<code>colorBlendMode</code>、或 <code>AnimatedOpacity</code> 仅包必要节点、或 <code>FadeTransition</code>）。</li>
+<li>单图变透明 → 用 <code>Color.withOpacity</code> 直接调色，别套 <code>Opacity</code>。</li>
+<li><code>ClipRect</code> / <code>ClipRRect</code> 比 <code>ClipPath</code> 便宜很多；圆角图优先 <code>borderRadius</code> + <code>ClipRRect</code>。</li>
+</ul>
+<p><strong>一句话收口</strong>：RepaintBoundary 把高频局部重绘隔离成独立层，动画/弹幕/进度条必用、静态内容禁用，用彩虹重绘验证范围；saveLayer（Opacity/ClipPath/ShaderMask）能避就避。</p>
+<h3 id="q4-列表尤其超长列表--瀑布流--嵌套滚动的性能优化手段">Q4. 列表（尤其超长列表 / 瀑布流 / 嵌套滚动）的性能优化手段？</h3>
+<p>答：核心是<strong>懒加载 + 减少不必要的布局测量 + 控制缓存与重绘边界</strong>。</p>
+<ol>
+<li><strong><code>ListView.builder</code> / <code>GridView.builder</code></strong>：永远不要用 <code>ListView(children: [...])</code> 渲染长列表，那会一次性 build 全部。builder 只构建可视区附近的 item。</li>
+<li><strong><code>itemExtent</code> / <code>prototypeItem</code></strong>：item 等高时给 <code>itemExtent</code>，Flutter 跳过逐个测量，直接算出每个 item 位置和滚动范围，<strong>极大降低 layout 成本</strong>、滚动到底/跳转更快。高度固定但不好手算时用 <code>prototypeItem</code>（给个样板让框架测一次）。</li>
+<li><strong><code>cacheExtent</code></strong>：可视区外预渲染的像素距离。调大滚动更顺（提前 build），调小省内存。默认 250。图文重列表可适当加大避免滑动时白屏。</li>
+<li><strong><code>addRepaintBoundaries</code>（默认 true）</strong>：给每个 item 自动包 RepaintBoundary，避免一个 item 重绘脏化整列。一般保持默认；item 极轻量时可关掉省合成开销。</li>
+<li><strong><code>addAutomaticKeepAlives</code> / <code>AutomaticKeepAlive</code></strong>：默认 true，配合 <code>KeepAlive</code>/<code>AutomaticKeepAliveClientMixin</code> 让滑出屏幕的 item 保活（如带播放状态、表单输入的 item）。<strong>取舍</strong>：保活越多内存越高，长列表里大量保活会内存爆炸，按需用 <code>wantKeepAlive</code> 精确控制。</li>
+<li><strong>超长列表</strong>：item 复杂时进一步拆分懒构建、图片用缩略图 + <code>cacheWidth</code> 降采样、避免 item 里再嵌 <code>shrinkWrap</code> 列表。</li>
+<li><strong>嵌套滚动 / 复杂头部</strong>：用 <code>CustomScrollView</code> + <code>Sliver</code>（<code>SliverAppBar</code>、<code>SliverList</code>、<code>SliverGrid</code>、<code>SliverPersistentHeader</code>），不要 <code>ListView</code> 套 <code>ListView</code>；多 tab 联动用 <code>NestedScrollView</code>。</li>
+<li><strong>瀑布流</strong>：用 <code>flutter_staggered_grid_view</code> 等基于 Sliver 的实现；图片提前拿到宽高比避免布局抖动（占位再回填）。</li>
+<li><strong><code>shrinkWrap: true</code> 是性能陷阱</strong>：它强制一次性测量全部子项失去懒加载，能用 Sliver 就别 shrinkWrap。</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>作用</th>
+<th>建议</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>itemExtent/prototypeItem</td>
+<td>免逐项测量</td>
+<td>等高列表必给</td>
+</tr>
+<tr>
+<td>cacheExtent</td>
+<td>屏外预渲染距离</td>
+<td>图文列表适当加大</td>
+</tr>
+<tr>
+<td>addRepaintBoundaries</td>
+<td>item 重绘隔离</td>
+<td>默认 true</td>
+</tr>
+<tr>
+<td>addAutomaticKeepAlives</td>
+<td>item 保活</td>
+<td>默认 true，长列表慎重</td>
+</tr>
+<tr>
+<td>shrinkWrap</td>
+<td>自适应高度</td>
+<td>长列表禁用，改 Sliver</td>
+</tr>
+</tbody>
+</table>
+<p><strong>一句话收口</strong>：长列表一律 builder，等高给 itemExtent，嵌套滚动用 Sliver，cacheExtent 和 keepAlive 按内存与流畅度权衡，远离 shrinkWrap。</p>
+<h3 id="q5-内存优化与泄漏排查怎么做常见泄漏源和工具">Q5. 内存优化与泄漏排查怎么做？常见泄漏源和工具？</h3>
+<p>答：分两块——<strong>堵泄漏</strong> 和 <strong>压图片内存</strong>（图片几乎总是 Flutter app 内存大头）。</p>
+<p><strong>常见泄漏源</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>泄漏源</th>
+<th>表现</th>
+<th>修法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>AnimationController</code>/<code>ScrollController</code>/<code>TextEditingController</code> 未 dispose</td>
+<td>页面反复进出内存涨</td>
+<td><code>dispose()</code> 里释放</td>
+</tr>
+<tr>
+<td><code>StreamSubscription</code> 未 cancel</td>
+<td>listener 越积越多、回调打到已销毁页</td>
+<td><code>cancel()</code>；用 <code>autoDispose</code>(Riverpod)</td>
+</tr>
+<tr>
+<td><code>Timer</code>/<code>Ticker</code> 未 cancel</td>
+<td>后台还在跑、持有 State</td>
+<td>dispose 取消</td>
+</tr>
+<tr>
+<td>闭包持有 <code>context</code>/<code>State</code>/大对象</td>
+<td>GC 回收不掉</td>
+<td>弱引用 / 及时解绑 / 别在长生命周期对象里持</td>
+</tr>
+<tr>
+<td>全局单例 / static 持有图片或大 list</td>
+<td>常驻不释放</td>
+<td>单例只放必要数据，图片走 ImageCache</td>
+</tr>
+<tr>
+<td><code>GlobalKey</code> 滥用、<code>addListener</code> 没 <code>removeListener</code></td>
+<td>监听堆积</td>
+<td>成对 add/remove</td>
+</tr>
+</tbody>
+</table>
+<p><strong>图片内存调优</strong>（重点）：</p>
+<ul>
+<li><strong>图片内存 = 解码后宽 × 高 × 4 字节（ARGB8888）</strong>，和文件大小无关。一张 4000×3000 的图哪怕压缩后 500KB，解码后是 4000×3000×4 ≈ <strong>45MB</strong>。</li>
+<li><strong>降采样</strong>：<code>Image.network(url, cacheWidth: 200, cacheHeight: 200)</code> 或 <code>ResizeImage</code> / <code>cached_network_image</code> 的 <code>memCacheWidth</code>，让图片<strong>按显示尺寸解码</strong>，内存直接降一两个量级。这是图片内存优化的第一优先级。</li>
+<li><strong>ImageCache 调优</strong>：<code>PaintingBinding.instance.imageCache.maximumSize</code>（默认 1000 张）和 <code>maximumSizeBytes</code>（默认 100MB）。低端机/图多场景调小避免被系统杀；列表退出可 <code>imageCache.clear()</code> / <code>evict()</code>。</li>
+<li>大图列表用缩略图 url，详情页才加载原图。</li>
+</ul>
+<p><strong>工具（DevTools Memory）</strong>：</p>
+<ul>
+<li><strong>快照（Snapshot）</strong>：看当前各类对象实例数和占用。</li>
+<li><strong>Diff</strong>：进页面前打一张、退出后再打一张做差，<strong>反复进出后某类 State/Controller 实例数只增不减 = 泄漏</strong>。</li>
+<li>看 <code>Instances</code> 的 retaining path（保留链）定位是谁持有它没放。</li>
+<li>配合 <code>flutter_memory</code> / observatory 监控 RSS 走势。</li>
+</ul>
+<p><strong>一句话收口</strong>：controller/stream/timer/listener 成对创建-释放，图片一律按显示尺寸用 cacheWidth 降采样并调 ImageCache 上限，泄漏用 DevTools 快照 diff 反复进出对比 + 看保留链。</p>
+<h3 id="q6-启动优化冷启动怎么做各阶段和手段">Q6. 启动优化（冷启动）怎么做？各阶段和手段？</h3>
+<p>答：冷启动分阶段，逐段砍：</p>
+<table>
+<thead>
+<tr>
+<th>阶段</th>
+<th>内容</th>
+<th>优化手段</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>进程创建</td>
+<td>系统拉起进程</td>
+<td>不可控</td>
+</tr>
+<tr>
+<td>引擎初始化</td>
+<td>加载 Flutter engine、Dart VM、加载 AOT 快照</td>
+<td>引擎预热 / <code>FlutterEngineGroup</code> 复用</td>
+</tr>
+<tr>
+<td>Dart 入口</td>
+<td><code>main()</code> 执行到 <code>runApp</code></td>
+<td>砍掉 main 里的同步初始化</td>
+</tr>
+<tr>
+<td>首帧（first frame）</td>
+<td>第一帧渲染完成</td>
+<td>首屏 widget 轻量化、骨架屏</td>
+</tr>
+<tr>
+<td>首屏可交互</td>
+<td>数据加载完、页面可用</td>
+<td>数据并行/懒加载、占位</td>
+</tr>
+</tbody>
+</table>
+<p><strong>具体手段</strong>：</p>
+<ol>
+<li><strong>减少 <code>main()</code> 里的同步初始化</strong>：埋点 SDK、数据库、网络、配置拉取等不要全堆在 runApp 之前串行 await。只 await 首帧必需的（如本地化、主题），其余 <code>runApp</code> 之后异步/延迟初始化。</li>
+<li><strong>延迟初始化（lazy）</strong>：非首屏依赖的服务用 lazy singleton，首次用到才 init。</li>
+<li><strong>SplashScreen / 原生闪屏</strong>：用原生启动图盖住引擎初始化白屏阶段，避免黑/白屏；Flutter 首帧后再切走。</li>
+<li><strong>首屏轻量化</strong>：首页别一上来挂复杂列表 + 大图 + 多动画，先渲染骨架/占位，数据回来再填。</li>
+<li><strong>引擎预热 / <code>FlutterEngineGroup</code></strong>：混合栈（原生 + 多 Flutter 页面）场景，预热 engine 或用 EngineGroup 共享 VM/快照，二次进 Flutter 页面几乎瞬开、且更省内存。</li>
+<li><strong><code>deferred</code> 延迟加载</strong>：<code>import 'xxx.dart' deferred as xxx;</code> + <code>loadLibrary()</code>，把非首屏大模块拆出，减少首屏需加载的代码（Web 上效果最明显，原生主要是逻辑分包）。</li>
+<li><strong>shader 预热（warm up）</strong>：见 Q8，避免首屏动画首次编译卡顿。</li>
+</ol>
+<p><strong>验证</strong>：<code>flutter run --trace-startup --profile</code> 产出 <code>start_up_info.json</code>，含 <code>timeToFirstFrameRasterizedMicros</code> 等指标；对比优化前后。</p>
+<p><strong>一句话收口</strong>：把 main 里的同步初始化清空到只剩首帧必需，其余延迟/异步/lazy，原生闪屏盖白屏，混合栈用 EngineGroup 预热，用 <code>--trace-startup</code> 量化首帧时间。</p>
+<h3 id="q7-动画性能优化有哪些原则">Q7. 动画性能优化有哪些原则？</h3>
+<p>答：核心原则是<strong>让动画只触发重绘、不触发 layout，且重建范围最小</strong>。</p>
+<ol>
+<li><strong>优先 <code>Transform</code> / <code>Opacity</code>(谨慎) / <code>FractionalTranslation</code> 改"绘制属性"，而不是改 <code>width</code>/<code>height</code>/<code>padding</code>/<code>margin</code> 这类"布局属性"</strong>。改布局属性会触发整条 layout 链，改 Transform 只走 paint，便宜得多。位移用 <code>Transform.translate</code>/<code>SlideTransition</code>，缩放用 <code>Transform.scale</code>/<code>ScaleTransition</code>。</li>
+<li><strong>用 <code>AnimatedBuilder</code> / <code>*Transition</code> 缩小 rebuild 范围</strong>：把 <code>child</code> 作为 <code>AnimatedBuilder</code> 的 <code>child</code> 参数传入（这个 child 不参与每帧重建，只被复用），只重建依赖动画值的那层。避免把 controller 的 listener 直接 setState 整个 page。</li>
+<li><strong>隐式动画（<code>AnimatedContainer</code>/<code>AnimatedOpacity</code> 等）适合简单一次性过渡</strong>，但它们内部仍可能驱动 layout，大范围别滥用。</li>
+<li><strong><code>Ticker</code> 与 <code>vsync</code></strong>：<code>AnimationController(vsync: this)</code> 用 <code>SingleTickerProviderStateMixin</code>，页面不可见时 ticker 应停（<code>TickerMode</code>），避免后台空转耗电掉帧。</li>
+<li><strong>动画元素套 <code>RepaintBoundary</code></strong>：见 Q3，隔离重绘。</li>
+<li><strong>避免动画里每帧 new 对象 / 重算昂贵布局</strong>，预计算 Tween、复用 Paint。</li>
+</ol>
+<p><strong>一句话收口</strong>：动画只改 Transform 类绘制属性别碰布局，用 AnimatedBuilder 的 child 复用缩小重建，套 RepaintBoundary 隔离，页面不可见停 Ticker。</p>
+<h3 id="q8-为什么某些动画第一次跑特别卡之后就顺了sksl-warm-up-和-impeller-分别怎么解决">Q8. 为什么某些动画"第一次跑特别卡、之后就顺了"？SkSL warm-up 和 Impeller 分别怎么解决？</h3>
+<p>答：<strong>现象</strong>：首次触发某个页面切换、阴影、模糊、特定动画时单帧 Raster 暴长卡一下，之后再触发就流畅。</p>
+<p><strong>根因</strong>：旧渲染后端（Skia）的 shader 是<strong>运行时按需编译（runtime shader compilation）</strong>的。某个绘制操作第一次出现时，GPU 需要现编译对应 shader，编译发生在 Raster 线程上、阻塞当前帧，于是首帧卡顿（shader jank）。这是 Flutter 长期被诟病的经典卡顿。</p>
+<p><strong>旧方案——SkSL warm-up</strong>：</p>
+<ol>
+<li><code>flutter run --profile --cache-sksl --purge-persistent-cache</code>，跑一遍 app 把所有动画都触发一次，导出 SkSL。</li>
+<li>把抓到的 SkSL 文件用 <code>flutter build --bundle-sksl-path=xxx.json</code> 打进包。</li>
+<li>App 启动时预编译这些 shader，把编译开销前移到启动阶段，避免运行时卡。</li>
+</ol>
+<ul>
+<li>缺点：要手动遍历所有路径采集、维护成本高、覆盖不全的路径仍会卡。</li>
+</ul>
+<p><strong>新方案——Impeller</strong>：</p>
+<ul>
+<li>Impeller <strong>预先准备 shader（构建期/离线）</strong>，运行时不再做 Skia 那套 runtime 编译，从根上压 shader jank。</li>
+<li><strong>默认情况</strong>：iOS 早已默认 Metal Impeller；Android 自 Flutter <strong>3.27</strong> 起在现代设备默认 Impeller（优先 Vulkan；后续版本对无可用 Vulkan 的设备多回退 Impeller OpenGLES）。可用 <code>--no-enable-impeller</code> 对比排障。</li>
+<li>在默认 Impeller 的线上包上，<strong>SkSL warm-up 基本不再需要</strong>（旧采集链路已过时）；若仍看到「首次才卡一下」，先确认是否真的在跑 Impeller、以及是否另有 IO/解码/布局问题。</li>
+</ul>
+<p><strong>一句话收口</strong>：首次动画卡多是 Skia 运行时编 shader 堵住 Raster；旧解法 SkSL 预热，新解法 Impeller 预编译；iOS/Android 现已默认 Impeller（Android≈3.27+）。</p>
+<h3 id="q9-除了包体还有哪些细节会悄悄拖垮性能">Q9. 除了包体，还有哪些"细节"会悄悄拖垮性能？</h3>
+<p>答：这些都是 code review 里要抓的"小恶魔"：</p>
+<table>
+<thead>
+<tr>
+<th>反模式</th>
+<th>为什么慢</th>
+<th>改法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>过度 / 大范围 <code>setState</code></td>
+<td>整个 State 子树重建</td>
+<td>拆 widget、下沉状态、用 ValueNotifier/Selector</td>
+</tr>
+<tr>
+<td>不必要的 <code>Opacity</code></td>
+<td>触发 saveLayer 离屏合成</td>
+<td>单图用 <code>color.withOpacity</code>，动画用 <code>FadeTransition</code>，0/1 切换用条件渲染或 <code>Visibility</code></td>
+</tr>
+<tr>
+<td>过深 <code>Stack</code> / 层级嵌套</td>
+<td>合成层多、布局深、调试难</td>
+<td>扁平化，用 <code>Positioned</code>/<code>Align</code> 精简</td>
+</tr>
+<tr>
+<td>大量半透明叠加（毛玻璃、多层渐变、阴影）</td>
+<td>多次 alpha 混合 + <code>BackdropFilter</code> 极贵</td>
+<td>减少叠层、用静态图替代、缓存为图片</td>
+</tr>
+<tr>
+<td><code>BoxShadow</code> / <code>elevation</code> 满屏用</td>
+<td>阴影是模糊运算，贵</td>
+<td>减少数量、用预渲染图、Impeller 下好一些</td>
+</tr>
+<tr>
+<td>字体 / 图标全量打包、多套字体</td>
+<td>包体 + 首次文字测量/字形栅格化开销</td>
+<td>字体子集化（tree-shake icons 默认开），统一字体</td>
+</tr>
+<tr>
+<td><code>ClipPath</code>/不规则裁剪满屏</td>
+<td>saveLayer</td>
+<td>换 <code>ClipRRect</code>/<code>borderRadius</code></td>
+</tr>
+<tr>
+<td>build 里 <code>MediaQuery.of</code> 大范围依赖</td>
+<td>键盘/旋转触发整页重建</td>
+<td>用 <code>MediaQuery.sizeOf</code> 等细粒度访问器（Flutter 3.10+）</td>
+</tr>
+</tbody>
+</table>
+<p><strong>一句话收口</strong>：过度 setState、滥用 Opacity/Stack/阴影/半透明叠加是隐形性能杀手，按"能不离屏合成就不合成、能不大范围重建就不重建"逐个拆掉。</p>
+<h3 id="q10-上线后如何量化和监控性能fps--慢函数--卡顿率--anr">Q10. 上线后如何量化和监控性能（FPS / 慢函数 / 卡顿率 / ANR）？</h3>
+<p>答：开发期 DevTools 解决"能不能复现"，线上要解决"用户那边到底卡不卡"，靠埋点 + APM。</p>
+<p><strong>1. 帧率 / 卡顿率（自建帧监控）</strong>：</p>
+<ul>
+<li>通过 <code>SchedulerBinding.instance.addTimingsCallback((List&lt;FrameTiming&gt; timings) {...})</code> 拿到每帧的 <code>buildDuration</code> 和 <code>rasterDuration</code>（以及总时长）。</li>
+<li>统计<strong>超过 16.6ms（或按刷新率动态算）的帧占比</strong>作为卡顿率，区分是 build 超时还是 raster 超时上报，定位线上问题方向。</li>
+<li>计算滑动场景的平均 FPS、冻帧（&gt;700ms）、严重慢帧。</li>
+</ul>
+<p><strong>2. 慢函数 / 关键路径耗时</strong>：</p>
+<ul>
+<li>用 <code>Timeline.startSync/finishSync</code> 或 <code>Timeline.timeSync</code> 给关键业务（启动、首屏、列表首屏、关键交互）打点，profile 模式可在 Timeline 看到，线上则手动埋时间戳上报。</li>
+<li>启动指标用 <code>--trace-startup</code> 的 <code>timeToFirstFrame</code>。</li>
+</ul>
+<p><strong>3. ANR / 卡死</strong>：</p>
+<ul>
+<li>原生侧（iOS 主线程卡顿监控 / Android ANR、watchdog）配合，Flutter 侧主要看 UI 线程长时间不出帧。</li>
+</ul>
+<p><strong>4. 第三方 APM</strong>：</p>
+<ul>
+<li>Firebase Performance、Sentry（含 Flutter 性能/帧率追踪）、友盟/Bugly、字节 APM 等，自动采集帧率、慢启动、网络耗时、崩溃，按机型/版本聚合。</li>
+</ul>
+<p><strong>5. 监控维度</strong>：按<strong>机型分档、系统版本、app 版本</strong>聚合卡顿率，发版后对比有没有性能回退，定位是不是某次提交引入。</p>
+<table>
+<thead>
+<tr>
+<th>指标</th>
+<th>采集方式</th>
+<th>阈值参考</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>卡顿率</td>
+<td>addTimingsCallback 统计超时帧占比</td>
+<td>关注 &gt;16.6ms 帧</td>
+</tr>
+<tr>
+<td>冻帧</td>
+<td>单帧 &gt; 700ms</td>
+<td>重点告警</td>
+</tr>
+<tr>
+<td>首帧时间</td>
+<td>--trace-startup / 埋点</td>
+<td>分机型看</td>
+</tr>
+<tr>
+<td>慢函数</td>
+<td>Timeline 打点 / 时间戳</td>
+<td>关键路径</td>
+</tr>
+<tr>
+<td>崩溃/ANR</td>
+<td>APM / 原生</td>
+<td>崩溃率</td>
+</tr>
+</tbody>
+</table>
+<p><strong>一句话收口</strong>：线上用 <code>addTimingsCallback</code> 自建帧监控算卡顿率与冻帧、关键路径用 Timeline/时间戳打点、再接一套 APM 按机型版本聚合，每次发版对比防回退。</p>
+<hr/>
+
+</div>
+<div class="chap-nav"><a href="01-basics.html">← 一、Flutte…</a><a href="index.html">目录</a><span class="spacer"></span><a href="03-thermal.html">三、发热与功耗优化 →</a></div>
+<footer style="margin:24px 0;text-align:center;color:var(--muted);font-size:12px">霓虹栈 · Flutter 面试</footer>
+</main>
+<script src="../../assets/site.js"></script>
+</body></html>

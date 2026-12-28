@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+<title>Flutter · 霓虹栈</title>
+<script>(function(){try{var t=localStorage.getItem('neon-stack-theme');if(t!=='dark'&&t!=='light'){t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}document.documentElement.setAttribute('data-theme',t)}catch(e){}})();</script>
+<link rel="stylesheet" href="../assets/site.css"/>
+</head>
+<body>
+<main class="main" style="width:100%;max-width:980px">
+<header>
+<p class="crumb"><a href="../index.html">霓虹栈</a> / Flutter</p>
+<div class="tag fl">Flutter</div>
+<h1>Flutter 知识地图</h1>
+<p class="lead">机制一篇、面试按章、笔记分阶段——打开更快，主题与全站一致。</p>
+</header>
+
+<section class="block">
+<h2>入口</h2>
+<div class="grid">
+<a class="fl" href="three-trees.html"><span class="badge fl">机制</span><br/><strong>三棵树与 UI 更新</strong><br/><span class="note">Widget / Element / RenderObject · updateChild · Key</span></a>
+<a class="fl" href="interview/index.html"><span class="badge fl">面试</span><br/><strong>高级工程师题库</strong><br/><span class="note">基础 · 性能 · 直播 · 口述卡 · 按章拆分</span></a>
+<a class="fl" href="../flutter-notes/index.html"><span class="badge fl">教程</span><br/><strong>分阶段深度笔记</strong><br/><span class="note">初 / 进 / 高 · 状态管理 · foundation</span></a>
+</div>
+</section>
+
+<section class="block">
+<h2>三棵树口诀</h2>
+<div class="fl-map">
+  <div class="fl-card w">
+    <div class="tagline">WIDGET · 图纸</div>
+    <h3>不可变配置</h3>
+    <p>描述「长什么样」。创建便宜；适合 const 规范化复用。</p>
+  </div>
+  <div class="fl-card e">
+    <div class="tagline">ELEMENT · 工头</div>
+    <h3>长寿实例</h3>
+    <p>挂树、diff、canUpdate、持有 State；BuildContext 就是它。</p>
+  </div>
+  <div class="fl-card r">
+    <div class="tagline">RENDER · 施工队</div>
+    <h3>布局 / 绘制</h3>
+    <p>layout · paint · hitTest。尽量 updateRenderObject 就地改。</p>
+  </div>
+</div>
+<p class="note" style="margin-top:8px"><a href="three-trees.html">读完整机制 →</a></p>
+</section>
+</main>
+<script src="../assets/site.js"></script>
+</body></html>

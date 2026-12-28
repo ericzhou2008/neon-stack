@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+<title>三、发热与功耗优化 · Flutter 面试 · 霓虹栈</title>
+<script>(function(){try{var t=localStorage.getItem('neon-stack-theme');if(t!=='dark'&&t!=='light'){t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}document.documentElement.setAttribute('data-theme',t)}catch(e){}})();</script>
+<link rel="stylesheet" href="../../assets/site.css"/>
+</head>
+<body data-auto-toc>
+<button class="fab" id="fab" type="button">目录</button>
+<nav class="side" id="side" data-auto-toc><div class="t">目录</div>
+<div class="g">导航</div>
+<a href="index.html">题库目录</a>
+<a href="../index.html">Flutter 分区</a>
+<a href="../three-trees.html">三棵树</a>
+<a href="../../index.html">霓虹栈首页</a>
+</nav>
+<main class="main prose">
+<header>
+<p class="crumb"><a href="../../index.html">霓虹栈</a> / <a href="../index.html">Flutter</a> / <a href="index.html">面试题库</a> / 发热与功耗优化</p>
+<div class="tag fl">Flutter Interview</div>
+<h1>三、发热与功耗优化</h1>
+<p class="lead">按章阅读，侧栏可跳题。深色/浅色用右上角切换。</p>
+<div class="chap-nav"><a href="02-performance.html">← 二、性能优化</a><a href="index.html">目录</a><span class="spacer"></span><a href="04-debugging.html">四、调试与问题排查工具链 →</a></div>
+</header>
+<div class="qa-body">
+<h2 id="三发热与功耗优化">三、发热与功耗优化</h2>
+<h3 id="q1-手机为什么会发热请从物理本质讲到工程视角并解释为什么持续满载比短时峰值更可怕">Q1. 手机为什么会发热？请从物理本质讲到工程视角，并解释为什么"持续满载"比"短时峰值"更可怕。</h3>
+<p>答：发热的物理本质就一句话——<strong>电能转化为热能</strong>。芯片里晶体管开关、漏电流、DRAM 刷新、射频功放、屏幕背光/自发光，所有耗电最终都以焦耳热的形式散出去。功耗越高、持续越久，单位时间产热越多，而手机是无风扇的被动散热结构（石墨片 + 中框 + VC 均热板），散热能力有上限。当<strong>产热速率 &gt; 散热速率</strong>，热量在机身累积，温度持续上升。</p>
+<p>主要产热源和它们的特点：</p>
+<table>
+<thead>
+<tr>
+<th>模块</th>
+<th>发热诱因</th>
+<th>量级特征</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CPU</td>
+<td>高负载计算、忙等、频繁唤醒</td>
+<td>大核满载瞬时功耗可达数瓦</td>
+</tr>
+<tr>
+<td>GPU</td>
+<td>overdraw、复杂 shader、高分辨率高帧率渲染</td>
+<td>渲染压力大时与 CPU 同级</td>
+</tr>
+<tr>
+<td>Modem/射频</td>
+<td>弱网高功率发射、频繁 Radio 唤醒</td>
+<td>弱网发射功率是强网的数倍</td>
+</tr>
+<tr>
+<td>屏幕</td>
+<td>高亮度、常亮、高刷</td>
+<td>大屏高亮是持续性大头</td>
+</tr>
+<tr>
+<td>相机 ISP/编码器</td>
+<td>采集 + 处理 + 编码全开</td>
+<td>直播场景的核心热源</td>
+</tr>
+</tbody>
+</table>
+<p><strong>为什么"持续满载"比"短时峰值"更热？</strong></p>
+<ol>
+<li><strong>热是积分量，不是瞬时量。</strong> 短时峰值（如一次列表 fling）功率虽高，但时间短，总焦耳热小，散热系统来得及把热扩散掉，机身温度几乎不变。持续满载是功率对时间的积分不断累加，热量来不及散，温度单调爬升直到触发温度墙。</li>
+<li><strong>温度墙（thermal throttling）的连锁反应。</strong> 当 SoC 结温达到阈值（典型 85～95℃），系统强制降频、降压、降 GPU 频率、降屏幕亮度甚至杀后台，来把功耗压下去。降频直接导致<strong>算力下降 → 帧率掉 → 卡顿/掉帧</strong>。而我们的渲染管线又是固定工作量，降频后单帧渲染时间变长，越热越卡、越卡用户越用力操作，形成恶性循环。</li>
+<li><strong>高温还放大漏电流（温度越高漏电越大），进一步推高静态功耗</strong>，让发热自我强化。</li>
+</ol>
+<p>所以性能优化里，<strong>消灭"持续性的稳态高负载"远比削平偶发峰值重要</strong>。</p>
+<p><strong>一句话收口</strong>：发热 = 功耗对时间的积分超过散热能力，真正的敌人是"长期稳态满载"而非偶发峰值，因为它会把芯片推到温度墙，触发降频→卡顿的恶性循环。</p>
+<h3 id="q2-flutter-应用侧有哪些典型代码模式会导致持续高功耗发热怎么定位">Q2. Flutter 应用侧有哪些典型代码模式会导致持续高功耗发热？怎么定位？</h3>
+<p>答：Flutter 的渲染分 <strong>UI 线程（Dart，负责 build/layout/paint 构建 Layer Tree）</strong> 和 <strong>Raster 线程（Skia/Impeller，负责把 Layer Tree 光栅化上屏）</strong>，两条线程任何一条长期繁忙都会持续吃 CPU/GPU 而发热。常见元凶：</p>
+<table>
+<thead>
+<tr>
+<th>类别</th>
+<th>反模式</th>
+<th>后果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>无效重建</td>
+<td>顶层频繁 setState、把 setState 写在高频回调里、build 里 new 对象/闭包、未用 const</td>
+<td>UI 线程持续繁忙</td>
+</tr>
+<tr>
+<td>死循环 rebuild</td>
+<td>build 里改 state、监听自己又触发自己、didChangeDependencies 里 setState</td>
+<td>UI 线程 100% 占用，最烫的一种</td>
+</tr>
+<tr>
+<td>高频动画/定时器</td>
+<td>AnimationController 不 dispose、Timer.periodic 间隔过短、动画跑完不停、不可见动画仍在跑</td>
+<td>每帧都有工作，永不空闲</td>
+</tr>
+<tr>
+<td>过度绘制 overdraw</td>
+<td>多层不透明背景叠加、大面积 Opacity、滥用 saveLayer</td>
+<td>Raster 线程繁忙、GPU 满载</td>
+</tr>
+<tr>
+<td>saveLayer 滥用</td>
+<td>Opacity 包大子树、ShaderMask、复杂 clip、BackdropFilter（高斯模糊）</td>
+<td>离屏渲染，Raster 暴涨</td>
+</tr>
+<tr>
+<td>列表抖动</td>
+<td>ListView 不加 itemExtent、巨型 item、滚动中同步解码大图、没做 cacheExtent 控制</td>
+<td>滚动时 UI+Raster 双高</td>
+</tr>
+</tbody>
+</table>
+<p><strong>关键认知</strong>：手机省电的前提是 <strong>CPU/GPU 能频繁进入空闲态（idle）降频休眠</strong>。上面这些反模式的共性是"让线程永远没有空闲帧"，导致 SoC 无法降频，这正是持续发热的根源。一个静止不动的页面，理想状态应该是 0 帧渲染、SoC 近乎休眠。</p>
+<p><strong>定位手段：</strong></p>
+<ul>
+<li><strong>Flutter DevTools → Performance</strong>：看 UI/Raster 时间轴。静止页面若还在持续出帧 → 有动画/定时器没停；UI 线程帧条长 → build 太重或重建过多；Raster 帧条长 → overdraw/saveLayer。</li>
+<li><strong><code>debugProfileBuildsEnabled</code> / DevTools 的 "Track Widget Builds"</strong>：看哪个 widget 在被反复 rebuild、rebuild 次数。</li>
+<li><strong>"Highlight repaints"（debugRepaintRainbowEnabled）</strong>：屏幕边框变色 = 该区域在重绘，静止页面不该有彩色闪烁。</li>
+<li><strong>"Highlight oversized images" / overdraw 调试开关</strong>：定位过度绘制。</li>
+<li><strong>Performance Overlay</strong>：两条曲线（UI/GPU）实时看是否持续顶到 16ms 线。</li>
+<li>配合系统级 profiler（见 Q5）确认是不是 Flutter 进程在持续吃 CPU。</li>
+</ul>
+<p><strong>一句话收口</strong>：Flutter 侧发热的本质是"线程永不空闲导致 SoC 无法降频"，重点排查死循环 rebuild、不停的动画/定时器、overdraw/saveLayer，用 DevTools 的 UI/Raster 时间轴 + Track Builds + Repaint 高亮逐一定位。</p>
+<h3 id="q3-网络相关的行为如何导致发热为什么弱网特别费电">Q3. 网络相关的行为如何导致发热？为什么弱网特别费电？</h3>
+<p>答：网络发热的核心概念是 <strong>Radio（蜂窝/Wi-Fi 模块）的唤醒成本和 RRC 状态机</strong>。蜂窝 Modem 不是发一个包就立刻睡，而是有"尾部能耗（tail energy）"——发完数据后会在高功率态（RRC Connected）维持几秒到十几秒才降到 idle。这意味着：</p>
+<ul>
+<li><strong>高频小请求最费电</strong>：每个请求都把 Radio 从休眠拉到高功率态，再各自拖一条尾巴。10 个分散的请求 ≈ 10 次完整的唤醒+尾部能耗，远比合并成 1 个请求贵。</li>
+<li><strong>弱网指数级费电</strong>：信号差时，Modem 自动提高发射功率（功率控制），同时丢包导致 TCP/应用层重传、重连，握手反复进行。弱网下发同样的数据，射频功耗可能是强网的数倍到十倍，这是直播/上传在地铁、电梯里手机烫手的主因。</li>
+</ul>
+<p>典型反模式与对策：</p>
+<table>
+<thead>
+<tr>
+<th>反模式</th>
+<th>为什么费电</th>
+<th>优化</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>高频短轮询</td>
+<td>每次轮询唤醒 Radio + 尾部能耗</td>
+<td>改长连接 / 服务端推送 / 拉长轮询间隔 + 退避</td>
+</tr>
+<tr>
+<td>心跳过密</td>
+<td>长连接心跳每次都唤醒 Radio</td>
+<td>心跳间隔尽量贴近 NAT 超时上限（如 4～9 分钟），自适应心跳</td>
+</tr>
+<tr>
+<td>弱网疯狂重连重试</td>
+<td>失败立即重试，反复高功率握手</td>
+<td>指数退避 + 抖动 + 最大重试上限 + 网络恢复事件驱动重连</td>
+</tr>
+<tr>
+<td>高频埋点/上报</td>
+<td>每条上报一次唤醒</td>
+<td>批量缓冲，按条数/时间窗合并，或搭车在其他请求上</td>
+</tr>
+<tr>
+<td>各模块各发各的</td>
+<td>唤醒次数翻倍</td>
+<td>请求合并/对齐唤醒（coalescing），让 Radio 一次醒来干完所有事</td>
+</tr>
+</tbody>
+</table>
+<p>核心思想是 <strong>减少 Radio 唤醒次数、缩短高功率态停留时间、避开弱网下的无效重传</strong>。</p>
+<p><strong>一句话收口</strong>：网络发热的根因是 Radio 的唤醒成本和尾部能耗，弱网还会指数级抬高发射功率与重传，优化方向是合并请求/批量上报、自适应心跳、退避重连，把"多次零散唤醒"变成"一次集中唤醒"。</p>
+<h3 id="q4重点直播相机音视频场景为什么特别烫整条链路怎么拆解又怎么系统性优化">Q4.（重点）直播/相机/音视频场景为什么特别烫？整条链路怎么拆解，又怎么系统性优化？</h3>
+<p>答：这是发热最严重的场景，因为它把几乎所有热源<strong>同时、持续、长时间</strong>点满。以直播推流端为例，整条链路是：</p>
+<p><strong>相机采集（ISP）→ 美颜/滤镜（GPU GL/Metal）→ 缩放/格式转换 → 视频编码（编码器）→ 打包 → 推流上传（Radio）</strong>，外加 <strong>音频采集+编码</strong>、<strong>屏幕常亮高亮</strong>、<strong>预览渲染</strong>全程并行。每一环都在吃电：</p>
+<table>
+<thead>
+<tr>
+<th>环节</th>
+<th>主要负载</th>
+<th>发热点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>相机采集</td>
+<td>ISP + 高分辨率高帧率</td>
+<td>分辨率/帧率越高越烫</td>
+</tr>
+<tr>
+<td>美颜/滤镜</td>
+<td>GPU shader 每帧处理</td>
+<td>美颜越重、特效越多越烫</td>
+</tr>
+<tr>
+<td>编码</td>
+<td>软编=CPU、硬编=专用编码器</td>
+<td><strong>软编是 CPU 杀手</strong></td>
+</tr>
+<tr>
+<td>推流</td>
+<td>Radio 持续高功率发射</td>
+<td>高码率 + 弱网双重暴击</td>
+</tr>
+<tr>
+<td>屏幕</td>
+<td>常亮 + 高亮度 + 高刷</td>
+<td>持续性大头</td>
+</tr>
+</tbody>
+</table>
+<p><strong>软解码/软编码 vs 硬解码/硬编码（必须答透）：</strong></p>
+<ul>
+<li><strong>软编/软解</strong> 用 CPU 通用指令跑编解码算法（如 libx264/ffmpeg software），灵活但<strong>功耗极高、发热剧烈、还慢</strong>，长时间直播必烫到降频。</li>
+<li><strong>硬编/硬解</strong> 走 SoC 内置的专用编解码单元（iOS VideoToolbox、Android MediaCodec），<strong>功耗是软编的几分之一</strong>，因为专用电路单位能效远高于通用 CPU。<strong>直播/长视频必须硬编硬解</strong>，软编只在硬件不支持某格式时兜底。</li>
+</ul>
+<p><strong>多路视频场景（如直播连麦、信息流多窗口）</strong>：每多一路就多一套解码 + 渲染，N 路同时硬解可能超出硬件解码器并发上限而回退软解，瞬间爆热。所以要<strong>限制同时解码/预加载的路数</strong>。</p>
+<p><strong>系统性优化清单：</strong></p>
+<table>
+<thead>
+<tr>
+<th>方向</th>
+<th>具体手段</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>编解码</td>
+<td>一律硬编硬解；软编仅兜底；选能效高的编码档次</td>
+</tr>
+<tr>
+<td>分辨率/帧率</td>
+<td><strong>处理分辨率与采集/编码分辨率分离</strong>——美颜可在更低分辨率上做再放大；码率/帧率/分辨率三件套按网络和机型动态下调；30fps 通常够用，别盲目 60fps</td>
+</tr>
+<tr>
+<td>美颜分级</td>
+<td>按机型性能和温度分高/中/低/关四档；高温时自动降级或关特效；磨皮等重算法降采样处理</td>
+</tr>
+<tr>
+<td>预加载/多路</td>
+<td>信息流只解码"当前 + 相邻 1～2 路"，限制并发解码数；划走立即停止解码释放编解码器</td>
+</tr>
+<tr>
+<td>推流</td>
+<td>自适应码率（ABR），弱网降码率而非死命重传；避免高码率打弱网</td>
+</tr>
+<tr>
+<td>屏幕</td>
+<td>只在必要时 keep screen on，退到后台/暂停立即释放常亮</td>
+</tr>
+<tr>
+<td>资源释放</td>
+<td>离开页面立即 stop 相机/编码器/释放 GL context 与 wakelock，绝不"留着以备复用"长期占用</td>
+</tr>
+<tr>
+<td>温度联动</td>
+<td>监听热状态（iOS thermalState / Android thermal API），到 serious/critical 主动降帧降码率降美颜</td>
+</tr>
+</tbody>
+</table>
+<p><strong>直播相关的发热要害</strong>：它是"CPU（如果软编）+ GPU（美颜）+ Modem（推流，弱网更猛）+ 屏幕（常亮高亮）"四大热源叠加且<strong>持续数十分钟</strong>，没有空闲帧让 SoC 喘息，所以极易撞温度墙。优化的总思路是<strong>每一环都做"够用就好"的降级</strong>，并建立<strong>温度感知的动态降级闭环</strong>。</p>
+<p><strong>一句话收口</strong>：直播烫是因为采集+美颜+编码+推流+常亮屏五大热源同时持续满载，核心解法是硬编硬解、处理分辨率与输出分辨率分离、美颜分级、限制并发解码路数、自适应码率，并接入系统热状态做动态降级。</p>
+<h3 id="q5-怎么定位发热耗电问题ios-和-android-各有哪些工具分别看什么">Q5. 怎么定位发热/耗电问题？iOS 和 Android 各有哪些工具，分别看什么？</h3>
+<p>答：定位思路是<strong>先定位是哪个子系统耗电（CPU/GPU/Radio/屏幕/定位），再定位到具体代码</strong>。分平台：</p>
+<p><strong>Android：</strong></p>
+<table>
+<thead>
+<tr>
+<th>工具</th>
+<th>看什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Battery Historian</td>
+<td>解析 bugreport，时间线看 wakelock、唤醒、Radio 状态、各 app 耗电占比——找异常持有 wakelock / 频繁唤醒</td>
+</tr>
+<tr>
+<td><code>adb shell dumpsys batterystats</code></td>
+<td>原始耗电统计，按 app/组件归因，配合 Historian 可视化</td>
+</tr>
+<tr>
+<td>systrace / Perfetto</td>
+<td>系统级 trace，看 CPU 各核频率/占用、线程调度、是否长期满载、是否频繁唤醒</td>
+</tr>
+<tr>
+<td>Android Studio Energy Profiler</td>
+<td>实时看 CPU/网络/定位的能耗事件、wakelock、alarm</td>
+</tr>
+<tr>
+<td>CPU/GPU Profiler</td>
+<td>定位热点函数、GPU 渲染负载</td>
+</tr>
+<tr>
+<td>温度传感器</td>
+<td><code>dumpsys thermalservice</code> / sysfs 读结温与 thermal 状态，验证是否触发降频</td>
+</tr>
+</tbody>
+</table>
+<p><strong>iOS：</strong></p>
+<table>
+<thead>
+<tr>
+<th>工具</th>
+<th>看什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Instruments → Energy Log</td>
+<td>综合能耗等级、CPU/网络/定位/GPU 的耗电贡献</td>
+</tr>
+<tr>
+<td>Instruments → Time Profiler</td>
+<td>CPU 热点函数，找持续占用 CPU 的调用栈</td>
+</tr>
+<tr>
+<td>Instruments → Core Animation</td>
+<td>渲染帧率、离屏渲染、过度绘制</td>
+</tr>
+<tr>
+<td>Xcode Energy gauge（Debug Navigator）</td>
+<td>运行时实时能耗影响等级 + Overhead（Radio/定位/后台是否被高估）</td>
+</tr>
+<tr>
+<td>Metric Kit / Energy Log（设备日志）</td>
+<td>线上真机能耗日志，事后归因</td>
+</tr>
+<tr>
+<td>thermalState（ProcessInfo）</td>
+<td>读系统热状态（nominal/fair/serious/critical），代码内联动降级</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Flutter 通用层</strong>：DevTools 的 <strong>Performance（UI/Raster 时间轴）</strong>、<strong>CPU Profiler（Dart 侧热点）</strong>、<strong>Track Widget Builds</strong>、<strong>Repaint Rainbow</strong>——先用这些确认是不是 Flutter/Dart 侧在持续吃 CPU，再决定下钻到原生还是改 Dart 代码。</p>
+<p><strong>标准排查流程</strong>：复现发热场景 → 系统 profiler 看哪个子系统耗电最高 → 若是 CPU 进一步看是 Dart 还是原生（plugin）→ 用 DevTools/Time Profiler 找热点 → 看是否有不该出帧的渲染、不该醒的 Radio、不该持有的 wakelock → 改 → 用同一工具量化前后对比。</p>
+<p><strong>一句话收口</strong>：定位分两步——先用系统级工具（Android Battery Historian/Perfetto、iOS Instruments Energy/Time Profiler）判断是哪个子系统耗电，再用 Flutter DevTools 下钻到具体代码，全程"先归因子系统、再定位代码、最后量化对比"。</p>
+<h3 id="q6-后台功耗有哪些坑应该怎么管理后台任务">Q6. 后台功耗有哪些坑？应该怎么管理后台任务？</h3>
+<p>答：前台烫用户能看到，<strong>后台耗电更隐蔽也更招系统嫌弃</strong>（被系统标记为耗电大户会被限制甚至杀掉）。常见坑：</p>
+<table>
+<thead>
+<tr>
+<th>坑</th>
+<th>问题</th>
+<th>对策</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>未释放的 wakelock</td>
+<td>屏幕/CPU 被强制保持唤醒，永远不休眠，最毒</td>
+<td>用完立即释放；用带超时的 wakelock；退后台审计是否还持有</td>
+</tr>
+<tr>
+<td>后台长连接不退避</td>
+<td>心跳/重连在后台照常高频，反复唤醒 Radio</td>
+<td>后台拉长心跳间隔；进后台可主动断连改用推送（APNs/FCM）唤醒</td>
+</tr>
+<tr>
+<td>后台定位</td>
+<td>持续 GPS 是耗电大户</td>
+<td>降精度、降频率、用显著位置变化/地理围栏替代持续定位，按需开关</td>
+</tr>
+<tr>
+<td>后台音频滥用</td>
+<td>仅为保活而播无声音频</td>
+<td>杜绝；真正需要才用后台音频能力</td>
+</tr>
+<tr>
+<td>定时器/轮询不停</td>
+<td>后台还在 Timer.periodic</td>
+<td>进后台暂停非必要定时任务</td>
+</tr>
+</tbody>
+</table>
+<p><strong>正确做法是用系统调度框架，而不是自己硬扛</strong>：</p>
+<ul>
+<li>iOS：<strong>BGTaskScheduler</strong>（BGAppRefreshTask / BGProcessingTask），把后台工作交给系统，由系统在合适时机（充电、Wi-Fi、低负载）批量执行。</li>
+<li>Android：<strong>WorkManager</strong>，约束触发（充电中、不计费网络、电量充足），系统合并调度、对齐唤醒。</li>
+</ul>
+<p>核心理念：<strong>后台工作要"可被系统延迟、可被合并、可被约束"</strong>，把控制权交给系统的能耗调度，而不是 app 自己定时硬跑。同时 app 生命周期切到后台（Flutter 的 <code>AppLifecycleState.paused</code>）时，主动暂停动画、轮询、采集、降级长连接。</p>
+<p><strong>一句话收口</strong>：后台功耗的核心是别让任何东西"偷偷不睡"——释放 wakelock、暂停定时器/动画、后台定位降频或改地理围栏、长连接退避或改推送，把后台任务交给 BGTaskScheduler/WorkManager 让系统统一约束调度。</p>
+<h3 id="q7-给一份系统化的功耗优化清单方法论层面并各举例">Q7. 给一份系统化的功耗优化清单（方法论层面），并各举例。</h3>
+<p>答：所有功耗优化都可以归纳为几个<strong>通用动作</strong>，记住这套就能举一反三：</p>
+<table>
+<thead>
+<tr>
+<th>原则</th>
+<th>含义</th>
+<th>例子</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>批量（Batch）</strong></td>
+<td>多次小操作合并成一次</td>
+<td>埋点攒一批一起发；多个网络请求合并；DB 批量写入</td>
+</tr>
+<tr>
+<td><strong>合并/对齐（Coalesce）</strong></td>
+<td>多个模块的唤醒/请求对齐到同一时机</td>
+<td>各业务的轮询对齐到同一个 timer，让 Radio 一次醒来干完</td>
+</tr>
+<tr>
+<td><strong>延迟（Defer）</strong></td>
+<td>不紧急的活推到合适时机</td>
+<td>非关键上报等到充电/Wi-Fi/前台空闲再做；交给 WorkManager</td>
+</tr>
+<tr>
+<td><strong>降频（Throttle/Debounce）</strong></td>
+<td>降低高频操作的执行频率</td>
+<td>滚动/搜索输入做 debounce；动画降帧；心跳拉长；定位降频</td>
+</tr>
+<tr>
+<td><strong>缓存（Cache）</strong></td>
+<td>算过/拉过的别重复做</td>
+<td>图片/网络结果缓存；计算结果 memo；避免重复解码</td>
+</tr>
+<tr>
+<td><strong>按需（On-demand / Lazy）</strong></td>
+<td>不用就不开、不可见就停</td>
+<td>列表懒加载；不可见动画停掉；离屏视频停解码；按需开定位/相机</td>
+</tr>
+<tr>
+<td><strong>降级（Degrade）</strong></td>
+<td>高温/弱网/低端机时主动减负</td>
+<td>温度高降美颜降帧；弱网降码率；低端机关特效</td>
+</tr>
+<tr>
+<td><strong>释放（Release）</strong></td>
+<td>及时回收资源不长期占用</td>
+<td>及时 dispose controller、释放 wakelock/相机/编码器/GL context</td>
+</tr>
+</tbody>
+</table>
+<p>用一句话串起来：<strong>能合并就别零散，能延迟就别立刻，能降频就别高频，能缓存就别重算，不用的就关掉、用完的就释放，扛不住了就降级。</strong></p>
+<p><strong>一句话收口</strong>：功耗优化方法论 = 批量 + 合并 + 延迟 + 降频 + 缓存 + 按需 + 降级 + 释放，本质都是"减少不必要的工作量和唤醒次数，并在压力下主动减负"。</p>
+<h3 id="q8-如何在线上量化与监控功耗温度怎么做温度与帧率联动的降级策略">Q8. 如何在线上量化与监控功耗/温度？怎么做温度与帧率联动的降级策略？</h3>
+<p>答：线下能用 profiler，线上必须靠<strong>埋点 + 系统 API 上报 + 监控告警</strong>，否则发热问题只能等用户投诉。</p>
+<p><strong>线上量化与监控：</strong></p>
+<table>
+<thead>
+<tr>
+<th>维度</th>
+<th>怎么采</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>耗电异常</td>
+<td>上报关键场景（如直播 N 分钟）的电量消耗速率（mAh/分钟 或 %/分钟），与基线对比，超阈值告警</td>
+</tr>
+<tr>
+<td>温度/热状态</td>
+<td>采系统热状态：iOS <code>ProcessInfo.thermalState</code>、Android <code>PowerManager.getThermalHeadroom()</code>/thermal status，上报各状态时长占比</td>
+</tr>
+<tr>
+<td>帧率</td>
+<td>上报场景 FPS、卡顿率（掉帧帧数/丢帧时长），与温度做关联分析</td>
+</tr>
+<tr>
+<td>CPU/内存占用</td>
+<td>采样上报进程 CPU 占用、内存，定位异常持续高占用</td>
+</tr>
+<tr>
+<td>后台行为</td>
+<td>iOS MetricKit 的能耗/启动指标；Android 通过系统耗电归因反馈</td>
+</tr>
+</tbody>
+</table>
+<p>把这些做成大盘：<strong>按机型、系统版本、网络、场景分维度看</strong>，能快速发现"某低端机型直播 5 分钟必进 critical"这类问题。</p>
+<p><strong>温度与帧率联动的动态降级策略（直播/音视频闭环的精髓）：</strong></p>
+<p>监听系统热状态，分档驱动降级，状态回落时再逐步恢复（带迟滞，避免抖动）：</p>
+<table>
+<thead>
+<tr>
+<th>热状态</th>
+<th>策略</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>nominal（正常）</td>
+<td>全质量：满帧率、美颜全开、目标码率/分辨率</td>
+</tr>
+<tr>
+<td>fair（轻度）</td>
+<td>预防性：美颜降到中档，限制后台任务</td>
+</tr>
+<tr>
+<td>serious（严重）</td>
+<td>主动减负：帧率 60→30、降码率、美颜降到低档/关特效、降处理分辨率</td>
+</tr>
+<tr>
+<td>critical（临界）</td>
+<td>保命：最低画质、关美颜、提示用户、必要时停止非核心采集</td>
+</tr>
+</tbody>
+</table>
+<p>实现要点：</p>
+<ol>
+<li><strong>闭环</strong>：采温度 → 命中阈值 → 触发降级动作 → 继续观测 → 温度回落则带迟滞恢复，形成自适应控制环。</li>
+<li><strong>迟滞（hysteresis）</strong>：升档阈值和降档阈值错开，防止在临界点反复横跳导致画质忽高忽低。</li>
+<li><strong>多信号融合</strong>：温度 + 实时帧率 + 当前码率/丢帧 一起判断，比如"温度还行但帧率已经掉了"也应降级。</li>
+<li><strong>可灰度可回滚</strong>：降级策略做成服务端可下发配置，便于按机型调参和线上调整。</li>
+</ol>
+<p><strong>一句话收口</strong>：线上靠埋点上报耗电速率、系统热状态、帧率并按机型分维度做大盘告警；动态降级则是监听 thermalState 分档自适应降帧/降码率/降美颜，配合迟滞与多信号融合形成"越热越省、温度回落再恢复"的闭环控制。</p>
+<hr/>
+
+</div>
+<div class="chap-nav"><a href="02-performance.html">← 二、性能优化</a><a href="index.html">目录</a><span class="spacer"></span><a href="04-debugging.html">四、调试与问题排查工具链 →</a></div>
+<footer style="margin:24px 0;text-align:center;color:var(--muted);font-size:12px">霓虹栈 · Flutter 面试</footer>
+</main>
+<script src="../../assets/site.js"></script>
+</body></html>

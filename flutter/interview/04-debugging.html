@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+<title>四、调试与问题排查工具链 · Flutter 面试 · 霓虹栈</title>
+<script>(function(){try{var t=localStorage.getItem('neon-stack-theme');if(t!=='dark'&&t!=='light'){t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}document.documentElement.setAttribute('data-theme',t)}catch(e){}})();</script>
+<link rel="stylesheet" href="../../assets/site.css"/>
+</head>
+<body data-auto-toc>
+<button class="fab" id="fab" type="button">目录</button>
+<nav class="side" id="side" data-auto-toc><div class="t">目录</div>
+<div class="g">导航</div>
+<a href="index.html">题库目录</a>
+<a href="../index.html">Flutter 分区</a>
+<a href="../three-trees.html">三棵树</a>
+<a href="../../index.html">霓虹栈首页</a>
+</nav>
+<main class="main prose">
+<header>
+<p class="crumb"><a href="../../index.html">霓虹栈</a> / <a href="../index.html">Flutter</a> / <a href="index.html">面试题库</a> / 调试与问题排查工具链</p>
+<div class="tag fl">Flutter Interview</div>
+<h1>四、调试与问题排查工具链</h1>
+<p class="lead">按章阅读，侧栏可跳题。深色/浅色用右上角切换。</p>
+<div class="chap-nav"><a href="03-thermal.html">← 三、发热与功耗优化</a><a href="index.html">目录</a><span class="spacer"></span><a href="05-size.html">五、App 包体瘦身 →</a></div>
+</header>
+<div class="qa-body">
+<h2 id="四调试与问题排查工具链">四、调试与问题排查工具链</h2>
+<h3 id="q1-请整体介绍-flutter-devtools-这套工具每个面板分别解决什么问题看哪些指标">Q1. 请整体介绍 Flutter DevTools 这套工具，每个面板分别解决什么问题、看哪些指标？</h3>
+<p>答：DevTools 是 Flutter 官方的一站式调试套件，跑在浏览器里，通过 VM Service 协议连到运行中的 app（debug/profile 模式）。我按面板讲。</p>
+<table>
+<thead>
+<tr>
+<th>面板</th>
+<th>解决什么问题</th>
+<th>关键操作 / 指标</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Inspector</strong></td>
+<td>widget 树长什么样、布局/约束为什么不对</td>
+<td>选中 widget 看 size/constraints、Layout Explorer 看 Flex 的 flex/弹性分配、Debug Paint 看边界、Select Widget Mode 反查代码</td>
+</tr>
+<tr>
+<td><strong>Performance</strong></td>
+<td>掉帧、卡顿</td>
+<td>帧表（每帧 UI/Raster 耗时，红条=超 16ms）、Timeline Events、Track Widget Builds</td>
+</tr>
+<tr>
+<td><strong>CPU Profiler</strong></td>
+<td>哪个函数耗 CPU</td>
+<td>火焰图、Bottom Up / Call Tree、Method 自身时间 vs 总时间</td>
+</tr>
+<tr>
+<td><strong>Memory</strong></td>
+<td>内存涨、泄漏</td>
+<td>堆快照 Snapshot、Diff 两次快照、按 class 看实例数、Trace 分配、ImageCache 占用</td>
+</tr>
+<tr>
+<td><strong>Network</strong></td>
+<td>请求慢/大</td>
+<td>每个请求的耗时、status、请求/响应大小、header/body</td>
+</tr>
+<tr>
+<td><strong>Logging</strong></td>
+<td>看日志、事件流</td>
+<td>print/dart:developer log、GC 事件、frame 事件过滤</td>
+</tr>
+<tr>
+<td><strong>App Size Tool</strong></td>
+<td>包体太大</td>
+<td>加载 <code>--analyze-size</code> 产物，树状图看哪个包/资源占空间</td>
+</tr>
+</tbody>
+</table>
+<p>判断连的是哪个模式很关键：<strong>性能数据必须在 profile 模式看</strong>，debug 模式有 JIT 和断言开销，帧时间不准。</p>
+<p><strong>一句话收口</strong>：Inspector 管"长得对不对"，Performance/CPU 管"跑得快不快"，Memory 管"会不会漏"，Network/Logging/App Size 各管 IO、日志、体积——先用模式选对场景，再用对应面板钻进去。</p>
+<h3 id="q2-性能相关的-debug-标志有哪些分别在什么场景用">Q2. 性能相关的 debug 标志有哪些，分别在什么场景用？</h3>
+<p>答：这些是 <code>package:flutter/rendering.dart</code> 里的全局开关，或 MaterialApp 的属性，用来把"看不见的渲染行为"可视化。</p>
+<table>
+<thead>
+<tr>
+<th>标志</th>
+<th>作用</th>
+<th>怎么读</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>debugPaintSizeEnabled</code></td>
+<td>画出每个 box 的边界、padding、对齐</td>
+<td>排查布局错位、空白来源</td>
+</tr>
+<tr>
+<td><code>debugRepaintRainbowEnabled</code></td>
+<td>每次重绘换一种边框颜色</td>
+<td>颜色一直变=频繁重绘，需要 RepaintBoundary 隔离</td>
+</tr>
+<tr>
+<td><code>debugProfileBuildsEnabled</code></td>
+<td>把每次 build 写入 Timeline</td>
+<td>配合 Performance 的 Track Widget Builds 看谁在 rebuild</td>
+</tr>
+<tr>
+<td><code>debugPaintLayerBordersEnabled</code></td>
+<td>画 layer 边界</td>
+<td>看合成层划分</td>
+</tr>
+<tr>
+<td><code>PerformanceOverlay</code> / <code>showPerformanceOverlay: true</code></td>
+<td>屏上叠两条波形图</td>
+<td>上=Raster(GPU)线程，下=UI 线程，绿线下=16ms 内，有竖红=jank</td>
+</tr>
+<tr>
+<td><code>checkerboardRasterCacheImages</code></td>
+<td>给被 raster cache 的图层打棋盘格</td>
+<td>看哪些层被缓存（绿）/没命中重新缓存（变色），评估缓存效率</td>
+</tr>
+<tr>
+<td><code>checkerboardOffscreenLayers</code></td>
+<td>给离屏渲染层打棋盘格</td>
+<td>找 <code>saveLayer</code>（如 Opacity/ShaderMask）造成的离屏渲染，这是性能杀手</td>
+</tr>
+</tbody>
+</table>
+<p>实操：先开 <code>showPerformanceOverlay</code> 确认有没有 jank 和卡在哪条线程；UI 线程红就用 <code>debugProfileBuildsEnabled</code> + Track Builds 找乱 rebuild；Raster 线程红就用 <code>checkerboardOffscreenLayers</code> 找离屏渲染、<code>debugRepaintRainbowEnabled</code> 找过度重绘。</p>
+<p><strong>一句话收口</strong>：这些标志的价值是把"渲染管线里看不见的成本"染上颜色——重绘看彩虹、缓存看棋盘、离屏看棋盘、布局看边框、帧耗看 overlay，对症下药。</p>
+<h3 id="q3-怀疑某个-widget-频繁-rebuild-导致卡顿你怎么定位是哪个-widget">Q3. 怀疑某个 widget 频繁 rebuild 导致卡顿，你怎么定位是哪个 widget？</h3>
+<p>答：分三步——确认有没有过度 rebuild、定位是谁、确认是 UI 线程还是 Raster 线程的问题。</p>
+<ol>
+<li><strong>可视化重绘</strong>：开 <code>debugRepaintRainbowEnabled</code>，静止页面边框却不停变色，说明在重绘。</li>
+<li><strong>精确定位 rebuild 源</strong>：DevTools Performance 面板开 <strong>Track Widget Builds</strong>（底层是 <code>debugProfileBuildsEnabled</code>），操作一遍，Timeline 里会出现 <code>RebuildDirtyWidgets</code>/<code>Build</code> 事件，点开看哪个 widget build 次数异常、耗时多。也可在代码里用 <code>debugPrintRebuildDirtyWidgets = true</code> 把脏 widget 打到控制台。</li>
+<li><strong>关联到帧</strong>：在 Performance 帧表里点那根红色超时帧，下面 Timeline 会展开这帧做了什么——如果 UI 线程时间长且充满 build，就是 rebuild 问题；如果 UI 短但 Raster 长，则是绘制/合成问题，跟 rebuild 无关。</li>
+</ol>
+<p>定位到之后常见根因：<code>setState</code> 范围太大、<code>Provider</code>/<code>ChangeNotifier</code> 没拆细导致整棵子树 notify、build 里建了新对象/闭包让 <code>const</code> 失效、没加 <code>RepaintBoundary</code> 隔离动画区。</p>
+<p><strong>一句话收口</strong>：Track Widget Builds 找"谁在 build"，重绘彩虹找"谁在 paint"，帧表区分"UI 线程还是 Raster 线程"——三者交叉就能锁定到具体 widget 和根因。</p>
+<h3 id="q4-系统级地分析-jank卡顿怎么用-systrace--perfetto看-ui-和-raster-两条线程">Q4. 系统级地分析 jank（卡顿），怎么用 systrace / Perfetto？看 UI 和 Raster 两条线程？</h3>
+<p>答：DevTools 的 Performance 数据底层就是 timeline event，导出后能在 Perfetto（Chrome 的 trace 查看器，已取代旧 systrace）里看更底层的系统调度。</p>
+<p>Flutter 渲染跑在两条关键线程：</p>
+<ul>
+<li><strong>UI 线程（Dart）</strong>：跑 build → layout → paint（生成 layer tree），即 <code>Animator::BeginFrame</code>。</li>
+<li><strong>Raster 线程（旧称 GPU 线程）</strong>：把 layer tree 光栅化、提交给 GPU，即 <code>GPURasterizer::Draw</code>。</li>
+</ul>
+<p>任一条线程单帧超过预算（60fps 下 ~16.6ms，120Hz 设备 ~8.3ms）就 jank。看法：</p>
+<ul>
+<li><strong>UI 线程红</strong>：Dart 侧太重——过度 rebuild、build 里同步算大数据、JSON 解析没放 isolate。</li>
+<li><strong>Raster 线程红</strong>：绘制太重——离屏渲染（<code>saveLayer</code>）、复杂 clip/shadow、大图未降采样、shader 首次编译卡顿（用 <code>--purge-persistent-cache</code> 或 Impeller 验证）。</li>
+</ul>
+<p>在 Perfetto 里我会把 trace 导入，按线程泳道展开，找最宽的 slice（耗时最长的调用），逐层下钻到具体函数。原生侧的 trace（如 Android 的 atrace）也能和 Flutter 的 timeline 合并看，定位是 Flutter 还是平台层卡。</p>
+<p><strong>一句话收口</strong>：jank 排查第一刀永远是分清 UI 线程还是 Raster 线程红——UI 红查 Dart 逻辑/rebuild，Raster 红查绘制/离屏/shader，Perfetto 帮你从泳道下钻到具体 slice。</p>
+<h3 id="q5-完整讲一遍内存泄漏的排查流程">Q5. 完整讲一遍内存泄漏的排查流程。</h3>
+<p>答：内存泄漏在 Flutter 里典型表现是"反复进出某页面，内存只涨不回落"。我的标准流程是"复现—快照—diff—定位持有链—修复—复验"。</p>
+<ol>
+<li><strong>建立怀疑与稳定复现</strong>：profile 模式下打开 Memory 面板，看内存曲线。反复进入再退出目标页面若干次，每次退出后手动触发 GC，观察基线是否阶梯式上升——是就大概率泄漏。</li>
+<li><strong>快照 + diff</strong>：进页面前打一次 Heap Snapshot，反复操作几轮回到初始状态后再打一次，用 <strong>Diff</strong> 比较两次快照。重点看应该被回收的对象实例数是否随操作次数线性增长——比如某个 Page 的 <code>State</code>、<code>Element</code>、<code>Controller</code> 出现了多份。</li>
+<li><strong>定位持有链</strong>：选中泄漏的对象，看 <strong>Retaining path / inbound references</strong>（谁在引用它，导致 GC 不能回收）。顺着这条链找到根——通常是某个静态变量、单例、全局 <code>StreamController</code>、未取消的 <code>listener</code> 还攥着它。</li>
+<li><strong>常见根因</strong>：<code>AnimationController</code>/<code>StreamSubscription</code>/<code>Timer</code>/<code>FocusNode</code>/<code>ScrollController</code> 在 <code>dispose</code> 里没释放；全局事件总线注册了没反注册；闭包捕获了 <code>BuildContext</code>/<code>State</code>；<code>Image</code> 大对象常驻 ImageCache。</li>
+<li><strong>修复 + 复验</strong>：补上 <code>dispose</code>/<code>cancel</code>/<code>removeListener</code>，重跑第 1-2 步，确认基线不再阶梯上升、diff 里那个对象实例数回到常量。</li>
+</ol>
+<p>工程化兜底是 <strong>leak_tracker</strong>（<code>package:leak_tracker</code>，Flutter 框架自身也用它）：它能在 debug/test 里自动追踪 <code>Disposable</code>/有 dispose 语义的对象，发现"该 dispose 没 dispose"或"dispose 后还被引用"时直接报泄漏，甚至能在 widget test 里 <code>testWidgets</code> 跑 leak 检测，把泄漏拦在 CI。</p>
+<p><strong>一句话收口</strong>：泄漏排查的核心是 <strong>快照 diff 找出"没回收的对象" + retaining path 找出"谁还攥着它"</strong>，根因九成是该 dispose/cancel 的资源没释放；能上 leak_tracker 就把它自动化进测试，别靠人肉看曲线。</p>
+<h3 id="q6-崩溃和未捕获异常怎么全面捕获线上怎么还原符号">Q6. 崩溃和未捕获异常怎么全面捕获？线上怎么还原符号？</h3>
+<p>答：Flutter 的异常来自几个不同来源，必须各个入口都挂上 handler，漏一个就丢崩溃。</p>
+<table>
+<thead>
+<tr>
+<th>入口</th>
+<th>捕获什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>FlutterError.onError</code></td>
+<td>framework 内部错误（build/layout/paint 抛的、widget 异常）</td>
+</tr>
+<tr>
+<td><code>PlatformDispatcher.instance.onError</code></td>
+<td>根 isolate 里未被 zone 捕获的 Dart 异步错误（Flutter 3.3+ 推荐，比 runZonedGuarded 更省心）</td>
+</tr>
+<tr>
+<td><code>runZonedGuarded</code></td>
+<td>包住整个 <code>runApp</code>，兜住 zone 内所有同步/异步未捕获异常（老方案，和上面二选一或互补）</td>
+</tr>
+<tr>
+<td><code>Isolate.current.addErrorListener</code></td>
+<td>子 isolate 里的错误（compute/自起 isolate 不走主 zone，必须单独挂）</td>
+</tr>
+<tr>
+<td>原生层</td>
+<td>Java/Kotlin、ObjC/Swift 的崩溃，靠 Crashlytics/Bugly 的原生 SDK</td>
+</tr>
+</tbody>
+</table>
+<p>典型骨架：把 <code>FlutterError.onError</code> 和 <code>PlatformDispatcher.onError</code> 都转发到上报 SDK，主 isolate 用 runZonedGuarded 兜底，再给每个手动起的 isolate 加 error listener。</p>
+<p>**符号化（线上栈还原）**是关键，分两层：</p>
+<ul>
+<li><strong>Dart 层</strong>：release 包用 <code>--split-debug-info=&lt;dir&gt;</code> 把符号抽出来，配 <code>--obfuscate</code> 做混淆。线上拿到的是混淆后的栈，用 <code>flutter symbolize -i stack.txt -d &lt;dir&gt;/app.android-arm64.symbols</code> 还原。Crashlytics/Sentry 则在构建时上传这些 symbol 文件，后台自动还原。</li>
+<li><strong>原生层</strong>：iOS 上传 <strong>dSYM</strong>（Crashlytics 的 run script 或手动上传 <code>.dSYM</code>），Android 上传 native symbols / mapping。没有这些，线上栈全是地址和混淆名，等于没崩溃信息。</li>
+</ul>
+<p>集成上 Sentry / Firebase Crashlytics / Bugly 三选一即可，区别是 Sentry 自带 Flutter SDK 和 source map 上传链路最顺，Crashlytics 和 Firebase 生态绑得紧，Bugly 国内网络好。</p>
+<p><strong>一句话收口</strong>：捕获要四个入口全挂（FlutterError + PlatformDispatcher + runZonedGuarded + isolate listener），还原要两层符号都传（Dart 的 split-debug-info/obfuscate 用 flutter symbolize，原生的 dSYM/mapping 上传到平台），缺一个就丢一类崩溃。</p>
+<h3 id="q7-涉及原生侧的问题怎么排查flutter-与原生交叉的问题channel-卡死platformview怎么定位">Q7. 涉及原生侧的问题怎么排查？Flutter 与原生交叉的问题（channel 卡死、PlatformView）怎么定位？</h3>
+<p>答：先判断问题在 Dart 层还是原生层，再用对应平台工具下钻。</p>
+<p><strong>Android 侧</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>工具</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Logcat</td>
+<td>看原生日志、native crash、<code>E/flutter</code> 之外的系统报错</td>
+</tr>
+<tr>
+<td>Android Studio Profiler</td>
+<td>CPU/Memory/Energy/Network 的原生视角，看 native 内存和线程</td>
+</tr>
+<tr>
+<td>ANR trace</td>
+<td><code>/data/anr/traces.txt</code>，主线程被阻塞超 5s 的现场，看主线程卡在哪个调用</td>
+</tr>
+<tr>
+<td>StrictMode</td>
+<td>抓主线程上的磁盘/网络 IO 违规</td>
+</tr>
+<tr>
+<td>systrace / Perfetto</td>
+<td>系统级线程调度、UI 与 Raster 协作</td>
+</tr>
+</tbody>
+</table>
+<p><strong>iOS 侧</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>工具</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Instruments</td>
+<td>Time Profiler（CPU 火焰图）、Allocations/Leaks（原生内存）、Core Animation（掉帧）</td>
+</tr>
+<tr>
+<td>Console.app</td>
+<td>设备系统日志、崩溃日志</td>
+</tr>
+<tr>
+<td>lldb</td>
+<td>断点调试原生代码、崩溃时看原生调用栈</td>
+</tr>
+</tbody>
+</table>
+<p><strong>交叉问题定位</strong>：</p>
+<ul>
+<li><strong>Channel 卡死</strong>：MethodChannel 默认在平台主线程处理，如果原生 handler 里做了同步耗时操作（读大文件、同步网络），会卡住 platform 线程，表现是 Dart 侧 <code>invokeMethod</code> 的 Future 一直不返回甚至整个 UI 卡死。定位：在原生 handler 入口/出口打 log 看是否进了、是否返回；用 Instruments/Profiler 看主线程栈；确认有没有忘了调 <code>result.success()</code>（不回调 result，Dart 侧永远 await 不到）。修复是把耗时挪到后台线程，回主线程再 <code>result</code>。</li>
+<li><strong>PlatformView 渲染问题</strong>：原生 view（地图、WebView、视频）嵌进 Flutter 树常见黑屏、错位、滚动撕裂、性能差。定位：先确认用的是哪种合成模式（iOS 的 hybrid composition / Android 的 TLHC/VD），开 <code>checkerboardOffscreenLayers</code> 看是不是离屏开销，Raster 线程是否飙高；错位/手势冲突看 PlatformView 的 hit test 和 <code>gestureRecognizers</code> 配置；黑屏多半是 surface 时序或 hybrid composition 没开。</li>
+</ul>
+<p><strong>一句话收口</strong>：交叉问题第一步是"夹逼定位"——在 channel 两端和原生 handler 打 log 确认卡在哪一侧，再用 Android 的 Profiler/ANR trace 或 iOS 的 Instruments/lldb 钻原生栈；channel 卡死十有八九是 result 没回调或在主线程做了重活，PlatformView 问题先查合成模式和离屏渲染。</p>
+<h3 id="q8-网络抓包和调试怎么做flutter-怎么配代理和证书">Q8. 网络抓包和调试怎么做？Flutter 怎么配代理和证书？</h3>
+<p>答：分应用内和系统级两个层次。</p>
+<p><strong>应用内（最轻量）</strong>：</p>
+<ul>
+<li><strong>dio 拦截器</strong>：加 <code>LogInterceptor</code> 或自定义 <code>Interceptor</code>，把 request/response 的 url、header、body、耗时、status 打出来。优点是不用配代理、release 也能受控开启；缺点是看不到非 dio 发的请求（如原生 SDK、图片库底层）。</li>
+<li><strong>DevTools Network 面板</strong>：看 Dart 侧通过 <code>dart:io HttpClient</code>/dio 发出的请求，含耗时、大小、header、body，开发期最方便。</li>
+</ul>
+<p><strong>系统级抓包（Charles / Proxyman / Whistle）</strong>：能抓全部流量包括原生层，适合排查"Dart 拦截器看不到"的问题。</p>
+<p>配置要点：</p>
+<ol>
+<li><strong>设代理</strong>：Flutter（dart:io）默认不走系统代理，需要在代码里给 <code>HttpClient</code> 设 <code>findProxy</code>，或用 <code>HttpOverrides</code> 指到抓包工具的 IP:端口。</li>
+<li><strong>装信任证书</strong>：抓 HTTPS 要在设备上安装抓包工具的根证书并设为信任（iOS 还要在"关于本机-证书信任设置"里手动启用）。</li>
+<li><strong>绕过证书校验（仅 debug）</strong>：<code>HttpClient..badCertificateCallback = (cert, host, port) =&gt; true</code>，方便抓自签名/代理证书。<strong>绝不能进 release</strong>。</li>
+<li><strong>SSL Pinning 的坑</strong>：如果 app 做了证书绑定，抓包工具的证书会被拒，需要在 debug 包临时关掉 pinning 才能抓。</li>
+</ol>
+<p>工具选型：Charles 老牌跨平台、Proxyman 在 macOS 上 UI 更现代、Whistle 是基于 Node 的本地代理适合脚本化改包和前端联调。</p>
+<p><strong>一句话收口</strong>：先用 dio 拦截器/DevTools Network 看 Dart 侧请求，看不全再上 Charles/Proxyman 系统抓包；关键是 Flutter 不自动走系统代理（要 HttpClient 设 proxy）、HTTPS 要装信任根证书、有 SSL Pinning 得在 debug 临时绕过，绕证书的代码绝不进 release。</p>
+<h3 id="q9-线上问题怎么排查说说你的可观测性体系">Q9. 线上问题怎么排查？说说你的可观测性体系。</h3>
+<p>答：线上没有断点，只能靠"事前埋点 + 事后可查 + 可远程干预"三件套。</p>
+<ol>
+<li><strong>日志体系</strong>：分级（debug/info/warn/error）、结构化（带 userId、设备、版本、网络类型、trace_id），本地落盘 + 滚动 + 可回捞（用户反馈时按 trace_id 拉日志）。敏感信息脱敏。</li>
+<li><strong>崩溃 / 异常监控</strong>：Crashlytics/Sentry/Bugly，看崩溃率、影响用户数、Top 崩溃栈、版本对比。</li>
+<li><strong>APM（性能监控）</strong>：页面启动耗时、首帧/可交互时间、慢接口、慢页面、ANR/卡顿率。Firebase Performance、Sentry Performance 或自建。</li>
+<li><strong>自建性能埋点</strong>：
+<ul>
+<li><strong>帧率监控</strong>：用 <code>SchedulerBinding.instance.addTimingsCallback</code> 收集每帧的 build/raster 耗时，统计 jank 帧率、上报慢页面。</li>
+<li><strong>慢方法监控</strong>：关键路径打点（start/end 时间戳）上报，或包一层 trace span。</li>
+</ul>
+</li>
+<li><strong>远程开关 / 配置下发（Feature Flag）</strong>：线上出问题能远程关掉某功能、降级到兜底逻辑，不用发版。</li>
+<li><strong>灰度发布</strong>：新功能按比例放量，先小流量观察崩溃率/性能/业务指标，异常就停止放量回滚，避免全量炸。</li>
+<li><strong>业务埋点 + 告警</strong>：关键漏斗和接口成功率接入告警，崩溃率/错误率突增自动通知。</li>
+</ol>
+<p>排查实战路径：监控告警发现指标异常 → 看 APM/Crashlytics 定位是哪个版本/页面/接口 → 按 trace_id 捞详细日志看上下文 → 复现或灰度验证 → 远程开关止血 + 发版修复。</p>
+<p><strong>一句话收口</strong>：线上排查靠"埋点在前"——结构化可回捞日志、崩溃+APM+自建帧率/慢方法监控让问题可观测，远程开关和灰度让问题可止血可控放量，形成"告警→定位→捞日志→止血→修复"的闭环。</p>
+<h3 id="q10-包体安装包产物大小怎么分析和优化有哪些工具">Q10. 包体（安装包/产物大小）怎么分析和优化？有哪些工具？</h3>
+<p>答：先量化再优化，量化工具分 Flutter 层和平台层。</p>
+<table>
+<thead>
+<tr>
+<th>工具</th>
+<th>平台</th>
+<th>看什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>flutter build &lt;target&gt; --analyze-size</code></td>
+<td>通用</td>
+<td>构建时输出各部分大小（Dart AOT、引擎、资源、各 package），并生成可加载到 DevTools 的产物</td>
+</tr>
+<tr>
+<td>DevTools <strong>App Size Tool</strong></td>
+<td>通用</td>
+<td>加载上面的产物，树状/方块图直观看哪个包、哪个资源、哪段代码占空间，还能 Diff 两个版本看是谁把包撑大了</td>
+</tr>
+<tr>
+<td>Android Studio <strong>APK Analyzer</strong></td>
+<td>Android</td>
+<td>拆开 apk/aab，看 dex、so（各 ABI 的 libflutter/libapp）、res、assets 各占多少</td>
+</tr>
+<tr>
+<td>Xcode / <strong>App Thinning Size Report</strong></td>
+<td>iOS</td>
+<td>打包时生成的 thinning report，看不同机型经 App Thinning 后实际下载/安装大小</td>
+</tr>
+</tbody>
+</table>
+<p>排查思路：先用 <code>--analyze-size</code> + App Size Tool 看大头在哪——通常是 <strong>资源（图片/字体/视频）</strong> 或 <strong>第三方包</strong>。资源类：压缩图片、按需打包、移除未用资源、字体裁剪子集。代码类：删未用依赖、看是不是引了重型库；Android 开 <code>--split-per-abi</code> 或用 aab 让商店按 ABI 下发，避免一个包塞所有架构的 so。iOS 看 thinning report 关注的是用户实际下载大小而非 universal 包大小。Diff 能力很实用：版本对比一眼看出"这版谁把包加大了"。</p>
+<p><strong>一句话收口</strong>：包体分析用 <code>--analyze-size</code> 喂给 DevTools App Size Tool 看树状大头、用 Diff 抓"谁变大了"，平台侧再用 APK Analyzer / App Thinning Report 看真实下发大小；优化先砍资源和重型依赖，Android 靠 aab/split-per-abi 按 ABI 下发减体积。</p>
+<hr/>
+
+</div>
+<div class="chap-nav"><a href="03-thermal.html">← 三、发热与功耗优化</a><a href="index.html">目录</a><span class="spacer"></span><a href="05-size.html">五、App 包体瘦身 →</a></div>
+<footer style="margin:24px 0;text-align:center;color:var(--muted);font-size:12px">霓虹栈 · Flutter 面试</footer>
+</main>
+<script src="../../assets/site.js"></script>
+</body></html>

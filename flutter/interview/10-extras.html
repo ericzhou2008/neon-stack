@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+<title>十、其他题库补充要点 · Flutter 面试 · 霓虹栈</title>
+<script>(function(){try{var t=localStorage.getItem('neon-stack-theme');if(t!=='dark'&&t!=='light'){t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}document.documentElement.setAttribute('data-theme',t)}catch(e){}})();</script>
+<link rel="stylesheet" href="../../assets/site.css"/>
+</head>
+<body data-auto-toc>
+<button class="fab" id="fab" type="button">目录</button>
+<nav class="side" id="side" data-auto-toc><div class="t">目录</div>
+<div class="g">导航</div>
+<a href="index.html">题库目录</a>
+<a href="../index.html">Flutter 分区</a>
+<a href="../three-trees.html">三棵树</a>
+<a href="../../index.html">霓虹栈首页</a>
+</nav>
+<main class="main prose">
+<header>
+<p class="crumb"><a href="../../index.html">霓虹栈</a> / <a href="../index.html">Flutter</a> / <a href="index.html">面试题库</a> / 其他题库补充要点</p>
+<div class="tag fl">Flutter Interview</div>
+<h1>十、其他题库补充要点</h1>
+<p class="lead">按章阅读，侧栏可跳题。深色/浅色用右上角切换。</p>
+<div class="chap-nav"><a href="09-oral.html">← 九、面试口述卡与…</a><a href="index.html">目录</a><span class="spacer"></span><a href="../three-trees.html">三棵树 →</a></div>
+</header>
+<div class="qa-body">
+<h2 id="十其他题库补充要点">十、其他题库补充要点</h2><h3 id="senior-06-模拟面试面试官--面试者-qa"><span class="num">06</span>模拟面试：面试官 × 面试者 QA</h3>
+<p class="section-lead">以下按真实节奏串联：自我定位 → 视频基础 → 协议与缓存 → 框架原理 → 反问与总结陈述。每段含「注意点 / 陷阱 / 为什么这样答」。</p>
+<div class="qa">
+<div class="bubble i">
+<div class="who">面试官</div>
+<p>先做个简单介绍吧，你最近一份工作里和音视频相关的职责是什么？</p>
+</div>
+<div class="bubble a">
+<div class="who">面试者</div>
+<p>我最近主要做 Flutter 侧的短视频流与直播间观看页：基于 <code>video_player</code>（以及必要时的原生播放器插件）封装统一播放器组件，负责上下滑预加载、生命周期与内存控制；直播间里把播放器与弹幕/礼物层解耦，避免互动刷新影响 Texture；也参与过点播「边下边播」的本地代理方案与 HLS 播放问题排查。偏业务工程化与性能，而不是从零写解码器。</p>
+<div class="aside">
+<p><strong>注意点：</strong>边界清晰——Flutter 工程师通常不吹嘘「写了解码器」。</p>
+<p><strong>陷阱：</strong>一上来罗列十个插件名，没有业务结果（首开、卡顿率、崩溃）。</p>
+<p><strong>为什么这样答：</strong>高级岗看「问题定义 + 方案取舍 + 指标」，先对齐岗位是直播/视频方向。</p>
+</div>
+</div>
+</div>
+<div class="qa">
+<div class="bubble i">
+<div class="who">面试官</div>
+<p>你们用 video_player 播过直播吗？m3u8 和 rtmp 怎么看？</p>
+</div>
+<div class="bubble a">
+<div class="who">面试者</div>
+<p>会先分协议：<strong>HLS/m3u8</strong> 走 HTTP 分片，CDN 友好，兼容性好，但传统延迟高，取决于切片和缓冲；官方 <code>video_player</code> 在 iOS 上播 HLS 通常更顺，Android 要按 ExoPlayer 集成情况做真机验证，加密流和 Header 透传是深坑。<strong>RTMP</strong> 低延迟推拉流常见，但 <code>video_player</code> 基本不覆盖，观看端更常见 HTTP-FLV 或厂商 SDK / 自研原生插件，经 Texture 把画面交给 Flutter。<br/><br/>
+      所以若产品是「直播低延迟」，我不会硬刚只靠 video_player + RTMP URL；若是「慢直播 / 回放 / 课点播」，m3u8 + video_player 往往足够，再在业务层做重试、多码率、鉴权。</p>
+<div class="aside">
+<p><strong>注意点：</strong>主动说能力边界，比假装都能播更像高级。</p>
+<p><strong>陷阱：</strong>断言「Android 完全不能 HLS」或「RTMP 一定亚秒」——太绝对。</p>
+<p><strong>为什么这样答：</strong>展示协议知识 + 工程判断，契合直播公司面试。</p>
+</div>
+</div>
+</div>
+<div class="qa">
+<div class="bubble i">
+<div class="who">面试官</div>
+<p>点播要边下载边播放，你怎么设计？只用 video_player 行不行？</p>
+</div>
+<div class="bubble a">
+<div class="who">面试者</div>
+<p>纯 <code>video_player</code> 没有完整边下边播缓存层，我会加<strong>本地代理或原生 DataSource</strong>：<br/>
+      1）播放器仍用 video_player，URL 指向 <code>127.0.0.1</code> 代理；<br/>
+      2）代理实现 Range/206，上游 HTTPS 拉取，边回传边按偏移写入磁盘；<br/>
+      3）缓存键去掉易变鉴权参数，LRU 限容量，同一资源单飞下载；<br/>
+      4）seek 到未缓存区间时触发优先拉取该 Range；<br/>
+      5）完整文件打标记，下次免流量。<br/><br/>
+      若是 HLS，则缓存 TS/fMP4 分片并改写 playlist，点播可离线，直播只做滑动窗口缓存降卡顿。<br/><br/>
+      选型上：要快速落地用成熟缓存代理库；要深度控码率/加密再下沉原生 ExoPlayer DataSource，Flutter 只做控制面。</p>
+<div class="aside">
+<p><strong>注意点：</strong>一定提到 <strong>Range/206</strong> 与 <strong>缓存键</strong>。</p>
+<p><strong>陷阱：</strong>说「下载到 File 再 FileController」却忽略文件增长与 seek。</p>
+<p><strong>为什么这样答：</strong>步骤化设计体现可落地，不是背名词。</p>
+</div>
+</div>
+</div>
+<div class="qa">
+<div class="bubble i">
+<div class="who">面试官</div>
+<p>短视频上下滑怎么控制播放器数量？你踩过什么坑？</p>
+</div>
+<div class="bubble a">
+<div class="who">面试者</div>
+<p>策略一般是「当前页播放 + 左右各预热 1 个 initialize」：滑走 pause，离开更远再 dispose 释放解码器；回来再 init。封面图与首帧切换要做，避免黑屏。<br/><br/>
+      坑方面：一是 <strong>build 里创建 UniqueKey / 每次 new Controller</strong> 导致反复初始化；二是 List 无稳定 Key，删除/插入后 State 错绑；三是 listener 里高频 setState 刷新整页；四是忽略后台与音频焦点，导致与其它音视频抢焦点；五是只看 Dart 内存，忽略原生解码缓冲 OOM。</p>
+<div class="aside">
+<p><strong>注意点：</strong>用「策略 + 坑」结构，像真实做过。</p>
+<p><strong>陷阱：</strong>说同时挂载十几路播放器「没问题」——面试官会追问中低端机。</p>
+<p><strong>为什么这样答：</strong>直播/短视频公司天天碰这些问题，共鸣强。</p>
+</div>
+</div>
+</div>
+<div class="qa">
+<div class="bubble i">
+<div class="who">面试官</div>
+<p>讲一下 GetX 里 Obx 的刷新原理，直播间你会怎么用？</p>
+</div>
+<div class="bubble a">
+<div class="who">面试者</div>
+<p>Obx 在执行 builder 时<strong>收集读到的 Rx 依赖</strong>，Rx 变更时只通知订阅了它的 Obx 触发重建，本质仍是给 Element 打脏标，下一帧 build。它适合细粒度：点赞数、在线人数、静音图标。<br/><br/>
+      直播间我会：播放器区域<strong>不</strong>包在大 Obx 里；聊天列表用独立可控刷新；礼物通道用队列 + 动画层。高频弹幕更倾向自绘或专门组件，而不是每个字一个 Obx。若更新批次多，也会用 GetBuilder 手动 <code>update</code> 合并帧。</p>
+<div class="aside">
+<p><strong>注意点：</strong>点出「依赖收集」三字 + 与播放器解耦。</p>
+<p><strong>陷阱：</strong>整页一个 Obx 包死，或把 Obx 吹成神秘双绑、不提 Element。</p>
+<p><strong>为什么这样答：</strong>原理正确且接到业务，防止为用而用。</p>
+</div>
+</div>
+</div>
+<div class="qa">
+<div class="bubble i">
+<div class="who">面试官</div>
+<p>Flutter 的 Key、GlobalKey 有什么区别？三棵树更新流程能走一遍吗？</p>
+</div>
+<div class="bubble a">
+<div class="who">面试者</div>
+<p><strong>Key</strong> 用于 Element 更新时的身份识别：<code>runtimeType + key</code> 决定 canUpdate。列表重排、播放器 item 必须稳定 Key，否则 State 错位。<strong>GlobalKey</strong> 额外注册到全局表，可取 currentState/context/RenderObject，适合测量、表单，但不作状态总线，且不能重复挂载；更不能在 build 里乱 new UniqueKey。<br/><br/>
+<strong>三棵树：</strong>Widget 是不可变配置；Element 是桥梁，决定复用还是销毁重建；RenderObject 负责 layout/paint。setState/Obx → markNeedsBuild → 帧内 rebuild → 比较子 Widget → 复用则 update，否则 unmount/mount → RenderObject update 并 markNeedsLayout/Paint → 合成上屏。Stateful 的 State 活在 Element 上，所以 Widget 重建不等于 dispose。</p>
+<div class="aside">
+<p><strong>注意点：</strong>流程按「脏标 → rebuild → canUpdate → layout/paint」说完整。</p>
+<p><strong>陷阱：</strong>把三棵树背成口号，说不清 State 挂在哪。</p>
+<p><strong>为什么这样答：</strong>这是高级前端/Flutter 原理必考，答全就拉开差距。</p>
+</div>
+</div>
+</div>
+<div class="qa">
+<div class="bubble i">
+<div class="who">面试官</div>
+<p>如果让你排直播间卡顿，你怎么系统排查？</p>
+</div>
+<div class="bubble a">
+<div class="who">面试者</div>
+<p>先复现分级：仅 UI 卡、仅画面卡、还是音画都卡。DevTools Timeline 看 UI/Raster；检查是否整树 rebuild、图片 cacheWidth、Opacity/模糊过重。播放器侧看缓冲、码率、CDN、是否解码器过多。网络侧看 RTT、重缓冲频率。再用「关闭礼物特效 / 关闭弹幕」二分。最后补齐埋点：首帧、卡顿时长占比、错误码，用数据验证优化。</p>
+<div class="aside">
+<p><strong>注意点：</strong>分层排查，不上来改代码。</p>
+<p><strong>陷阱：</strong>只会说「用了 const」——太单薄。</p>
+<p><strong>为什么这样答：</strong>高级工程师 = 方法论 + 工具 + 指标。</p>
+</div>
+</div>
+</div>
+<div class="qa">
+<div class="bubble i">
+<div class="who">面试官</div>
+<p>你有什么想问我们的？另外用一两分钟做个总结吧。</p>
+</div>
+<div class="bubble a">
+<div class="who">面试者 · 反问示例</div>
+<ul>
+<li>观看端目前主协议是 HLS、FLV 还是厂商私有？延迟目标大概多少？</li>
+<li>播放器是统一自研 SDK 还是业务各自封装？Flutter 与原生的边界怎么划？</li>
+<li>卡顿率 / 首帧 / 崩溃率的现状与团队目标？</li>
+</ul>
+</div>
+</div>
+<div class="closing" id="closing">
+<h4 id="senior-面试者最后陈述可背诵精简版">面试者最后陈述（可背诵精简版）</h4>
+<p>我的优势是把 Flutter 框架原理和音视频业务工程连在一起：清楚 video_player 基于原生播放器 + Texture 的边界，能在点播 HLS 与直播低延迟方案之间做正确选型；能设计基于本地代理 / 分片缓存的边下边播，而不是只调 play API；在直播间架构上坚持播放器与高频互动层解耦，并用 Obx/Key/三棵树知识控制刷新粒度与 State 复用。排障上习惯用 Timeline + 分层二分 + 埋点闭环。</p>
+<p>若加入团队，我可以较快接手观看页播放器封装、短视频滑动容器、缓存与弱网策略，并和原生同学协作补齐 RTMP/FLV 等官方插件覆盖不到的能力。同时我也会把可观测性（首帧、卡顿、失败码）当成功能的一部分一起交付。</p>
+<div class="aside">
+<p><strong>陈述注意点：</strong>90–120 秒；少形容词，多「边界 / 方案 / 指标」；结束可问入职后最紧的一两个业务痛点，方便双向匹配。</p>
+<p><strong>陈述陷阱：</strong>从头背简历时间线；贬低前东家；承诺「一周重写播放器」等不切实际工期。</p>
+<p><strong>为什么要准备这段：</strong>很多面试最后 2 分钟决定印象分；一段结构清晰的总结能把分散问答收成「可雇佣画像」。</p>
+</div>
+</div>
+<div class="block principle">
+<div class="label">面试当天速记卡</div>
+<ul>
+<li>协议：RTMP 低延迟但不在 video_player；HLS 兼容好、延迟看切片；FLV 国内直播常见。</li>
+<li>边下边播：本地代理 + Range/206 + LRU + 缓存键。</li>
+<li>Obx：运行时依赖收集 → 局部 markNeedsBuild。</li>
+<li>Key：身份；GlobalKey：全局引用；build 内 UniqueKey 是事故。</li>
+<li>三棵树：Widget 配置 / Element 中枢 / RenderObject 布局绘制；State 挂 Element。</li>
+<li>直播间：播放器保活，互动层隔离，解码器数量有上限。</li>
+</ul>
+</div>
+
+<hr/>
+
+</div>
+<div class="chap-nav"><a href="09-oral.html">← 九、面试口述卡与…</a><a href="index.html">目录</a><span class="spacer"></span><a href="../three-trees.html">三棵树 →</a></div>
+<footer style="margin:24px 0;text-align:center;color:var(--muted);font-size:12px">霓虹栈 · Flutter 面试</footer>
+</main>
+<script src="../../assets/site.js"></script>
+</body></html>
