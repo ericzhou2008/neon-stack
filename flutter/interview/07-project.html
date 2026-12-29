@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
 <title>七、项目深挖 / 附录 A · Flutter 面试 · 霓虹栈</title>
 <script>(function(){try{var t=localStorage.getItem('neon-stack-theme');if(t!=='dark'&&t!=='light'){t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}document.documentElement.setAttribute('data-theme',t)}catch(e){}})();</script>
-<link rel="stylesheet" href="../../assets/site.css"/>
+<link rel="stylesheet" href="../../assets/site.css?v=20260329d"/>
 </head>
 <body data-auto-toc>
 <button class="fab" id="fab" type="button">目录</button>
@@ -111,7 +111,11 @@
 </ol>
 <h4 id="六结果--为什么最难">六、结果 + 为什么最难</h4>
 <p><strong>结果</strong>：低端机直播间崩溃率大幅下降到接近高端机水平，滑动切播从"转圈一两秒"做到接近秒开，且没靠牺牲低端机稳定性换秒开。</p>
-<p><strong>为什么最难</strong>：① 它是<strong>三个互相冲突的目标</strong>（秒开 / 不爆内存 / 解码器够用）要同时满足，没有单点最优解；② 我们<strong>够不到底层</strong>，只能在火山云/阿里云 SDK 暴露的 <code>setPreloadCount</code>、start/stop/destroy、起播 buffer、硬解开关、状态回调这有限几个旋钮里，配合<strong>自己加的"按机型分档 + 回调驱动降级"策略</strong>去逼近平衡。逼着我把"SDK 能做什么、解码器/内存为什么是这样、低端机瓶颈在哪"全摸透——这让我真正理解了：<strong>很多工程问题没有最优解，只有在约束（这里是闭源 SDK 的能力边界）里做权衡。</strong></p>
+<p><strong>为什么最难</strong>：</p>
+<ol>
+<li>它是<strong>三个互相冲突的目标</strong>（秒开 / 不爆内存 / 解码器够用）要同时满足，没有单点最优解；</li>
+<li>我们<strong>够不到底层</strong>，只能在火山云/阿里云 SDK 暴露的 <code>setPreloadCount</code>、start/stop/destroy、起播 buffer、硬解开关、状态回调这有限几个旋钮里，配合<strong>自己加的"按机型分档 + 回调驱动降级"策略</strong>去逼近平衡。逼着我把"SDK 能做什么、解码器/内存为什么是这样、低端机瓶颈在哪"全摸透——这让我真正理解了：<strong>很多工程问题没有最优解，只有在约束（这里是闭源 SDK 的能力边界）里做权衡。</strong></li>
+</ol>
 <p><strong>一句话收口</strong>：最难的是"上下滑直播间秒开 vs 低端机 OOM/解码器不够"三方矛盾，且只能用火山云/阿里云闭源 SDK 的有限 API——我用"列表播放器复用 + <code>setPreloadCount</code> 按机型分档 + 滑走即 stop/destroy 让 SDK 回收 + 起播 buffer/预连接秒开 + 回调驱动降级"，在够不到底层的前提下，让低端机同时拿到了秒开和不闪退。</p>
 <h3 id="q2-你遇到过线上最严重的问题是什么怎么分析和解决的">Q2. 你遇到过线上最严重的问题是什么？怎么分析和解决的？</h3>
 <p>答：最严重的是一次 <strong>「热门直播间高峰期大面积 ANR + OOM 崩溃，崩溃率短时间翻了几倍」</strong> 的 P0。</p>
@@ -481,5 +485,5 @@ Flutter 渲染分 <strong>UI 线程</strong>（Dart：build/layout/paint）和 <
 <div class="chap-nav"><a href="06-live.html">← 六、直播全链路</a><a href="index.html">目录</a><span class="spacer"></span><a href="08-live-deep.html">八、直播 / 视频场… →</a></div>
 <footer style="margin:24px 0;text-align:center;color:var(--muted);font-size:12px">霓虹栈 · Flutter 面试</footer>
 </main>
-<script src="../../assets/site.js"></script>
+<script src="../../assets/site.js?v=20260329d"></script>
 </body></html>

@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
 <title>Flutter 三棵树 · UI 更新管线 · 霓虹栈</title>
 <script>(function(){try{var t=localStorage.getItem('neon-stack-theme');if(t!=='dark'&&t!=='light'){t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}document.documentElement.setAttribute('data-theme',t)}catch(e){}})();</script>
-<link rel="stylesheet" href="../assets/site.css"/>
+<link rel="stylesheet" href="../assets/site.css?v=20260329d"/>
 </head>
 <body data-auto-toc>
 <button class="fab" id="fab" type="button">目录</button>
@@ -95,12 +95,31 @@
 
 <section class="block" id="plain">
   <h2>1. 口诀总览（先建立心智模型）</h2>
-  <div class="plain big">
-    <span class="chip w">Widget</span> = 不可变「图纸/说明书」→
-    <span class="chip e">Element</span> = 长期活着的「工头/管家」→
-    <span class="chip r">RenderObject</span> = 真正「量尺寸、画像素」的施工队；
-    <span class="chip s">State</span> = 工头口袋里的记事本；
-    <span class="chip p">Provider</span> / <span class="chip rv">Riverpod</span> = 在树上更优雅地「传记事本 / 订阅变化」。
+  <div class="dfd" aria-label="三棵树心智模型流程图">
+    <div class="dfd-title">主链路</div>
+    <div class="dfd-row">
+      <div class="dfd-node w">
+        <span class="k">Widget · 图纸</span>
+        <span class="t">不可变说明书</span>
+        <span class="d">描述「长什么样」；创建便宜，可随时扔掉</span>
+      </div>
+      <div class="dfd-arrow" aria-hidden="true">→</div>
+      <div class="dfd-node e">
+        <span class="k">Element · 工头</span>
+        <span class="t">长寿管家</span>
+        <span class="d">挂树、diff、持 State、调度 build</span>
+      </div>
+      <div class="dfd-arrow" aria-hidden="true">→</div>
+      <div class="dfd-node r">
+        <span class="k">RenderObject · 施工队</span>
+        <span class="t">量尺寸 / 画像素</span>
+        <span class="d">layout · paint · hitTest；最贵，尽量复用</span>
+      </div>
+    </div>
+    <div class="dfd-notes">
+      <div class="dfd-note"><strong>State</strong> = 工头口袋里的记事本（可变数据挂在 Element 上，不随 Widget 扔掉）。</div>
+      <div class="dfd-note"><strong>Provider / Riverpod</strong> = 在树上更优雅地传记事本、订阅变化（少整树 setState）。</div>
+    </div>
   </div>
   <div class="plain">
     <strong>一句话收口：</strong>Widget 描述，Element 协调与复用，RenderObject 干活；
@@ -135,14 +154,39 @@
       <div class="analogy">后厨炉灶：能改菜谱就不拆灶。</div>
     </div>
   </div>
-  <div class="diagram">对应关系（简化）
-
-Text("hi")  Widget ──createElement──► StatelessElement ──► (子) RenderParagraph 的 Element
-                                                      └─► RenderParagraph (RenderObject)
-
-MyPage() StatefulWidget ──► StatefulElement + State ──build──► 子 Widget 树 …
-Padding(...) SingleChildRenderObjectWidget ──► SingleChildRenderObjectElement ──► RenderPadding
-</div>
+  <div class="dfd" aria-label="三棵树对应关系流程图">
+    <div class="dfd-title">对应关系（简化）</div>
+    <div class="dfd-lane">
+      <div class="lane-label">Text("hi")</div>
+      <div class="dfd-row">
+        <div class="dfd-node w"><span class="k">Widget</span><span class="t">Text</span><span class="d">配置：要显示的字</span></div>
+        <div class="dfd-arrow" aria-hidden="true">→</div>
+        <div class="dfd-node e"><span class="k">createElement</span><span class="t">StatelessElement</span><span class="d">无 State；管子树</span></div>
+        <div class="dfd-arrow" aria-hidden="true">→</div>
+        <div class="dfd-node r"><span class="k">RenderObject</span><span class="t">RenderParagraph</span><span class="d">真正排版与绘制文字</span></div>
+      </div>
+    </div>
+    <div class="dfd-lane">
+      <div class="lane-label">MyPage()</div>
+      <div class="dfd-row">
+        <div class="dfd-node w"><span class="k">Widget</span><span class="t">StatefulWidget</span><span class="d">仍是不可变配置</span></div>
+        <div class="dfd-arrow" aria-hidden="true">→</div>
+        <div class="dfd-node e"><span class="k">Element + State</span><span class="t">StatefulElement</span><span class="d">长寿；记事本在 State</span></div>
+        <div class="dfd-arrow" aria-hidden="true">→</div>
+        <div class="dfd-node w"><span class="k">build()</span><span class="t">子 Widget 树</span><span class="d">再向下 inflate / update</span></div>
+      </div>
+    </div>
+    <div class="dfd-lane">
+      <div class="lane-label">Padding(...)</div>
+      <div class="dfd-row">
+        <div class="dfd-node w"><span class="k">Widget</span><span class="t">RenderObjectWidget</span><span class="d">SingleChild…</span></div>
+        <div class="dfd-arrow" aria-hidden="true">→</div>
+        <div class="dfd-node e"><span class="k">Element</span><span class="t">RenderObjectElement</span><span class="d">持有并更新 RO</span></div>
+        <div class="dfd-arrow" aria-hidden="true">→</div>
+        <div class="dfd-node r"><span class="k">RenderObject</span><span class="t">RenderPadding</span><span class="d">就地改 padding，少重建</span></div>
+      </div>
+    </div>
+  </div>
 
   <table class="data">
     <tr><th>树</th><th>是什么</th><th>职责</th><th>生命周期</th><th>贵不贵</th></tr>
@@ -195,24 +239,19 @@ Padding(...) SingleChildRenderObjectWidget ──► SingleChildRenderObjectElem
   </p>
 
   <h3 id="three-deep-analogy">2.5.1 心智模型：图纸 / 工头 / 施工队</h3>
-  <div class="diagram">┌──────── Widget 树（图纸，便宜、易丢）────────┐
-│  Container → Padding → Text('你好')           │
-└───────────────┬──────────────────────────────┘
-                │ 配置（widget 字段）
-                ▼
-┌──────── Element 树（工头，长寿、管复用）──────┐
-│  Element → Element → Element                  │
-│  （StatefulElement 口袋里还揣着 State）        │
-└───────────────┬──────────────────────────────┘
-                │ 持有 / updateRenderObject
-                ▼
-┌──────── RenderObject 树（施工队，贵）─────────┐
-│  RenderPadding → RenderParagraph              │
-│  layout / paint / hitTest                     │
-└───────────────────────────────────────────────┘
-
-设计目标：图纸可以天天换；工头尽量不换人；施工队最贵——能改参数就别拆队重建。
-</div>
+  <div class="dfd vert" aria-label="三棵树心智模型">
+    <div class="dfd-title">图纸 → 工头 → 施工队</div>
+    <div class="dfd-col">
+      <div class="dfd-node w"><span class="k">Widget 树</span><span class="t">图纸（便宜、易丢）</span><span class="d">Container → Padding → Text('你好')</span></div>
+      <div class="dfd-arrow down" aria-hidden="true">↓ 配置（widget 字段）</div>
+      <div class="dfd-node e"><span class="k">Element 树</span><span class="t">工头（长寿、管复用）</span><span class="d">StatefulElement 口袋里还揣着 State</span></div>
+      <div class="dfd-arrow down" aria-hidden="true">↓ 持有 / updateRenderObject</div>
+      <div class="dfd-node r"><span class="k">RenderObject 树</span><span class="t">施工队（贵）</span><span class="d">layout / paint / hitTest</span></div>
+    </div>
+    <div class="dfd-notes">
+      <div class="dfd-note">设计目标：图纸可以天天换；工头尽量不换人；施工队最贵——能改参数就别拆队重建。</div>
+    </div>
+  </div>
 
   <h4>为什么要设计成三棵？</h4>
   <div class="compare">
@@ -281,9 +320,19 @@ Padding(...) SingleChildRenderObjectWidget ──► SingleChildRenderObjectElem
     </div>
   </div>
 
-  <div class="diagram">直播间点赞小场景
-
-setState(() =&gt; likeCount++);
+  <div class="dfd" aria-label="点赞场景差分">
+    <div class="dfd-title">直播间点赞：谁重建、谁复用</div>
+    <div class="dfd-row">
+      <div class="dfd-node eng"><span class="k">触发</span><span class="t">setState</span><span class="d">likeCount++</span></div>
+      <div class="dfd-arrow" aria-hidden="true">→</div>
+      <div class="dfd-node w"><span class="k">const Text</span><span class="t">「直播中」</span><span class="d">identical → 整段跳过</span></div>
+      <div class="dfd-arrow" aria-hidden="true">→</div>
+      <div class="dfd-node e"><span class="k">Text</span><span class="t">点赞 $n</span><span class="d">canUpdate → 只改文案</span></div>
+      <div class="dfd-arrow" aria-hidden="true">→</div>
+      <div class="dfd-node r"><span class="k">LikeButton</span><span class="t">类型/key 不变</span><span class="d">Element/RO 大多留下</span></div>
+    </div>
+  </div>
+<pre>setState(() =&gt; likeCount++);
 
 Column(
   children: [
@@ -291,11 +340,7 @@ Column(
     Text('点赞 $likeCount'),  // 同类型同 key：复用 Element，更新文字
     LikeButton(onTap: onLike), // 类型/key 不变：复用
   ],
-)
-
-体感：按钮、文本的 Element/RenderObject 大多还在；
-只是把「点赞 10 → 点赞 11」写进原来的绘制对象。
-</div>
+)</pre>
 
   <h3 id="three-deep-const">2.5.4 const 为什么和三棵树有关</h3>
   <div class="compare">
@@ -367,15 +412,52 @@ Row(children: [star, star, star]);     <span class="c">// 三个槽位 → 通�
     <div class="step"><strong>⑤ drawFrame</strong><br/>build → layout → paint → composite</div>
   </div>
 
-  <div class="diagram">WidgetsBinding.drawFrame() 内部大致顺序（概念）
-
-1. BuildOwner.buildScope(root)  // flush 根 Element 所属 BuildScope 的 dirty 列表
-2. finalizeTree                 // BuildOwner：卸载 inactive Element 等
-3. flushLayout                  // PipelineOwner：layout（其间 LayoutBuilder 可能再 buildScope）
-4. flushCompositingBits
-5. flushPaint                   // 把需要重绘的 RenderObject paint 到 Layer
-6. composite / render           // Layer 树交给 Engine，光栅化出屏
-</div>
+  <div class="dfd vert" aria-label="drawFrame 内部流水">
+    <div class="dfd-title">WidgetsBinding.drawFrame() 内部顺序</div>
+    <div class="dfd-col">
+      <div class="dfd-node e">
+        <span class="k">1 · BuildOwner</span>
+        <span class="t">buildScope(root)</span>
+        <span class="d">flush 脏 Element → 新 Widget 配置；可能 markNeedsLayout/Paint</span>
+      </div>
+      <div class="dfd-arrow down" aria-hidden="true">↓</div>
+      <div class="dfd-node r">
+        <span class="k">2 · PipelineOwner</span>
+        <span class="t">flushLayout</span>
+        <span class="d">约束向下、尺寸向上；LayoutBuilder 可能再触发局部 buildScope</span>
+      </div>
+      <div class="dfd-arrow down" aria-hidden="true">↓</div>
+      <div class="dfd-node r">
+        <span class="k">3 · PipelineOwner</span>
+        <span class="t">flushCompositingBits</span>
+        <span class="d">标出哪些节点需要独立合成层（在 paint 之前）</span>
+      </div>
+      <div class="dfd-arrow down" aria-hidden="true">↓</div>
+      <div class="dfd-node r">
+        <span class="k">4 · PipelineOwner</span>
+        <span class="t">flushPaint</span>
+        <span class="d">录制绘制指令到 Layer 树（尚未真正光栅化）</span>
+      </div>
+      <div class="dfd-arrow down" aria-hidden="true">↓</div>
+      <div class="dfd-node eng">
+        <span class="k">5 · Engine</span>
+        <span class="t">composite / raster</span>
+        <span class="d">Layer 树交给 Skia/Impeller，光栅化上屏</span>
+      </div>
+      <div class="dfd-arrow down" aria-hidden="true">↓</div>
+      <div class="dfd-node s">
+        <span class="k">6 · 可选</span>
+        <span class="t">flushSemantics</span>
+        <span class="d">无障碍语义树（可关）</span>
+      </div>
+      <div class="dfd-arrow down" aria-hidden="true">↓</div>
+      <div class="dfd-node e">
+        <span class="k">7 · BuildOwner</span>
+        <span class="t">finalizeTree</span>
+        <span class="d">帧末清理 inactive Element（走到 dispose 等）</span>
+      </div>
+    </div>
+  </div>
 
   <table class="data">
     <tr><th>阶段</th><th>谁主导</th><th>输入</th><th>输出</th><th>贵不贵</th></tr>
@@ -446,7 +528,21 @@ Row(children: [star, star, star]);     <span class="c">// 三个槽位 → 通�
   </table>
 
   <p>与当前 Flutter 源码对齐的决策顺序（概念精简）：</p>
-  <div class="diagram">Element? updateChild(child, newWidget, newSlot) {
+  <div class="dfd vert" aria-label="updateChild 决策流">
+    <div class="dfd-title">决策流（一眼看路径）</div>
+    <div class="dfd-col">
+      <div class="dfd-node eng"><span class="k">入口</span><span class="t">newWidget == null？</span><span class="d">是 → deactivateChild / 返回 null</span></div>
+      <div class="dfd-arrow down" aria-hidden="true">↓</div>
+      <div class="dfd-node w"><span class="k">① 最快</span><span class="t">identical / ==</span><span class="d">同一实例 → 只改 slot，直接返回</span></div>
+      <div class="dfd-arrow down" aria-hidden="true">↓ 否则</div>
+      <div class="dfd-node e"><span class="k">② 复用</span><span class="t">canUpdate</span><span class="d">同类型+同 key → child.update</span></div>
+      <div class="dfd-arrow down" aria-hidden="true">↓ 否则</div>
+      <div class="dfd-node r"><span class="k">③ 拆旧</span><span class="t">deactivateChild</span><span class="d">旧 Element 进 inactive</span></div>
+      <div class="dfd-arrow down" aria-hidden="true">↓</div>
+      <div class="dfd-node s"><span class="k">④ 新建</span><span class="t">inflateWidget</span><span class="d">或 GlobalKey 从休息室接回</span></div>
+    </div>
+  </div>
+<pre>Element? updateChild(child, newWidget, newSlot) {
   if (newWidget == null) {
     if (child != null) deactivateChild(child);
     return null;
@@ -472,8 +568,7 @@ Row(children: [star, star, star]);     <span class="c">// 三个槽位 → 通�
 
   // ④ 新建（或 GlobalKey 把 inactive 的人重新 activate 回来）
   return inflateWidget(newWidget, newSlot);
-}
-</div>
+}</pre>
 
   <table class="data">
     <tr><th>新旧关系</th><th>Element</th><th>State</th><th>RenderObject</th><th>典型场景</th></tr>
@@ -514,7 +609,7 @@ Row(children: [star, star, star]);     <span class="c">// 三个槽位 → 通�
     当 <code>updateChild</code> 决定「这里需要一个新 Element」时调用
     <code>inflateWidget(newWidget, newSlot)</code>。它不是永远 <code>createElement</code>：
   </p>
-  <div class="diagram">inflateWidget(newWidget, newSlot) {
+<pre>inflateWidget(newWidget, newSlot) {
   // A. 若带 GlobalKey：先试着从「待灭名单」(inactive) 里把旧 Element 抢回来
   if (newWidget.key is GlobalKey) {
     newChild = _retakeInactiveElement(key, newWidget);
@@ -528,8 +623,7 @@ Row(children: [star, star, star]);     <span class="c">// 三个槽位 → 通�
   newChild = newWidget.createElement();
   newChild.mount(this, newSlot);  // Stateful：createState → initState → …
   return newChild;
-}
-</div>
+}</pre>
   <div class="plain">
     <strong>直白版：</strong>inflate = 「给这个坑位安排一个人」。
     有 GlobalKey 时优先「把刚从别的坑位下来、还在休息室的那个人请回来」；
@@ -545,7 +639,19 @@ Row(children: [star, star, star]);     <span class="c">// 三个槽位 → 通�
   </p>
 
   <h4>调用链先看一眼</h4>
-  <div class="diagram">父 Element.performRebuild
+  <div class="dfd vert" aria-label="StatefulElement.update 调用链">
+    <div class="dfd-title">父 rebuild → StatefulElement.update</div>
+    <div class="dfd-col">
+      <div class="dfd-node eng"><span class="k">1</span><span class="t">父 performRebuild</span><span class="d">build() 得到新子 Widget</span></div>
+      <div class="dfd-arrow down" aria-hidden="true">↓</div>
+      <div class="dfd-node e"><span class="k">2</span><span class="t">updateChild</span><span class="d">canUpdate == true → 复用</span></div>
+      <div class="dfd-arrow down" aria-hidden="true">↓</div>
+      <div class="dfd-node s"><span class="k">3</span><span class="t">child.update</span><span class="d">换图纸 → didUpdateWidget → rebuild</span></div>
+      <div class="dfd-arrow down" aria-hidden="true">↓</div>
+      <div class="dfd-node w"><span class="k">4</span><span class="t">performRebuild</span><span class="d">再 build 子树；依赖变则 didChangeDependencies</span></div>
+    </div>
+  </div>
+<pre>父 Element.performRebuild
   → build() 得到新子 Widget
   → updateChild(旧 StatefulElement, 新 StatefulWidget, slot)
   → Widget.canUpdate == true
@@ -559,7 +665,7 @@ Row(children: [star, star, star]);     <span class="c">// 三个槽位 → 通�
                  → ComponentElement.performRebuild
                       → state.build(context) → 新子树
                       → updateChild(...)     // 继续向下 diff
-</div>
+</pre>
 
   <h4>源码（精简对齐 framework.dart）逐行</h4>
   <pre><span class="c">// Element 基类：只换配置引用</span>
@@ -743,16 +849,27 @@ RoomPage(roomId: newId)  <span class="c">// 同类型、无 key 或同 key → E
   </table>
 
   <h4>LocalKey：为什么列表项要稳定 key？</h4>
-  <div class="diagram">无 key、同类型兄弟：只能按下标硬配对
-
-旧: [TextA, TextB, TextC]     下标 0 1 2
-新: [TextB, TextC, TextA]     下标 0 1 2
-→ Element0 被灌上 B 的配置，Element1 灌 C……状态/焦点全错位
-
-有 ValueKey(id)：
-updateChildren 按 key 建字典 → B 对上原来的 ElementB
-→ 人跟着身份走，而不是跟着下标走
-</div>
+  <div class="dfd" aria-label="LocalKey 配对对比">
+    <div class="dfd-title">无 key vs ValueKey</div>
+    <div class="dfd-lane">
+      <div class="lane-label">无 key：按下标硬配对</div>
+      <div class="dfd-row">
+        <div class="dfd-node eng"><span class="k">旧</span><span class="t">[A, B, C]</span><span class="d">下标 0 1 2</span></div>
+        <div class="dfd-arrow" aria-hidden="true">→</div>
+        <div class="dfd-node eng"><span class="k">新</span><span class="t">[B, C, A]</span><span class="d">仍按 0 1 2</span></div>
+        <div class="dfd-arrow" aria-hidden="true">→</div>
+        <div class="dfd-node r"><span class="k">错位</span><span class="t">Element0←B</span><span class="d">状态/焦点全乱</span></div>
+      </div>
+    </div>
+    <div class="dfd-lane">
+      <div class="lane-label">有 ValueKey(id)</div>
+      <div class="dfd-row">
+        <div class="dfd-node e"><span class="k">字典</span><span class="t">按 key 匹配</span><span class="d">updateChildren</span></div>
+        <div class="dfd-arrow" aria-hidden="true">→</div>
+        <div class="dfd-node s"><span class="k">对上号</span><span class="t">B → ElementB</span><span class="d">人跟身份走，不跟下标</span></div>
+      </div>
+    </div>
+  </div>
   <div class="plain">
     <span class="lvl-tag a">进阶</span>
     MultiChild 的 <code>updateChildren</code>：按 key 建字典 → 匹配旧 Element → 处理插入/删除/移动，
@@ -796,16 +913,19 @@ updateChildren 按 key 建字典 → B 对上原来的 ElementB
     </div>
   </div>
 
-  <div class="diagram">GlobalKey 搬家（概念）
-
-位置 A                         休息室 (inactive)              位置 B
-┌─────────────┐                ┌──────────────┐             ┌─────────────┐
-│ Element+State│─deactivate──►│ 暂存，未 dispose│─retake──►│ 同一 Element │
-│ (GlobalKey K)│                │ Render 已 detach│  activate │ State 仍在   │
-└─────────────┘                └──────────────┘             └─────────────┘
-
-对比：若没有 GlobalKey，B 处只能 createElement + createState → 记事本清空重开。
-</div>
+  <div class="dfd" aria-label="GlobalKey 搬家">
+    <div class="dfd-title">GlobalKey 搬家（概念）</div>
+    <div class="dfd-row">
+      <div class="dfd-node e"><span class="k">位置 A</span><span class="t">Element + State</span><span class="d">持有 GlobalKey K</span></div>
+      <div class="dfd-arrow" aria-hidden="true">→ deactivate</div>
+      <div class="dfd-node eng"><span class="k">休息室</span><span class="t">inactive</span><span class="d">未 dispose；Render 已 detach</span></div>
+      <div class="dfd-arrow" aria-hidden="true">→ retake / activate</div>
+      <div class="dfd-node s"><span class="k">位置 B</span><span class="t">同一 Element</span><span class="d">State 仍在</span></div>
+    </div>
+    <div class="dfd-notes">
+      <div class="dfd-note">对比：没有 GlobalKey 时，B 处只能 createElement + createState → 记事本清空重开。</div>
+    </div>
+  </div>
 
   <div class="callout">
     <div class="box">
@@ -1257,26 +1377,25 @@ state._widget = widget;  <span class="c">// State 通过 Element 看见「当前
   </tr>
 </table>
 
-<div class="diagram">调用顺序（主树 setState）
-
-BuildOwner.scheduleBuildFor(element)
-  │
-  ├─ if 尚未安排过 flush:
-  │     onBuildScheduled!()
-  │       → WidgetsBinding._handleBuildScheduled()
-  │       → ensureVisualUpdate()          // ★ 决定：会有下一帧
-  │
-  └─ element.buildScope._scheduleBuildFor(element)
-        ├─ 加入 BuildScope._dirtyElements // 只是入队
-        └─ scheduleRebuild?.call()        // 根 scope 多为 null，跳过
-
-…… 下一帧 ……
+<div class="dfd vert" aria-label="主树 setState 调用顺序">
+  <div class="dfd-title">调用顺序（主树 setState）</div>
+  <div class="dfd-col">
+    <div class="dfd-node eng"><span class="k">1</span><span class="t">scheduleBuildFor</span><span class="d">脏 Element 入队</span></div>
+    <div class="dfd-arrow down" aria-hidden="true">↓ 若尚未排帧</div>
+    <div class="dfd-node s"><span class="k">2</span><span class="t">onBuildScheduled</span><span class="d">ensureVisualUpdate → 决定会有下一帧</span></div>
+    <div class="dfd-arrow down" aria-hidden="true">↓ 同次还</div>
+    <div class="dfd-node e"><span class="k">3</span><span class="t">BuildScope 入队</span><span class="d">_dirtyElements；根 scope 的 scheduleRebuild 多为 null</span></div>
+    <div class="dfd-arrow down" aria-hidden="true">↓ 下一帧</div>
+    <div class="dfd-node w"><span class="k">4</span><span class="t">drawFrame → buildScope</span><span class="d">按 depth 真正重建 dirty</span></div>
+  </div>
+</div>
+<pre>BuildOwner.scheduleBuildFor(element)
+  ├─ onBuildScheduled!() → ensureVisualUpdate()   // ★ 排帧
+  └─ buildScope._scheduleBuildFor(element)        // 只是入队
 
 WidgetsBinding.drawFrame()
-  → BuildOwner.buildScope(rootElement)   // ★ 真正：按 depth 重建 dirty
-       → 取 rootElement.buildScope
-       → _flushDirtyElements(...)
-</div>
+  → BuildOwner.buildScope(rootElement)            // ★ 重建 dirty
+       → _flushDirtyElements(...)</pre>
 
 <div class="plain">
   <strong>为什么同一次 <code>scheduleBuildFor</code> 里两个回调都可能出现？</strong>
@@ -1344,19 +1463,15 @@ WidgetsBinding.drawFrame()
   </tr>
 </table>
 
-<div class="diagram">分层说清楚（推荐记忆）
-
-① onBuildScheduled
-   含义：请求「来一帧」（ensureVisualUpdate / scheduleFrame）
-   不做：不重建 Element、不 layout、不 paint
-
-② 该帧 drawFrame → BuildOwner.buildScope(root)
-   含义：对所属 BuildScope 的 dirty Elements 做【重建】
-   （rebuild → build 出新 Widget → updateChild …）
-
-③ 同帧后续 PipelineOwner.flushLayout / flushPaint
-   含义：需要的话再量尺寸、再绘制
-   口语里的「刷新到屏幕上」往往到这一步才算看完
+<div class="dfd vert" aria-label="排帧与重建分层">
+  <div class="dfd-title">分层说清楚（推荐记忆）</div>
+  <div class="dfd-col">
+    <div class="dfd-node s"><span class="k">① 排帧</span><span class="t">onBuildScheduled</span><span class="d">请求来一帧；不重建、不 layout、不 paint</span></div>
+    <div class="dfd-arrow down" aria-hidden="true">↓ 该帧</div>
+    <div class="dfd-node e"><span class="k">② 重建</span><span class="t">buildScope(root)</span><span class="d">dirty Elements：rebuild → build → updateChild</span></div>
+    <div class="dfd-arrow down" aria-hidden="true">↓ 同帧后续</div>
+    <div class="dfd-node r"><span class="k">③ 绘制</span><span class="t">flushLayout / flushPaint</span><span class="d">口语「刷新到屏幕」往往到这一步</span></div>
+  </div>
 </div>
 
 <div class="plain">
@@ -1373,24 +1488,21 @@ WidgetsBinding.drawFrame()
   <div class="box"><span class="lvl-tag a">进阶</span><code>ensureVisualUpdate</code> 在已处于合适帧相位时可能直接 <code>scheduleFrame</code>，语义仍是「保证会有视觉更新机会」，不是「立刻 buildScope」。</div>
 </div>
 
-<div class="diagram">关系简图（概念）
-
-  WidgetsBinding.drawFrame
-       │
-       ├─ BuildOwner.buildScope(root)  ──【重建】──►  root BuildScope 的 dirty Elements
-       │
-       ├─ PipelineOwner.flushLayout
-       │       └─ LayoutBuilder.performLayout
-       │              └─ BuildOwner.buildScope(layoutBuilderElement)  // 再【重建】该域
-       │
-       └─ BuildOwner.finalizeTree()  → unmount inactive
-
-  Element.owner      → 哪一个 BuildOwner（通常全局一个）
-  Element.buildScope → 脏了进哪一个列表 / 哪一次 buildScope 会重建到我
-
-  onBuildScheduled   → 【排帧 / 请求视觉更新】（主路径）
-  scheduleRebuild    → 自定义 scope 自己何时再 buildScope
-  buildScope(...)    → 【重建】该 scope 内 dirty Elements
+<div class="dfd vert" aria-label="drawFrame 与 BuildScope 关系">
+  <div class="dfd-title">关系简图（概念）</div>
+  <div class="dfd-col">
+    <div class="dfd-node eng"><span class="k">drawFrame</span><span class="t">WidgetsBinding</span><span class="d">一帧视觉更新入口</span></div>
+    <div class="dfd-arrow down" aria-hidden="true">↓</div>
+    <div class="dfd-node e"><span class="k">重建</span><span class="t">buildScope(root)</span><span class="d">刷 root BuildScope 的 dirty</span></div>
+    <div class="dfd-arrow down" aria-hidden="true">↓</div>
+    <div class="dfd-node r"><span class="k">layout</span><span class="t">flushLayout</span><span class="d">LayoutBuilder 域内可再 buildScope</span></div>
+    <div class="dfd-arrow down" aria-hidden="true">↓</div>
+    <div class="dfd-node w"><span class="k">收尾</span><span class="t">finalizeTree</span><span class="d">unmount 无人认领的 inactive</span></div>
+  </div>
+  <div class="dfd-notes">
+    <div class="dfd-note"><strong>owner</strong> → 哪个 BuildOwner；<strong>buildScope</strong> → 脏了进哪张列表</div>
+    <div class="dfd-note"><strong>onBuildScheduled</strong> = 排帧；<strong>scheduleRebuild</strong> = 自定义域何时再刷；<strong>buildScope</strong> = 真正重建</div>
+  </div>
 </div>
 
 </section>
@@ -1398,22 +1510,20 @@ WidgetsBinding.drawFrame()
   <h2>6. Row / Column / Stack 原理（含约束传递）</h2>
 
   <h3>6.1 共同根基：Box 约束向下、尺寸向上</h3>
-  <div class="diagram">父 RenderObject.layout(constraints)
-   └─ 给每个 child 一个 BoxConstraints（min/max 宽高）
-       └─ child.performLayout() 后设置 child.size
-           └─ 父根据孩子 size + 自己的算法决定自己的 size
-               └─ 再在 paint / parentData 里记下 child 的 offset
-
-Flex（Row/Column）：
-  · 先按「非 Flexible 孩子」在主轴上量固有尺寸
-  · 剩下空间按 flex 分配给 Expanded/Flexible
-  · 交叉轴按 crossAxisAlignment 摆
-
-Stack：
-  · 非 Positioned：按 alignment 放在栈区域内
-  · Positioned：按 left/top/right/bottom/width/height 算子约束与位置
-  · 栈自身尺寸：由 fit + 孩子共同决定（常包住非定位孩子或扩到大约束）
-</div>
+  <div class="dfd vert" aria-label="约束传递">
+    <div class="dfd-title">约束向下 · 尺寸向上</div>
+    <div class="dfd-col">
+      <div class="dfd-node eng"><span class="k">1</span><span class="t">父 layout(constraints)</span><span class="d">给每个 child 一份 BoxConstraints</span></div>
+      <div class="dfd-arrow down" aria-hidden="true">↓</div>
+      <div class="dfd-node e"><span class="k">2</span><span class="t">child.performLayout</span><span class="d">写出 child.size</span></div>
+      <div class="dfd-arrow down" aria-hidden="true">↓</div>
+      <div class="dfd-node r"><span class="k">3</span><span class="t">父定自己的 size</span><span class="d">再记下 child offset（paint / parentData）</span></div>
+    </div>
+    <div class="dfd-notes">
+      <div class="dfd-note"><strong>Flex</strong>：先量非 Flexible → 剩空间按 flex 分 → 交叉轴对齐</div>
+      <div class="dfd-note"><strong>Stack</strong>：非 Positioned 按 alignment；Positioned 按边距；自身尺寸看 fit</div>
+    </div>
+  </div>
 
   <table class="data">
     <tr><th></th><th>Row</th><th>Column</th><th>Stack</th></tr>
@@ -1464,21 +1574,29 @@ Stack：
     </tr>
   </table>
 
-  <div class="diagram">父 build 一次时的差分直觉
-
-情况 A: const Row(children: [const Text('固定')])
-  旧 child.widget == 新 widget（同一常量实例）
-  → updateChild 直接 return，子树不动
-
-情况 B: Row(children: [const Text('固定'), Text('$count')])
-  Row 新实例 → Row 的 Element.update → updateChildren
-    · 第 0 个：新旧 Text 都是同一 const 实例 → 跳过
-    · 第 1 个：新 Text 实例，canUpdate 通过 → TextElement.update
-      → 底层 RenderParagraph 更新文案 → markNeedsLayout/Paint
-
-情况 C: 把 Text 换成 Icon（类型变）或换了 Key
-  → 不能 canUpdate → 旧 Element 卸掉，新 inflate
-</div>
+  <div class="dfd" aria-label="父 build 差分直觉">
+    <div class="dfd-title">父 build 一次时的差分直觉</div>
+    <div class="dfd-lane">
+      <div class="lane-label">A · 全 const</div>
+      <div class="dfd-row">
+        <div class="dfd-node w"><span class="k">identical</span><span class="t">同一常量实例</span><span class="d">updateChild 直接 return</span></div>
+      </div>
+    </div>
+    <div class="dfd-lane">
+      <div class="lane-label">B · 混有动态 Text</div>
+      <div class="dfd-row">
+        <div class="dfd-node e"><span class="k">const 子</span><span class="t">跳过</span><span class="d">引用相等</span></div>
+        <div class="dfd-arrow" aria-hidden="true">+</div>
+        <div class="dfd-node r"><span class="k">动态 Text</span><span class="t">canUpdate</span><span class="d">更新 RenderParagraph</span></div>
+      </div>
+    </div>
+    <div class="dfd-lane">
+      <div class="lane-label">C · 类型或 Key 变了</div>
+      <div class="dfd-row">
+        <div class="dfd-node eng"><span class="k">不能 canUpdate</span><span class="t">deactivate + inflate</span><span class="d">旧 Element 卸掉</span></div>
+      </div>
+    </div>
+  </div>
 
   <div class="callout">
     <div class="box"><span class="lvl-tag b">小白</span>能 const 就 const，尤其是叶子（Icon、Text 字面量、Empty 盒子）。动态部分不要硬 const。</div>
@@ -1494,18 +1612,20 @@ Stack：
   </p>
 
   <h3>7.1 原理示意</h3>
-  <div class="diagram">ChangeNotifierProvider(create: (_) =&gt; CartModel())
-        │
-        ▼
-  内部：创建一个 InheritedProvider（本质是 InheritedWidget 家族）
-        │  持有 CartModel（常为 ChangeNotifier）
-        │  监听 addListener → 通知依赖 Element markNeedsBuild
-        ▼
-  子树里：
-    context.watch&lt;CartModel&gt;()   // dependOn + 取值 → build 期依赖
-    context.read&lt;CartModel&gt;()    // 只取值不依赖 → 适合 click 回调
-    context.select&lt;CartModel,int&gt;((c)=&gt;c.count)  // 只在 count 变时重建
-</div>
+  <div class="dfd vert" aria-label="Provider 数据流">
+    <div class="dfd-title">ChangeNotifierProvider 数据流</div>
+    <div class="dfd-col">
+      <div class="dfd-node s"><span class="k">注入</span><span class="t">ChangeNotifierProvider</span><span class="d">create → CartModel</span></div>
+      <div class="dfd-arrow down" aria-hidden="true">↓</div>
+      <div class="dfd-node e"><span class="k">内部</span><span class="t">InheritedProvider</span><span class="d">addListener → 依赖 Element markNeedsBuild</span></div>
+      <div class="dfd-arrow down" aria-hidden="true">↓ 子树取数</div>
+      <div class="dfd-node w"><span class="k">watch</span><span class="t">建立依赖</span><span class="d">build 期要跟着变</span></div>
+    </div>
+    <div class="dfd-notes">
+      <div class="dfd-note"><strong>read</strong>：只取值不依赖 → 适合 click</div>
+      <div class="dfd-note"><strong>select</strong>：只在投影字段变时重建</div>
+    </div>
+  </div>
 
   <table class="data">
     <tr><th>方式</th><th>建立依赖？</th><th>何时用</th></tr>
@@ -1585,19 +1705,16 @@ Consumer&lt;Counter&gt;(
   </p>
 
   <h3>8.1 原理示意</h3>
-  <div class="diagram">ProviderScope（App 根）
-   └─ ProviderContainer 持有所有 Provider 的 State
-         │
-         ├─ final counterProvider = StateProvider&lt;int&gt;((ref) =&gt; 0);
-         ├─ final userProvider = FutureProvider&lt;User&gt;((ref) async =&gt; api.get());
-         └─ final cartProvider = NotifierProvider&lt;Cart, CartState&gt;(Cart.new);
-                │
-                ▼
-         ConsumerWidget / Consumer / HookConsumer
-                ref.watch(counterProvider)   // 订阅；值变 → rebuild
-                ref.read(counterProvider.notifier).state++  // 更新
-                ref.listen(userProvider, (prev, next) { ... }) // 副作用
-</div>
+  <div class="dfd vert" aria-label="Riverpod 数据流">
+    <div class="dfd-title">ProviderScope → Container → Consumer</div>
+    <div class="dfd-col">
+      <div class="dfd-node s"><span class="k">根</span><span class="t">ProviderScope</span><span class="d">ProviderContainer 持有所有 State</span></div>
+      <div class="dfd-arrow down" aria-hidden="true">↓ 声明式 Provider</div>
+      <div class="dfd-node e"><span class="k">图</span><span class="t">State / Future / Notifier…</span><span class="d">不依赖 BuildContext 查找祖先</span></div>
+      <div class="dfd-arrow down" aria-hidden="true">↓</div>
+      <div class="dfd-node w"><span class="k">读</span><span class="t">ConsumerWidget</span><span class="d">ref.watch 订阅 · read 更新 · listen 副作用</span></div>
+    </div>
+  </div>
 
   <table class="data">
     <tr><th>对比点</th><th>Provider 包</th><th>Riverpod</th></tr>
@@ -2147,16 +2264,15 @@ void initState() { ... }</pre>
   </table>
 
   <h3>11.5 叠多个注解时怎么读</h3>
-  <div class="diagram">@protected          // 访问约定：子类可用
+<pre>@protected          // 访问约定：子类可用
 @mustCallSuper      // 重写契约：必须 super
-void didUpdateWidget(covariant StatefulWidget oldWidget) { ... }
-
-阅读顺序建议：
-1. 这是什么成员？（生命周期？钩子？）
-2. @mustCallSuper？→ 你 override 时先/后调 super（看文档，通常先或按父类要求）
-3. @protected？→ 不要在 State 外面乱调
-4. covariant？→ 子类参数可写得更具体
-</div>
+void didUpdateWidget(covariant StatefulWidget oldWidget) { ... }</pre>
+  <ol>
+    <li>这是什么成员？（生命周期？钩子？）</li>
+    <li><code>@mustCallSuper</code>？→ override 时按文档调 <code>super</code></li>
+    <li><code>@protected</code>？→ 不要在 State 外面乱调</li>
+    <li><code>covariant</code>？→ 子类参数可写得更具体</li>
+  </ol>
 
   <pre><span class="c">// 正确 override 示例</span>
 @override
@@ -2209,5 +2325,5 @@ void didUpdateWidget(covariant StatefulWidget oldWidget) { ... }
 
 <footer style="margin:24px 0;text-align:center;color:var(--muted);font-size:12px">霓虹栈 · 三棵树</footer>
 </main>
-<script src="../assets/site.js"></script>
+<script src="../assets/site.js?v=20260329d"></script>
 </body></html>

@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
 <title>九、面试口述卡与 QA 模拟 · Flutter 面试 · 霓虹栈</title>
 <script>(function(){try{var t=localStorage.getItem('neon-stack-theme');if(t!=='dark'&&t!=='light'){t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}document.documentElement.setAttribute('data-theme',t)}catch(e){}})();</script>
-<link rel="stylesheet" href="../../assets/site.css"/>
+<link rel="stylesheet" href="../../assets/site.css?v=20260329d"/>
 </head>
 <body data-auto-toc>
 <button class="fab" id="fab" type="button">目录</button>
@@ -865,7 +865,13 @@ video_player 也能接 m3u8。</pre>
 <div class="qa-role">面试者（推荐答法）</div>
 <p>适合：本地文件、HTTP(S) 点播、以及多数 HLS/m3u8（底层走 ExoPlayer/AVPlayer）。画面通过原生解码写入 textureId，Flutter 侧 Texture 参与合成，所以它是「播放与显示的桥」，不是完整音视频中台。</p>
 <p>不适合或弱：开箱 RTMP 拉流、复杂 DRM 定制、精细 ABR track 切换、内置磁盘边下边播。这些需要原生扩展、转协议，或自建 Proxy 缓存层；我会把边界说清楚，而不是硬凹。</p>
-<p>生命周期上我最担心三件事：① dispose 未调导致解码器泄漏；② initialize 完成回调时页面已销毁仍 setState；③ 同一 Controller 挂多个 VideoPlayer 或列表无 Key 复用错乱。标准姿势是 initState 创建并 initialize，listener 局部刷新，AppLifecycle 后台 pause，dispose 移除监听并 controller.dispose；URL 变更走 didUpdateWidget 显式重建。</p>
+<p>生命周期上我最担心三件事：</p>
+<ol>
+<li>dispose 未调导致解码器泄漏；</li>
+<li>initialize 完成回调时页面已销毁仍 setState；</li>
+<li>同一 Controller 挂多个 VideoPlayer 或列表无 Key 复用错乱。</li>
+</ol>
+<p>标准姿势是 initState 创建并 initialize，listener 局部刷新，AppLifecycle 后台 pause，dispose 移除监听并 controller.dispose；URL 变更走 didUpdateWidget 显式重建。</p>
 </div>
 <div class="qa-meta">
 <div class="qa-box note">
@@ -1131,5 +1137,5 @@ video_player 也能接 m3u8。</pre>
 <div class="chap-nav"><a href="08-live-deep.html">← 八、直播 / 视…</a><a href="index.html">目录</a><span class="spacer"></span><a href="10-extras.html">十、其他题库补充要点 →</a></div>
 <footer style="margin:24px 0;text-align:center;color:var(--muted);font-size:12px">霓虹栈 · Flutter 面试</footer>
 </main>
-<script src="../../assets/site.js"></script>
+<script src="../../assets/site.js?v=20260329d"></script>
 </body></html>

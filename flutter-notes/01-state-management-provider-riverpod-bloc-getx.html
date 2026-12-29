@@ -32,7 +32,22 @@ pre{background:#1c1917;color:#f5f5f4;border-radius:12px;padding:14px 16px;overfl
 @media(max-width:560px){.grid4{grid-template-columns:1fr}}
 .card{border:1px solid var(--line);border-radius:12px;padding:12px;background:#fff;font-size:13.5px}
 .plain{background:#fff;border-left:4px solid var(--accent);padding:12px 14px;border-radius:0 12px 12px 0;margin:12px 0}
-.diagram{overflow-x:auto;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;font-family:var(--mono);font-size:12px;white-space:pre;line-height:1.45;margin:10px 0}
+.diagram{overflow-x:auto;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;font-family:var(--mono);font-size:12px;white-space:pre-wrap;line-height:1.45;margin:10px 0}
+.dfd{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:12px 0}
+.dfd-title{font-size:13px;font-weight:800;margin:0 0 10px;color:var(--ink)}
+.dfd-row,.dfd-col{display:flex;gap:8px;align-items:stretch;flex-wrap:wrap}
+.dfd-col{flex-direction:column;align-items:center;max-width:520px;margin:0 auto;width:100%}
+.dfd-node{flex:1 1 120px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#faf6f0;min-width:0}
+.dfd-col .dfd-node{flex:0 0 auto;width:100%;max-width:520px}
+.dfd-node .k{display:block;font-size:11px;font-weight:800;color:var(--accent);margin-bottom:4px}
+.dfd-node .t{display:block;font-size:14px;font-weight:700;margin:0 0 4px}
+.dfd-node .d{display:block;font-size:12.5px;color:var(--muted);line-height:1.45}
+.dfd-arrow{align-self:center;color:var(--muted);font-weight:800;flex:0 0 auto}
+.dfd-arrow.down{display:block;width:100%;text-align:center;padding:6px 0}
+.dfd-lane{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
+.dfd-lane:first-of-type{margin-top:0;padding-top:0;border-top:0}
+.lane-label{font-size:12px;font-weight:800;margin:0 0 8px;font-family:var(--mono)}
+@media(max-width:640px){.dfd-row{flex-direction:column}.dfd-row>.dfd-arrow:not(.down){width:100%;text-align:center;font-size:0}.dfd-row>.dfd-arrow:not(.down)::before{content:"↓";font-size:16px;font-weight:800;color:var(--muted)}}
 footer{text-align:center;color:var(--muted);font-size:12px;margin-top:16px}
 </style></head><body>
 <button class="fab" id="fab" type="button">目录</button>
@@ -94,22 +109,63 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:16px}
 <li>事件溯源、复杂状态机、多人协作统一事件命名：<strong>Bloc</strong>。</li>
 <li>个人项目追求速度、接受 GetX 约定：<strong>GetX</strong>（大团队需评估可维护性）。</li>
 </ul>
-<div class="diagram">数据流对比（简化）
-
-Provider:   UI --watch--&gt; ChangeNotifier --notifyListeners--&gt; UI rebuild
-Riverpod:   UI --ref.watch--&gt; ProviderState --notify--&gt; UI；依赖自动链式重算
-Bloc:       UI --add(Event)--&gt; Bloc.mapEventToState/on&lt;E&gt; --emit(State)--&gt; UI
-GetX:       UI --Obx--&gt; Rx 变量；赋值 .value 触发 Obx 重建
+<div class="dfd" aria-label="四库数据流对比">
+  <div class="dfd-title">数据流对比（简化）</div>
+  <div class="dfd-lane">
+    <div class="lane-label">Provider</div>
+    <div class="dfd-row">
+      <div class="dfd-node"><span class="k">UI</span><span class="t">watch</span></div>
+      <div class="dfd-arrow" aria-hidden="true">→</div>
+      <div class="dfd-node"><span class="k">CN</span><span class="t">notifyListeners</span></div>
+      <div class="dfd-arrow" aria-hidden="true">→</div>
+      <div class="dfd-node"><span class="k">UI</span><span class="t">rebuild</span></div>
+    </div>
+  </div>
+  <div class="dfd-lane">
+    <div class="lane-label">Riverpod</div>
+    <div class="dfd-row">
+      <div class="dfd-node"><span class="k">UI</span><span class="t">ref.watch</span></div>
+      <div class="dfd-arrow" aria-hidden="true">→</div>
+      <div class="dfd-node"><span class="k">State</span><span class="t">notify / 链式重算</span></div>
+      <div class="dfd-arrow" aria-hidden="true">→</div>
+      <div class="dfd-node"><span class="k">UI</span><span class="t">rebuild</span></div>
+    </div>
+  </div>
+  <div class="dfd-lane">
+    <div class="lane-label">Bloc</div>
+    <div class="dfd-row">
+      <div class="dfd-node"><span class="k">UI</span><span class="t">add(Event)</span></div>
+      <div class="dfd-arrow" aria-hidden="true">→</div>
+      <div class="dfd-node"><span class="k">Bloc</span><span class="t">on&lt;E&gt; → emit</span></div>
+      <div class="dfd-arrow" aria-hidden="true">→</div>
+      <div class="dfd-node"><span class="k">UI</span><span class="t">BlocBuilder</span></div>
+    </div>
+  </div>
+  <div class="dfd-lane">
+    <div class="lane-label">GetX</div>
+    <div class="dfd-row">
+      <div class="dfd-node"><span class="k">UI</span><span class="t">Obx</span></div>
+      <div class="dfd-arrow" aria-hidden="true">→</div>
+      <div class="dfd-node"><span class="k">Rx</span><span class="t">.value 赋值</span></div>
+      <div class="dfd-arrow" aria-hidden="true">→</div>
+      <div class="dfd-node"><span class="k">UI</span><span class="t">Obx 重建</span></div>
+    </div>
+  </div>
 </div>
 </section>
 
 <section class="block" id="provider">
 <h2>3. <span class="chip p">Provider</span> 原理与常用方法</h2>
 <p><strong>原理：</strong>在树上插入 InheritedProvider；后代通过 context 依赖它。Listenable（如 ChangeNotifier）一 <code>notifyListeners</code>，依赖的 Element 被标脏重建。</p>
-<div class="diagram">MultiProvider / ChangeNotifierProvider
-        └─ InheritedProvider&lt;T&gt;（内部 InheritedWidget）
-              ├─ create / update / dispose
-              └─ 监听 Listenable → markNeedsBuild 依赖者
+<div class="dfd vert" aria-label="Provider 结构">
+  <div class="dfd-title">MultiProvider / ChangeNotifierProvider</div>
+  <div class="dfd-col">
+    <div class="dfd-node"><span class="k">外壳</span><span class="t">ChangeNotifierProvider</span><span class="d">create / update / dispose</span></div>
+    <div class="dfd-arrow down" aria-hidden="true">↓</div>
+    <div class="dfd-node"><span class="k">内部</span><span class="t">InheritedProvider&lt;T&gt;</span><span class="d">本质 InheritedWidget</span></div>
+    <div class="dfd-arrow down" aria-hidden="true">↓ notify</div>
+    <div class="dfd-node"><span class="k">依赖者</span><span class="t">markNeedsBuild</span><span class="d">监听 Listenable</span></div>
+  </div>
 </div>
 <h3 id="p-api">3.1 API 表 + 示例</h3>
 <table>
@@ -200,8 +256,28 @@ class Page extends ConsumerWidget {
 <section class="block" id="bloc">
 <h2>5. <span class="chip b">Bloc / Cubit</span> 原理与常用方法</h2>
 <p><strong>原理：</strong>UI 派发 <code>Event</code>（或 Cubit 直接调方法），业务在 Bloc 内纯转换，通过 <code>emit(State)</code> 推新状态；UI 用 <code>BlocBuilder</code> / <code>context.watch</code> 重建。强调单向数据流与可测试转换。</p>
-<div class="diagram">Cubit:   UI.method() → Cubit.emit(state) → BlocBuilder
-Bloc:    UI.add(Event) → on&lt;Event&gt;((e,emit){…}) → emit(State) → UI
+<div class="dfd" aria-label="Cubit 与 Bloc 数据流">
+  <div class="dfd-title">Cubit / Bloc 单向流</div>
+  <div class="dfd-lane">
+    <div class="lane-label">Cubit</div>
+    <div class="dfd-row">
+      <div class="dfd-node"><span class="k">UI</span><span class="t">method()</span></div>
+      <div class="dfd-arrow" aria-hidden="true">→</div>
+      <div class="dfd-node"><span class="k">Cubit</span><span class="t">emit(state)</span></div>
+      <div class="dfd-arrow" aria-hidden="true">→</div>
+      <div class="dfd-node"><span class="k">UI</span><span class="t">BlocBuilder</span></div>
+    </div>
+  </div>
+  <div class="dfd-lane">
+    <div class="lane-label">Bloc</div>
+    <div class="dfd-row">
+      <div class="dfd-node"><span class="k">UI</span><span class="t">add(Event)</span></div>
+      <div class="dfd-arrow" aria-hidden="true">→</div>
+      <div class="dfd-node"><span class="k">on&lt;E&gt;</span><span class="t">emit(State)</span></div>
+      <div class="dfd-arrow" aria-hidden="true">→</div>
+      <div class="dfd-node"><span class="k">UI</span><span class="t">重建</span></div>
+    </div>
+  </div>
 </div>
 <h3 id="b-api">5.1 API 表 + 示例</h3>
 <table>

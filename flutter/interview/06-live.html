@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
 <title>六、直播全链路 · Flutter 面试 · 霓虹栈</title>
 <script>(function(){try{var t=localStorage.getItem('neon-stack-theme');if(t!=='dark'&&t!=='light'){t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}document.documentElement.setAttribute('data-theme',t)}catch(e){}})();</script>
-<link rel="stylesheet" href="../../assets/site.css"/>
+<link rel="stylesheet" href="../../assets/site.css?v=20260329d"/>
 </head>
 <body data-auto-toc>
 <button class="fab" id="fab" type="button">目录</button>
@@ -384,7 +384,12 @@
 <p><strong>一、ABR（自适应码率）原理与切换策略</strong>
 ABR 是客户端根据实时网络状况，在多档码率流（如 1080p/720p/540p/360p）之间自动切换。</p>
 <ul>
-<li><strong>决策依据</strong>：① 带宽估计（最近分片/数据块的下载吞吐）；② buffer 水位（缓冲还剩多少秒）。主流算法两类：基于吞吐（throughput-based）、基于 buffer（buffer-based，如 BOLA），实践常融合。</li>
+<li><strong>决策依据</strong>：
+<ol>
+<li>带宽估计（最近分片/数据块的下载吞吐）；</li>
+<li>buffer 水位（缓冲还剩多少秒）。</li>
+</ol>
+主流算法两类：基于吞吐（throughput-based）、基于 buffer（buffer-based，如 BOLA），实践常融合。</li>
 <li><strong>切换逻辑</strong>：带宽充足且 buffer 健康 → 升档；带宽下降或 buffer 走低 → 降档。</li>
 <li><strong>防抖（关键）</strong>：码率频繁横跳体验极差，要做防抖：
 <ul>
@@ -890,5 +895,5 @@ PK 是两个直播间主播跨房连麦。实现上：两个房间的主播通�
 <div class="chap-nav"><a href="05-size.html">← 五、App 包体瘦身</a><a href="index.html">目录</a><span class="spacer"></span><a href="07-project.html">七、项目深挖 / 附… →</a></div>
 <footer style="margin:24px 0;text-align:center;color:var(--muted);font-size:12px">霓虹栈 · Flutter 面试</footer>
 </main>
-<script src="../../assets/site.js"></script>
+<script src="../../assets/site.js?v=20260329d"></script>
 </body></html>

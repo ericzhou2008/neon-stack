@@ -519,12 +519,71 @@
     });
   };
 
+  const copyText = async (text) => {
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(text);
+        return true;
+      }
+    } catch (_) {}
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;left:-9999px;top:0';
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      return ok;
+    } catch (_) {
+      return false;
+    }
+  };
+
+  /** Code blocks: wrap pre + top-right copy button */
+  const initCodeCopy = () => {
+    const nodes = document.querySelectorAll('main pre, .block pre, .kp pre, .wrap pre');
+    nodes.forEach((pre) => {
+      if (!(pre instanceof HTMLElement)) return;
+      if (pre.closest('.diagram')) return;
+      if (pre.closest('.code-block')) return;
+      const text = (pre.innerText || '').trim();
+      if (!text) return;
+
+      const wrap = document.createElement('div');
+      wrap.className = 'code-block';
+      pre.parentNode.insertBefore(wrap, pre);
+      wrap.appendChild(pre);
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'code-copy';
+      btn.textContent = '复制';
+      btn.setAttribute('aria-label', '复制代码');
+      btn.title = '复制代码';
+      btn.addEventListener('click', async () => {
+        const ok = await copyText(pre.innerText || '');
+        if (!ok) return;
+        const prev = btn.textContent;
+        btn.textContent = '已复制';
+        btn.classList.add('copied');
+        window.setTimeout(() => {
+          btn.textContent = prev;
+          btn.classList.remove('copied');
+        }, 1500);
+      });
+      wrap.appendChild(btn);
+    });
+  };
+
   const boot = () => {
     mountThemeFab();
     initNavDrawer();
     initLangTabs();
     initAutoToc();
     wrapTables();
+    initCodeCopy();
     initBackToTop();
     initInstantHashJump();
     initPrefetch();
