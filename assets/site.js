@@ -452,6 +452,25 @@
     if (title && !title.textContent.trim()) title.textContent = '目录';
   };
 
+  /** Wrap leading Q1. / Q? / 一、 prefixes on question headings for red .q-prefix */
+  const highlightQuestionPrefixes = () => {
+    const re = /^(Q(?:\d+|\?)[.\s、．]*|[一二三四五六七八九十百千]+[、.．]\s*)/;
+    document.querySelectorAll('main.prose h3[id], main.prose h4[id], .qa-body h3[id], .qa-body h4[id]').forEach((el) => {
+      if (el.querySelector('.q-prefix')) return;
+      const first = el.firstChild;
+      if (!first || first.nodeType !== 3) return;
+      const raw = first.nodeValue || '';
+      const m = raw.match(re);
+      if (!m) return;
+      const span = document.createElement('span');
+      span.className = 'q-prefix';
+      span.textContent = m[1];
+      first.nodeValue = raw.slice(m[1].length);
+      el.insertBefore(span, first);
+      el.classList.add('has-q-prefix');
+    });
+  };
+
   /** Wrap wide tables for mobile scroll */
   const wrapTables = () => {
     document.querySelectorAll('main.prose > table, .qa-body > table, main.prose table').forEach((table) => {
@@ -582,6 +601,7 @@
     initNavDrawer();
     initLangTabs();
     initAutoToc();
+    highlightQuestionPrefixes();
     wrapTables();
     initCodeCopy();
     initBackToTop();

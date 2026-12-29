@@ -19,6 +19,9 @@
   --pad-x:20px;
   --safe-b:env(safe-area-inset-bottom,0px);
   --safe-t:env(safe-area-inset-top,0px);
+  /* 面试/章节标题扫读色（对齐 flutter-senior-interview） */
+  --h-scan:#1a4d3c;--q-prefix:#c62828;
+  --h-scan-bg:#f0faf4;--h-scan-line:rgba(26,77,60,.18);
   color-scheme:light;
 }
 html[data-theme="dark"]{
@@ -35,6 +38,8 @@ html[data-theme="dark"]{
   --side-bg:rgba(37,37,38,.96);--scrim:rgba(0,0,0,.55);
   --shadow:0 12px 32px rgba(0,0,0,.35);
   --glow-a:transparent;--glow-b:transparent;
+  --h-scan:#7eb896;--q-prefix:#ef5350;
+  --h-scan-bg:#252826;--h-scan-line:rgba(126,184,150,.28);
   color-scheme:dark;
 }
 *{box-sizing:border-box}
@@ -108,8 +113,9 @@ html[data-theme="dark"] .diagram svg text[fill="#57534e"]{fill:var(--muted)}
 .main,.wrap,.block,.kp,.track{min-width:0;max-width:100%}
 .block{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin:20px 0;box-shadow:var(--shadow);overflow-x:clip}
 .block>h2{
-  margin:0 0 14px;font-size:clamp(22px,4.2vw,26px);font-weight:700;color:var(--heading);
-  padding-bottom:8px;border-bottom:2px solid var(--line);line-height:1.25;overflow-wrap:anywhere
+  margin:0 0 14px;font-size:clamp(22px,4.2vw,26px);font-weight:700;color:var(--h-scan);
+  padding:10px 14px;line-height:1.25;overflow-wrap:anywhere;
+  background:var(--h-scan-bg);border:1px solid var(--h-scan-line);border-radius:8px
 }
 .kp{border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:14px 14px 12px;margin:12px 0;scroll-margin-top:16px;overflow-x:clip}
 /* 长教程：屏外卡片延后布局/绘制，首屏与滚动更轻 */
@@ -431,17 +437,30 @@ html:not([data-lang]) #track-oc{display:block!important}
 }
 
 /* ========== Flutter interview / trees ========== */
+/* 章节 h2 + 题目 h3：墨绿/青绿字 + 浅高亮底块（对齐重构前面试页） */
 .main.prose h2{
-  margin:28px 0 12px;font-size:clamp(22px,4.2vw,26px);font-weight:700;color:var(--heading);
-  padding-bottom:8px;border-bottom:2px solid var(--line);scroll-margin-top:16px;line-height:1.25
+  margin:28px 0 12px;font-size:clamp(22px,4.2vw,26px);font-weight:700;color:var(--h-scan);
+  padding:10px 14px;scroll-margin-top:16px;line-height:1.35;overflow-wrap:anywhere;
+  background:var(--h-scan-bg);border:1px solid var(--h-scan-line);border-radius:8px
 }
 .main.prose h3{
-  margin:22px 0 8px;font-size:clamp(18px,3.6vw,20px);font-weight:700;color:var(--heading);
-  scroll-margin-top:16px;line-height:1.25
+  margin:22px 0 8px;font-size:clamp(18px,3.6vw,20px);font-weight:700;color:var(--h-scan);
+  padding:8px 12px;scroll-margin-top:16px;line-height:1.4;overflow-wrap:anywhere;
+  background:var(--h-scan-bg);border:1px solid var(--h-scan-line);border-radius:6px
 }
 .main.prose h4{
   margin:16px 0 6px;font-size:16px;font-weight:600;color:var(--heading);line-height:1.35
 }
+/* 带题号的 h4（如直播深挖 Q1…）同样扫读底块 */
+.main.prose h4:has(.q-prefix),
+.main.prose h4.has-q-prefix{
+  color:var(--h-scan);padding:8px 12px;
+  background:var(--h-scan-bg);border:1px solid var(--h-scan-line);border-radius:6px
+}
+.q-prefix,.main.prose .num{
+  color:var(--q-prefix);font-weight:700;margin-right:.15em
+}
+.qa .q,.qa-q{font-weight:600;margin-bottom:6px;color:var(--q-prefix)}
 .main.prose p{margin:8px 0;font-size:14.5px;font-weight:400;color:var(--ink);overflow-wrap:anywhere}
 .main.prose li{font-size:14.5px;color:var(--ink)}
 .main.prose ul,.main.prose ol{padding-left:1.25em;margin:8px 0}
@@ -593,7 +612,7 @@ table.data.methods td:first-child{font-family:var(--mono);font-size:12.5px}
 .tabs{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
 
 .sec-desc{color:var(--muted);font-size:13.5px;margin:4px 0 12px}
-.num{display:inline-block;min-width:1.6em;font-weight:800;color:var(--accent);margin-right:4px}
+.num{display:inline-block;min-width:1.6em;font-weight:800;color:var(--q-prefix);margin-right:4px}
 .main.prose details,.qa-body details{
   border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:8px 0;background:var(--surface)
 }
