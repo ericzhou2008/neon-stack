@@ -1,23 +1,12 @@
-<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>foundation · ErrorSummary</title><style>
-:root{--bg:#f4f1eb;--card:#fffdf8;--ink:#1c1917;--muted:#57534e;--line:#e4ddd2;--accent:#0f766e;--mono:ui-monospace,Menlo,Consolas,monospace;--sans:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif}
-*{box-sizing:border-box}body{margin:0;font-family:var(--sans);background:var(--bg);color:var(--ink);line-height:1.65}
-.wrap{max-width:980px;margin:0 auto;padding:28px 18px 64px}
-h1{font-size:28px;margin:8px 0}.lead{color:var(--muted)}
-.block{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:18px 0}
-.crumb a{color:var(--accent);text-decoration:none}
-table{width:100%;border-collapse:collapse;font-size:13.5px;background:#fff}
-th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}th{background:#faf6f0}
-pre, .src{background:#1c1917;color:#e7e5e4;border-radius:12px;padding:12px 14px;overflow-x:auto;font-family:var(--mono);font-size:12px;line-height:1.45;white-space:pre}
-.meta{font-size:13px;color:var(--muted)}
-.ann{background:#083344;color:#a5f3fc;padding:8px 12px;border-radius:8px;margin:8px 0;font-size:13.5px}
-code{font-family:var(--mono);background:#f1ebe3;padding:1px 5px;border-radius:4px;font-size:.9em}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}
-.grid a{display:block;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px;text-decoration:none;color:var(--ink);font-size:13px}
-.grid a:hover{border-color:var(--accent);color:var(--accent)}
-.kind{font-size:11px;font-weight:700;color:var(--muted)}
-</style></head><body>
-<div class="wrap">
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+<title>foundation · ErrorSummary</title>
+<script>(function(){try{var t=localStorage.getItem('neon-stack-theme');if(t!=='dark'&&t!=='light'){t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}document.documentElement.setAttribute('data-theme',t)}catch(e){}})();</script>
+<link rel="stylesheet" href="../../assets/site.css?v=20261229h"/>
+</head>
+<body class="fl">
+<main class="main">
 <p class="crumb"><a href="index.html">← foundation 类索引</a></p>
 <h1><span class="kind">class</span> ErrorSummary</h1>
 <p class="lead">class `ErrorSummary`，定义于 `assertions.dart`。</p>
@@ -29,7 +18,7 @@ SDK：<code>/Users/eric/.puro/envs/default/flutter/packages/flutter/lib/src/foun
 </section>
 <section class="block"><h2>成员与用法</h2><table><tr><th>成员</th><th>类型</th><th>用法说明</th></tr><tr><td><code>rrorSummary</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr><tr><td><code>_fromParts</code></td><td>member</td><td>见下方源码；按签名理解输入输出。</td></tr></table></section>
 <section class="block"><h2>源码（SDK 原文）</h2>
-<div class="src">class ErrorSummary extends _ErrorDiagnostic {
+<pre><code class="language-dart">class ErrorSummary extends _ErrorDiagnostic {
   /// A lint enforces that this constructor can only be called with a string
   /// literal to match the limitations of the Dart Kernel transformer that
   /// optionally extracts out objects referenced using string interpolation in
@@ -64,7 +53,9 @@ SDK：<code>/Users/eric/.puro/envs/default/flutter/packages/flutter/lib/src/foun
 ///    cause, any information that may help track down the problem, background
 ///    information, etc.
 ///  * [ErrorSpacer], which renders as a blank line.
-///  * [FlutterError], which is the most common place to use an [ErrorHint].</div>
+///  * [FlutterError], which is the most common place to use an [ErrorHint].</code></pre>
 </section>
 <p class="meta"><a href="index.html">返回索引</a></p>
-</div></body></html>
+</main>
+<script src="../../assets/site.js?v=20261229h"></script>
+</body></html>

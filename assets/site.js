@@ -560,49 +560,206 @@
     }
   };
 
-  /** Code blocks: wrap pre + top-right copy button */
+  const assetBase = () => {
+    const s = document.querySelector('script[src*="site.js"]');
+    if (!s) return 'assets/';
+    return String(s.getAttribute('src') || '').replace(/site\.js[^/]*$/, '') || 'assets/';
+  };
+
+  const loadScript = (src) => new Promise((resolve, reject) => {
+    const existing = document.querySelector(`script[src="${src}"]`);
+    if (existing) {
+      if (existing.dataset.loaded === '1') resolve();
+      else existing.addEventListener('load', () => resolve(), { once: true });
+      existing.addEventListener('error', () => reject(new Error(src)), { once: true });
+      return;
+    }
+    const el = document.createElement('script');
+    el.src = src;
+    el.async = false;
+    el.addEventListener('load', () => {
+      el.dataset.loaded = '1';
+      resolve();
+    }, { once: true });
+    el.addEventListener('error', () => reject(new Error(src)), { once: true });
+    document.head.appendChild(el);
+  });
+
+  let hljsReady = null;
+  const ensureHljs = () => {
+    if (window.hljs) return Promise.resolve(window.hljs);
+    if (hljsReady) return hljsReady;
+    const base = `${assetBase()}vendor/hljs/`;
+    hljsReady = loadScript(`${base}highlight.min.js`)
+      .then(() => Promise.all([
+        loadScript(`${base}dart.min.js`),
+        loadScript(`${base}bash.min.js`),
+        loadScript(`${base}yaml.min.js`),
+        loadScript(`${base}json.min.js`),
+        loadScript(`${base}xml.min.js`),
+        loadScript(`${base}swift.min.js`),
+        loadScript(`${base}objectivec.min.js`),
+      ]))
+      .then(() => window.hljs);
+    return hljsReady;
+  };
+
+  const LANG_LABEL = {
+    dart: 'dart', bash: 'shell', shell: 'shell', yaml: 'yaml', yml: 'yaml',
+    json: 'json', xml: 'xml', html: 'html', swift: 'swift', objectivec: 'objc',
+    plaintext: 'text',
+  };
+
+  /** Guess fence language like Markdown ```dart / ```bash / ```yaml */
+  const detectFenceLang = (text) => {
+    const t = text.trim();
+    if (!t) return 'plaintext';
+    if (/^(name\s*:|dependencies\s*:|dev_dependencies\s*:|flutter\s*:)/m.test(t)
+      || /pubspec\.ya?ml/i.test(t)
+      || (/^\s{0,2}[a-zA-Z0-9_]+\s*:\s*/m.test(t) && !/[;{}]/.test(t) && t.split('\n').length >= 2
+        && !/\b(class|import|void|Widget)\b/.test(t))) {
+      return 'yaml';
+    }
+    if (/^[\s]*[{\[]/.test(t) && /"[^"]+"\s*:/.test(t)) return 'json';
+    if (/^(flutter|dart|cd |ls |rm |mkdir |export |npm |yarn |pod |xcodebuild |git |curl |brew |chmod |sudo )/m.test(t)
+      || /^\$\s+\S/m.test(t)
+      || /^#!/.test(t)) {
+      return 'bash';
+    }
+    if (/#import\b/.test(t) || /@(interface|implementation|protocol|property|end)\b/.test(t)
+      || /\bNSObject\b/.test(t) || /\bNSString\b/.test(t)) {
+      return 'objectivec';
+    }
+    if (/\bimport\s+SwiftUI\b/.test(t) || /\bguard\s+let\b/.test(t)
+      || /\bvar\s+body:\s*some\s+View\b/.test(t) || /\b(struct|enum|actor)\s+\w+/.test(t)
+      && /\b(func|let|var)\b/.test(t) && !/\bWidget\b/.test(t)) {
+      return 'swift';
+    }
+    if (/\b(import |export |class |mixin |extension |typedef |Future|Widget|BuildContext|@override|StatelessWidget|StatefulWidget)\b/.test(t)
+      || /\b(void|final|const|var|late)\s+\w+/.test(t)) {
+      return 'dart';
+    }
+    if (/\b(Widget|setState|BuildContext|Navigator|MaterialApp)\b/.test(t)) return 'dart';
+    return 'plaintext';
+  };
+
+  const resolveLangFromPre = (pre, text) => {
+    const declared = (pre.getAttribute('data-lang')
+      || pre.className.match(/language-([\w+-]+)/)?.[1]
+      || pre.querySelector('code')?.className.match(/language-([\w+-]+)/)?.[1]
+      || '').toLowerCase();
+    if (declared === 'shell' || declared === 'sh' || declared === 'zsh') return 'bash';
+    if (declared === 'yml') return 'yaml';
+    if (declared === 'objc' || declared === 'objective-c') return 'objectivec';
+    if (declared && LANG_LABEL[declared]) return declared;
+    return detectFenceLang(text);
+  };
+
+  /** Markdown-style fences: <pre><code class="language-…"> + highlight.js */
+  const highlightPlainPres = async () => {
+    const nodes = [...document.querySelectorAll('main pre, .block pre, .kp pre, .wrap pre')];
+    const targets = nodes.filter((pre) => {
+      if (!(pre instanceof HTMLElement)) return false;
+      if (pre.closest('.diagram')) return false;
+      if (pre.querySelector('.hljs-keyword, [class*="hljs-"]')) return false;
+      /* already processed */
+      if (pre.dataset.hljs === '1') return false;
+      return true;
+    });
+    if (!targets.length) return;
+
+    let hljs;
+    try {
+      hljs = await ensureHljs();
+    } catch (_) {
+      return;
+    }
+    if (!hljs) return;
+
+    targets.forEach((pre) => {
+      const raw = pre.textContent || '';
+      if (!raw.trim()) return;
+      const lang = resolveLangFromPre(pre, raw);
+
+      let code = pre.querySelector('code');
+      if (!code) {
+        code = document.createElement('code');
+        code.textContent = raw;
+        pre.textContent = '';
+        pre.appendChild(code);
+      } else if (!code.querySelector('[class*="hljs-"]')) {
+        code.textContent = code.textContent || raw;
+      }
+
+      code.classList.remove(...[...code.classList].filter((c) => c.startsWith('language-')));
+      code.classList.add(`language-${lang}`);
+      pre.classList.add('hljs');
+      pre.dataset.lang = lang;
+      pre.dataset.hljs = '1';
+
+      try {
+        hljs.highlightElement(code);
+      } catch (_) {
+        /* keep plaintext */
+      }
+    });
+  };
+
+  const ICON_COPY = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
+  const ICON_CHECK = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
+
+  /** Code blocks: wrap pre + language label + copy icon (Markdown fence chrome) */
   const initCodeCopy = () => {
     const nodes = document.querySelectorAll('main pre, .block pre, .kp pre, .wrap pre');
     nodes.forEach((pre) => {
       if (!(pre instanceof HTMLElement)) return;
       if (pre.closest('.diagram')) return;
       if (pre.closest('.code-block')) return;
-      const text = (pre.innerText || '').trim();
+      /* prefer textContent: some hljs trees report empty innerText in Chromium */
+      const text = (pre.textContent || pre.innerText || '').trim();
       if (!text) return;
 
       const wrap = document.createElement('div');
       wrap.className = 'code-block';
+      const lang = pre.dataset.lang || resolveLangFromPre(pre, text);
+      pre.dataset.lang = lang;
+      const label = LANG_LABEL[lang] || lang;
+      if (label && label !== 'text') wrap.dataset.lang = label;
       pre.parentNode.insertBefore(wrap, pre);
       wrap.appendChild(pre);
 
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'code-copy';
-      btn.textContent = '复制';
+      btn.innerHTML = ICON_COPY;
       btn.setAttribute('aria-label', '复制代码');
       btn.title = '复制代码';
       btn.addEventListener('click', async () => {
-        const ok = await copyText(pre.innerText || '');
+        const ok = await copyText(pre.textContent || pre.innerText || '');
         if (!ok) return;
-        const prev = btn.textContent;
-        btn.textContent = '已复制';
+        btn.innerHTML = ICON_CHECK;
         btn.classList.add('copied');
+        btn.setAttribute('aria-label', '已复制');
+        btn.title = '已复制';
         window.setTimeout(() => {
-          btn.textContent = prev;
+          btn.innerHTML = ICON_COPY;
           btn.classList.remove('copied');
+          btn.setAttribute('aria-label', '复制代码');
+          btn.title = '复制代码';
         }, 1500);
       });
       wrap.appendChild(btn);
     });
   };
 
-  const boot = () => {
+  const boot = async () => {
     mountThemeFab();
     initNavDrawer();
     initLangTabs();
     initAutoToc();
     highlightQuestionPrefixes();
     wrapTables();
+    await highlightPlainPres();
     initCodeCopy();
     initBackToTop();
     initInstantHashJump();
