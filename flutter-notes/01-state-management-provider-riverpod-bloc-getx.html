@@ -1,55 +1,20 @@
 <!DOCTYPE html>
-<html lang="zh-CN"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<html lang="zh-CN"><head><meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
 <title>Flutter 状态管理对比：Provider · Riverpod · Bloc · GetX</title>
+<script>(function(){try{var t=localStorage.getItem('neon-stack-theme');if(t!=='dark'&&t!=='light'){t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}document.documentElement.setAttribute('data-theme',t)}catch(e){}})();</script>
+<link rel="stylesheet" href="../assets/site.css?v=20261229b"/>
 <style>
-:root{--bg:#f4f1eb;--card:#fffdf8;--ink:#1c1917;--muted:#57534e;--line:#e4ddd2;--p:#0e7490;--r:#be185d;--b:#1d4ed8;--g:#b45309;--accent:#0f766e;--shadow:0 12px 32px rgba(28,25,23,.07);--mono:ui-monospace,Menlo,Consolas,monospace;--sans:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;--nav:230px}
-*{box-sizing:border-box}html{scroll-behavior:smooth}
-body{margin:0;font-family:var(--sans);color:var(--ink);line-height:1.7;background:radial-gradient(circle at 10% 0,#cffafe,transparent 30%),radial-gradient(circle at 90% 5%,#fce7f3,transparent 28%),var(--bg)}
-.main{max-width:1000px;margin:0 auto;padding:36px 24px 100px;width:calc(100% - var(--nav) - 20px)}
-@media(max-width:1100px){.main{width:100%;padding-right:72px}}
-h1{font-size:clamp(26px,4vw,38px);margin:8px 0 12px;letter-spacing:-.02em}
-h2{font-size:22px;margin:0 0 12px;padding-bottom:8px;border-bottom:2px solid var(--line)}
-h3{font-size:17px;margin:22px 0 10px}h4{margin:14px 0 8px;font-size:15px}
-.tag{font-size:12px;font-weight:800;letter-spacing:.08em;color:var(--accent);text-transform:uppercase}
-.lead{color:var(--muted);font-size:16px;max-width:48em}
-.block{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px 20px;margin:28px 0;box-shadow:var(--shadow)}
-table{width:100%;border-collapse:collapse;font-size:13.5px;background:#fff;margin:10px 0}
-th,td{border:1px solid var(--line);padding:8px 10px;vertical-align:top;text-align:left}
-th{background:#faf6f0}
-code{font-family:var(--mono);font-size:.9em;background:#f1ebe3;padding:1px 5px;border-radius:5px}
-pre{background:#1c1917;color:#f5f5f4;border-radius:12px;padding:14px 16px;overflow-x:auto;font-family:var(--mono);font-size:12.5px;line-height:1.55}
-.chip{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;color:#fff;margin-right:4px}
-.chip.p{background:var(--p)}.chip.r{background:var(--r)}.chip.b{background:var(--b)}.chip.g{background:var(--g)}
-.side{position:fixed;right:12px;top:50%;transform:translateY(-50%);width:var(--nav);max-height:86vh;overflow:auto;background:rgba(255,253,248,.94);backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:16px;padding:12px 10px;box-shadow:var(--shadow);z-index:40}
-.side .t{font-size:11px;font-weight:800;color:var(--muted);letter-spacing:.06em;padding:2px 8px 8px;text-transform:uppercase}
-.side a{display:block;text-decoration:none;color:var(--ink);font-size:12.5px;padding:7px 10px;border-radius:10px;border-left:3px solid transparent;margin:2px 0}
-.side a:hover{background:#ecfeff;color:var(--p);border-left-color:var(--p)}
-.side a.sub{padding-left:16px;font-size:12px;color:var(--muted)}
-.fab{display:none;position:fixed;right:14px;bottom:18px;z-index:50;width:48px;height:48px;border:none;border-radius:50%;background:var(--accent);color:#fff;font-weight:800;box-shadow:var(--shadow)}
-@media(max-width:1100px){.side{display:none;top:auto;bottom:76px;transform:none;right:10px;width:min(260px,calc(100vw - 24px));max-height:60vh}.side.open{display:block}.fab{display:block}}
-.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0}
 @media(max-width:900px){.grid4{grid-template-columns:1fr 1fr}}
 @media(max-width:560px){.grid4{grid-template-columns:1fr}}
-.card{border:1px solid var(--line);border-radius:12px;padding:12px;background:#fff;font-size:13.5px}
-.plain{background:#fff;border-left:4px solid var(--accent);padding:12px 14px;border-radius:0 12px 12px 0;margin:12px 0}
-.diagram{overflow-x:auto;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;font-family:var(--mono);font-size:12px;white-space:pre-wrap;line-height:1.45;margin:10px 0}
-.dfd{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:12px 0}
-.dfd-title{font-size:13px;font-weight:800;margin:0 0 10px;color:var(--ink)}
-.dfd-row,.dfd-col{display:flex;gap:8px;align-items:stretch;flex-wrap:wrap}
-.dfd-col{flex-direction:column;align-items:center;max-width:520px;margin:0 auto;width:100%}
-.dfd-node{flex:1 1 120px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#faf6f0;min-width:0}
-.dfd-col .dfd-node{flex:0 0 auto;width:100%;max-width:520px}
-.dfd-node .k{display:block;font-size:11px;font-weight:800;color:var(--accent);margin-bottom:4px}
-.dfd-node .t{display:block;font-size:14px;font-weight:700;margin:0 0 4px}
-.dfd-node .d{display:block;font-size:12.5px;color:var(--muted);line-height:1.45}
-.dfd-arrow{align-self:center;color:var(--muted);font-weight:800;flex:0 0 auto}
-.dfd-arrow.down{display:block;width:100%;text-align:center;padding:6px 0}
-.dfd-lane{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
-.dfd-lane:first-of-type{margin-top:0;padding-top:0;border-top:0}
-.lane-label{font-size:12px;font-weight:800;margin:0 0 8px;font-family:var(--mono)}
-@media(max-width:640px){.dfd-row{flex-direction:column}.dfd-row>.dfd-arrow:not(.down){width:100%;text-align:center;font-size:0}.dfd-row>.dfd-arrow:not(.down)::before{content:"↓";font-size:16px;font-weight:800;color:var(--muted)}}
-footer{text-align:center;color:var(--muted);font-size:12px;margin-top:16px}
-</style></head><body>
+.card{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--surface);font-size:13.5px}
+.chip{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;color:#fff;margin-right:4px}
+.chip.p{background:#0e7490}.chip.r{background:#be185d}.chip.b{background:#1d4ed8}.chip.g{background:#b45309}
+footer.page-foot{text-align:center;color:var(--muted);font-size:12px;margin-top:16px}
+</style>
+</head>
+<body class="fl">
 <button class="fab" id="fab" type="button">目录</button>
 <nav class="side" id="side">
 <div class="t">快速定位</div>
@@ -65,6 +30,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:16px}
 <a class="sub" href="#g-api">常用 API 与示例</a>
 <a href="#same">同一需求四写法</a>
 <a href="#pitfalls">坑点对照</a>
+<a href="index.html">笔记首页</a>
 </nav>
 <main class="main">
 <header>
@@ -420,11 +386,7 @@ Obx(() {
 <li><strong>GetX：</strong>Get.find 找不到（未 put）；Controller 未 onClose 释放；路由与原生 Navigator 混用混乱。</li>
 </ul>
 </section>
-<footer>Flutter深度笔记 · 状态管理对比 · 本地 HTML</footer>
+<footer class="page-foot">Flutter深度笔记 · 状态管理对比</footer>
 </main>
-<script>
-const side=document.getElementById('side'),fab=document.getElementById('fab');
-fab.onclick=()=>{side.classList.toggle('open');fab.textContent=side.classList.contains('open')?'关闭':'目录'};
-side.querySelectorAll('a').forEach(a=>a.onclick=()=>{if(matchMedia('(max-width:1100px)').matches){side.classList.remove('open');fab.textContent='目录'}});
-</script>
+<script src="../assets/site.js?v=20261229b"></script>
 </body></html>

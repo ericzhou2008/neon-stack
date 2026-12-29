@@ -9,11 +9,12 @@
 <button class="fab" id="fab" type="button">目录</button>
 <nav class="side" id="side" data-auto-toc><div class="t">目录</div>
 <div class="g">导航</div>
-<a href="index.html">Flutter 分区</a>
+<a href="../index.html#flutter">Flutter 分区</a>
 <a href="interview/index.html">面试题库</a>
 <a href="../flutter-notes/index.html">分阶段笔记</a>
 <a href="../index.html">霓虹栈首页</a>
 <div class="g">本页</div>
+<a href="#koujue">三棵树口诀</a>
 <a href="#plain">口诀总览</a>
 <a href="#three">三棵树</a>
 <a href="#three-deep">三棵树深度精讲</a>
@@ -56,7 +57,7 @@
 
 </nav>
 <main class="main prose">
-<p class="crumb"><a href="../index.html">霓虹栈</a> / <a href="index.html">Flutter</a> / 三棵树</p>
+<p class="crumb"><a href="../index.html">霓虹栈</a> / <a href="../index.html#flutter">Flutter</a> / 三棵树</p>
 
 
 <header class="hero">
@@ -92,6 +93,28 @@
     <a href="#annotations">@注解</a>
   </div>
 </header>
+
+<section class="block" id="koujue">
+  <h2>三棵树口诀</h2>
+  <div class="fl-map">
+    <div class="fl-card w">
+      <div class="tagline">WIDGET · 图纸</div>
+      <h3>不可变配置</h3>
+      <p>描述「长什么样」。创建便宜；适合 const 规范化复用。</p>
+    </div>
+    <div class="fl-card e">
+      <div class="tagline">ELEMENT · 工头</div>
+      <h3>长寿实例</h3>
+      <p>挂树、diff、canUpdate、持有 State；BuildContext 就是它。</p>
+    </div>
+    <div class="fl-card r">
+      <div class="tagline">RENDER · 施工队</div>
+      <h3>布局 / 绘制</h3>
+      <p>layout · paint · hitTest。尽量 updateRenderObject 就地改。</p>
+    </div>
+  </div>
+  <p class="note" style="margin-top:8px">下面从口诀总览展开成完整心智模型与管线。</p>
+</section>
 
 <section class="block" id="plain">
   <h2>1. 口诀总览（先建立心智模型）</h2>

@@ -1,36 +1,30 @@
-<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>framework.dart 源码精讲（逐段逐行注释）</title><style>
-:root{--bg:#f3f0ea;--card:#fffdf8;--ink:#1c1917;--muted:#57534e;--line:#e4ddd2;--accent:#0f766e;--ann:#0c4a6e;--code:#1c1917;--mono:ui-monospace,Menlo,Consolas,monospace;--sans:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;--nav:240px}
-*{box-sizing:border-box}html{scroll-behavior:smooth}
-body{margin:0;font-family:var(--sans);background:radial-gradient(circle at 0 0,#dbeafe,transparent 30%),var(--bg);color:var(--ink);line-height:1.6}
-.main{max-width:1080px;margin:0 auto;padding:28px 20px 80px;width:calc(100% - var(--nav) - 16px)}
-@media(max-width:1100px){.main{width:100%;padding-right:64px}}
-h1{font-size:clamp(24px,4vw,34px);margin:6px 0 10px}
-.lead{color:var(--muted);max-width:50em}
-.side{position:fixed;right:10px;top:50%;transform:translateY(-50%);width:var(--nav);max-height:88vh;overflow:auto;background:rgba(255,253,248,.95);border:1px solid var(--line);border-radius:14px;padding:10px;z-index:40;box-shadow:0 12px 28px rgba(0,0,0,.06)}
-.side .t{font-size:11px;font-weight:800;color:var(--muted);letter-spacing:.06em;padding:4px 8px 8px}
-.side a{display:block;text-decoration:none;color:var(--ink);font-size:12px;padding:5px 8px;border-radius:8px;font-family:var(--mono)}
-.side a:hover{background:var(--chip-bg);color:var(--accent)}
-.fab{display:none;position:fixed;right:12px;bottom:16px;z-index:50;width:46px;height:46px;border-radius:50%;border:none;background:var(--accent);color:#fff;font-weight:800}
-@media(max-width:1100px){.side{display:none;top:auto;bottom:70px;transform:none;max-height:55vh}.side.open{display:block}.fab{display:block}}
-.block{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:22px 0}
-.intro{background:#ecfeff;border:1px solid #a5f3fc;border-radius:10px;padding:10px 12px;margin:8px 0 12px;font-size:14px}
-.src{background:var(--code);color:#e7e5e4;border-radius:12px;padding:10px 0;overflow-x:auto;font-family:var(--mono);font-size:11.5px;line-height:1.45}
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+<title>framework.dart 源码精讲（逐段逐行注释）</title>
+<script>(function(){try{var t=localStorage.getItem('neon-stack-theme');if(t!=='dark'&&t!=='light'){t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}document.documentElement.setAttribute('data-theme',t)}catch(e){}})();</script>
+<link rel="stylesheet" href="../assets/site.css?v=20261229b"/>
+<style>
+.intro{background:var(--chip-bg);border:1px solid var(--chip-line);border-radius:10px;padding:10px 12px;margin:8px 0 12px;font-size:14px;color:var(--ink)}
+.src{background:var(--pre-bg);color:var(--pre-ink);border:1px solid var(--pre-border);border-radius:12px;padding:10px 0;overflow-x:auto;font-family:var(--mono);font-size:11.5px;line-height:1.45}
 .code-line{white-space:pre;padding:0 12px}
-.code-line:hover{background:#292524}
+.code-line:hover{background:var(--surface-2)}
 .code-line .no{display:inline-block;width:52px;color:var(--muted);user-select:none}
-.code-line .c{color:#a8a29e}
+.code-line .c{color:var(--muted)}
 .ann{background:#083344;color:#a5f3fc;padding:6px 12px 6px 64px;font-family:var(--sans);font-size:12.5px;border-top:1px solid #155e75;border-bottom:1px solid #155e75;white-space:normal}
 .ann.micro{background:#1c1917;color:#fde68a;font-size:12px;border-color:#44403c}
 .ann .ln{color:#67e8f9;font-family:var(--mono);margin-right:6px}
-.note{font-size:13px;color:var(--muted)}
-table{width:100%;border-collapse:collapse;font-size:13px;background:var(--surface)}
-th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
-th{background:#faf6f0}
-</style></head><body>
-<button class="fab" id="fab">目录</button>
+html[data-theme="dark"] .ann{background:#0c4a6e;color:#a5f3fc;border-color:#155e75}
+html[data-theme="dark"] .ann.micro{background:#292524;color:#fde68a;border-color:#44403c}
+.side a small{color:var(--muted);font-weight:500}
+footer.page-foot{text-align:center;color:var(--muted);font-size:12px;margin-top:12px}
+</style>
+</head>
+<body class="fl">
+<button class="fab" id="fab" type="button">目录</button>
 <nav class="side" id="side"><div class="t">framework.dart 类</div>
-<a href="#c-ObjectKey">ObjectKey <small>L89</small></a><a href="#c-GlobalKey">GlobalKey <small>L159</small></a><a href="#c-LabeledGlobalKey">LabeledGlobalKey <small>L203</small></a><a href="#c-GlobalObjectKey">GlobalObjectKey <small>L245</small></a><a href="#c-Widget">Widget <small>L312</small></a><a href="#c-StatelessWidget">StatelessWidget <small>L523</small></a><a href="#c-StatefulWidget">StatefulWidget <small>L771</small></a><a href="#c-StateSetter">StateSetter <small>L823</small></a><a href="#c-State">State <small>L916</small></a><a href="#c-ProxyWidget">ProxyWidget <small>L1522</small></a><a href="#c-ParentDataWidget">ParentDataWidget <small>L1587</small></a><a href="#c-InheritedWidget">InheritedWidget <small>L1853</small></a><a href="#c-RenderObjectWidget">RenderObjectWidget <small>L1891</small></a><a href="#c-LeafRenderObjectWidget">LeafRenderObjectWidget <small>L1937</small></a><a href="#c-SingleChildRenderObjectWidget">SingleChildRenderObjectWidget <small>L1955</small></a><a href="#c-MultiChildRenderObjectWidget">MultiChildRenderObjectWidget <small>L1991</small></a><a href="#c-ElementVisitor">ElementVisitor <small>L2136</small></a><a href="#c-ConditionalElementVisitor">ConditionalElementVisitor <small>L2143</small></a><a href="#c-BuildContext">BuildContext <small>L2252</small></a><a href="#c-BuildScope">BuildScope <small>L2628</small></a><a href="#c-BuildOwner">BuildOwner <small>L2846</small></a><a href="#c-NotifiableElementMixin">NotifiableElementMixin <small>L3418</small></a><a href="#c-Element">Element <small>L3501</small></a><a href="#c-ErrorWidgetBuilder">ErrorWidgetBuilder <small>L5485</small></a><a href="#c-ErrorWidget">ErrorWidget <small>L5511</small></a><a href="#c-WidgetBuilder">WidgetBuilder <small>L5618</small></a><a href="#c-IndexedWidgetBuilder">IndexedWidgetBuilder <small>L5630</small></a><a href="#c-NullableIndexedWidgetBuilder">NullableIndexedWidgetBuilder <small>L5651</small></a><a href="#c-TransitionBuilder">TransitionBuilder <small>L5665</small></a><a href="#c-ComponentElement">ComponentElement <small>L5673</small></a><a href="#c-StatelessElement">StatelessElement <small>L5776</small></a><a href="#c-StatefulElement">StatefulElement <small>L5792</small></a><a href="#c-ProxyElement">ProxyElement <small>L6027</small></a><a href="#c-ParentDataElement">ParentDataElement <small>L6064</small></a><a href="#c-InheritedElement">InheritedElement <small>L6144</small></a><a href="#c-RenderObjectElement">RenderObjectElement <small>L6506</small></a><a href="#c-RootRenderObjectElement">RootRenderObjectElement <small>L6908</small></a><a href="#c-RootElementMixin">RootElementMixin <small>L6921</small></a><a href="#c-LeafRenderObjectElement">LeafRenderObjectElement <small>L6947</small></a><a href="#c-SingleChildRenderObjectElement">SingleChildRenderObjectElement <small>L6985</small></a><a href="#c-MultiChildRenderObjectElement">MultiChildRenderObjectElement <small>L7057</small></a><a href="#c-RenderTreeRootElement">RenderTreeRootElement <small>L7209</small></a><a href="#c-DebugCreator">DebugCreator <small>L7271</small></a><a href="#c-IndexedSlot">IndexedSlot <small>L7313</small></a></nav><main class="main">
+<a href="#c-ObjectKey">ObjectKey <small>L89</small></a><a href="#c-GlobalKey">GlobalKey <small>L159</small></a><a href="#c-LabeledGlobalKey">LabeledGlobalKey <small>L203</small></a><a href="#c-GlobalObjectKey">GlobalObjectKey <small>L245</small></a><a href="#c-Widget">Widget <small>L312</small></a><a href="#c-StatelessWidget">StatelessWidget <small>L523</small></a><a href="#c-StatefulWidget">StatefulWidget <small>L771</small></a><a href="#c-StateSetter">StateSetter <small>L823</small></a><a href="#c-State">State <small>L916</small></a><a href="#c-ProxyWidget">ProxyWidget <small>L1522</small></a><a href="#c-ParentDataWidget">ParentDataWidget <small>L1587</small></a><a href="#c-InheritedWidget">InheritedWidget <small>L1853</small></a><a href="#c-RenderObjectWidget">RenderObjectWidget <small>L1891</small></a><a href="#c-LeafRenderObjectWidget">LeafRenderObjectWidget <small>L1937</small></a><a href="#c-SingleChildRenderObjectWidget">SingleChildRenderObjectWidget <small>L1955</small></a><a href="#c-MultiChildRenderObjectWidget">MultiChildRenderObjectWidget <small>L1991</small></a><a href="#c-ElementVisitor">ElementVisitor <small>L2136</small></a><a href="#c-ConditionalElementVisitor">ConditionalElementVisitor <small>L2143</small></a><a href="#c-BuildContext">BuildContext <small>L2252</small></a><a href="#c-BuildScope">BuildScope <small>L2628</small></a><a href="#c-BuildOwner">BuildOwner <small>L2846</small></a><a href="#c-NotifiableElementMixin">NotifiableElementMixin <small>L3418</small></a><a href="#c-Element">Element <small>L3501</small></a><a href="#c-ErrorWidgetBuilder">ErrorWidgetBuilder <small>L5485</small></a><a href="#c-ErrorWidget">ErrorWidget <small>L5511</small></a><a href="#c-WidgetBuilder">WidgetBuilder <small>L5618</small></a><a href="#c-IndexedWidgetBuilder">IndexedWidgetBuilder <small>L5630</small></a><a href="#c-NullableIndexedWidgetBuilder">NullableIndexedWidgetBuilder <small>L5651</small></a><a href="#c-TransitionBuilder">TransitionBuilder <small>L5665</small></a><a href="#c-ComponentElement">ComponentElement <small>L5673</small></a><a href="#c-StatelessElement">StatelessElement <small>L5776</small></a><a href="#c-StatefulElement">StatefulElement <small>L5792</small></a><a href="#c-ProxyElement">ProxyElement <small>L6027</small></a><a href="#c-ParentDataElement">ParentDataElement <small>L6064</small></a><a href="#c-InheritedElement">InheritedElement <small>L6144</small></a><a href="#c-RenderObjectElement">RenderObjectElement <small>L6506</small></a><a href="#c-RootRenderObjectElement">RootRenderObjectElement <small>L6908</small></a><a href="#c-RootElementMixin">RootElementMixin <small>L6921</small></a><a href="#c-LeafRenderObjectElement">LeafRenderObjectElement <small>L6947</small></a><a href="#c-SingleChildRenderObjectElement">SingleChildRenderObjectElement <small>L6985</small></a><a href="#c-MultiChildRenderObjectElement">MultiChildRenderObjectElement <small>L7057</small></a><a href="#c-RenderTreeRootElement">RenderTreeRootElement <small>L7209</small></a><a href="#c-DebugCreator">DebugCreator <small>L7271</small></a><a href="#c-IndexedSlot">IndexedSlot <small>L7313</small></a>
+<a href="index.html">笔记首页</a></nav><main class="main">
 <header>
 <div class="navrow">
 <a href="tutorial-beginner.html">初级教程</a>
@@ -7454,11 +7448,7 @@ th{background:#faf6f0}
 <div class="ann"><span class="ln">L7351</span>💬 工厂：根据 Widget 类型创建对应 Element。由 inflateWidget 调用，业务勿手调。</div>
 <div class="code-line" id="L7351"><span class="no">7351</span><span class="">  Element createElement() =&gt; throw UnimplementedError();</span></div>
 <div class="code-line" id="L7352"><span class="no">7352</span><span class="">}</span></div></div></section>
-<footer style="text-align:center;color:var(--muted);font-size:12px;margin-top:12px">Flutter深度笔记 · framework.dart 精讲</footer>
+<footer class="page-foot">Flutter深度笔记 · framework.dart 精讲</footer>
 </main>
-<script>
-const side=document.getElementById('side'),fab=document.getElementById('fab');
-fab.onclick=()=>{side.classList.toggle('open');fab.textContent=side.classList.contains('open')?'关闭':'目录'};
-side.querySelectorAll('a').forEach(a=>a.onclick=()=>{if(matchMedia('(max-width:1100px)').matches){side.classList.remove('open');fab.textContent='目录'}});
-</script>
+<script src="../assets/site.js?v=20261229b"></script>
 </body></html>
